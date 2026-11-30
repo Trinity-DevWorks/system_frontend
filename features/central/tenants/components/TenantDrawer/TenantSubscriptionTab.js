@@ -33,10 +33,11 @@ export default function TenantSubscriptionTab({ record, canEdit, saving, onSave,
     [plan?.id, record?.subscription_starts_at, record?.subscription_ends_at, record?.trial_ends_at],
   );
 
-  // Re-seed after a save or refetch.
+  // Re-seed after a save or refetch. The <Form> only mounts when editable; touching
+  // the instance otherwise triggers antd's "not connected to any Form" warning.
   useEffect(() => {
-    form.setFieldsValue(initial);
-  }, [form, initial]);
+    if (canEdit) form.setFieldsValue(initial);
+  }, [canEdit, form, initial]);
 
   const endsAt = toDayjsOrNull(record?.subscription_ends_at);
   const trialEndsAt = toDayjsOrNull(record?.trial_ends_at);

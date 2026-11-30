@@ -84,18 +84,20 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
     {
       title: t("usersColName"),
       key: "name",
-      ellipsis: true,
+      width: 240,
       render: (_v, r) => (
-        <div className="min-w-0">
-          <Space size={6}>
-            <span className="font-medium">{r.name}</span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Typography.Text strong ellipsis={{ tooltip: r.name }} className="min-w-0">
+              {r.name}
+            </Typography.Text>
             {r.is_owner ? (
-              <Tag color="gold" variant="outlined" icon={<CrownOutlined />} className="!m-0">
+              <Tag color="gold" variant="outlined" icon={<CrownOutlined />} className="!m-0 shrink-0">
                 {t("usersOwnerTag")}
               </Tag>
             ) : null}
-          </Space>
-          <Typography.Text type="secondary" className="block text-xs" ellipsis>
+          </div>
+          <Typography.Text type="secondary" className="text-xs" ellipsis={{ tooltip: r.email }}>
             {r.email}
           </Typography.Text>
         </div>
@@ -105,7 +107,7 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
       title: t("usersColRoles"),
       dataIndex: "roles",
       key: "roles",
-      width: 140,
+      width: 130,
       render: (roles) =>
         Array.isArray(roles) && roles.length ? (
           <Space size={4} wrap>
@@ -123,7 +125,7 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
       title: t("usersColStatus"),
       dataIndex: "is_active",
       key: "is_active",
-      width: 90,
+      width: 100,
       render: (active) =>
         active ? <Tag color="success">{t("statusActive")}</Tag> : <Tag>{t("usersInactive")}</Tag>,
     },
@@ -132,7 +134,7 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
       dataIndex: "last_login_at",
       key: "last_login_at",
       width: 150,
-      render: (value) => (value ? formatTenantDateTime(value) : <Typography.Text type="secondary">{t("usersNeverLoggedIn")}</Typography.Text>),
+      render: (value) => (value ? <span className="whitespace-nowrap">{formatTenantDateTime(value)}</span> : <Typography.Text type="secondary">{t("usersNeverLoggedIn")}</Typography.Text>),
     },
     ...(canEdit
       ? [
@@ -208,7 +210,8 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
           dataSource={rows}
           pagination={rows.length > 10 ? { pageSize: 10, size: "small" } : false}
           loading={resetMutation.isPending}
-          scroll={{ x: 560 }}
+          scroll={{ x: "max-content" }}
+          tableLayout="fixed"
         />
       )}
 
