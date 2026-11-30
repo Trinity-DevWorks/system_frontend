@@ -4604,6 +4604,8 @@
       "REQUEST_FAILED": "The request could not be completed. Please try again.",
       "INVALID_CREDENTIALS": "Invalid email or password.",
       "ACCOUNT_INACTIVE": "Your account is inactive. Contact your administrator.",
+      "ACCOUNT_LOCKED": "Too many failed sign-in attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}, or reset your password.",
+      "LOGIN_THROTTLED": "Too many sign-in attempts from this network. Try again in a minute.",
       "TENANT_SUSPENDED": "This company account is suspended. Contact the platform administrator.",
       "CENTRAL_SUPER_ADMIN_EDIT_FORBIDDEN": "The Super Admin role and its permissions cannot be changed.",
       "CENTRAL_LAST_SUPER_ADMIN_PROTECTED": "At least one active Super Admin must remain.",
