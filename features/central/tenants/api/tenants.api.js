@@ -109,3 +109,17 @@ export function makeCentralTenantOwner(id, userId, demoteOthers) {
     { demote_others: demoteOthers },
   );
 }
+
+/**
+ * Signs a tenant user out on every device (support).
+ *
+ * @param {string} id tenant id
+ * @param {string} userId
+ * @returns {Promise<{ signed_out: number, users: Record<string, unknown>[] }>}
+ */
+export function signOutCentralTenantUser(id, userId) {
+  return centralRequest(
+    "POST",
+    `tenants/${encodeURIComponent(id)}/users/${encodeURIComponent(userId)}/sign-out`,
+  );
+}

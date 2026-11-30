@@ -461,7 +461,8 @@
     "pinSaved": "تم حفظ الرمز.",
     "pinRemoved": "تم حذف الرمز.",
     "pinError": "تعذّر حفظ الرمز.",
-    "pinPasswordRequired": "أدخل كلمة المرور الحالية."
+    "pinPasswordRequired": "أدخل كلمة المرور الحالية.",
+    "passwordChangedOthers": "تم تغيير كلمة المرور. تم تسجيل خروجك من أجهزتك الأخرى."
   },
   "CompanyProfile": {
     "companyDetails": "تفاصيل الشركة",
@@ -4604,7 +4605,7 @@
       "REQUEST_FAILED": "تعذر إكمال الطلب. يرجى المحاولة مرة أخرى.",
       "INVALID_CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       "ACCOUNT_INACTIVE": "حسابك غير نشط. يرجى التواصل مع المسؤول.",
-      "ACCOUNT_LOCKED": "محاولات تسجيل دخول فاشلة كثيرة. حاول مرة أخرى بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} other {# دقيقة}}، أو أعد تعيين كلمة المرور.",
+      "LOGIN_LOCKED": "محاولات تسجيل دخول فاشلة كثيرة. حاول مرة أخرى بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} other {# دقيقة}}، أو أعد تعيين كلمة المرور.",
       "LOGIN_THROTTLED": "محاولات تسجيل دخول كثيرة من هذه الشبكة. حاول مرة أخرى بعد دقيقة.",
       "TENANT_SUSPENDED": "حساب هذه الشركة موقوف. يرجى التواصل مع مسؤول المنصة.",
       "CENTRAL_SUPER_ADMIN_EDIT_FORBIDDEN": "لا يمكن تغيير دور المسؤول الأعلى أو صلاحياته.",
@@ -5196,7 +5197,9 @@
       "SCALE_LABEL_NO_SAMPLE_ITEM": "اجعل صنفًا يُباع بالميزان (مع PLU) لمعاينة ملصق.",
       "SCALE_LABEL_TOO_MANY": "يمكن طباعة {max} ملصق كحد أقصى في المرة الواحدة.",
       "SCALE_LABEL_VALUE_REQUIRED": "أدخل الوزن أو العدد أو السعر لكل ملصق.",
-      "SCALE_LABEL_TEMPLATE_INACTIVE": "قالب الملصق هذا غير نشط."
+      "SCALE_LABEL_TEMPLATE_INACTIVE": "قالب الملصق هذا غير نشط.",
+      "SESSION_NOT_FOUND": "انتهت هذه الجلسة بالفعل.",
+      "SESSION_IS_CURRENT": "هذه جلستك الحالية. استخدم تسجيل الخروج لإنهائها."
     }
   },
   "AuditLog": {
@@ -5553,7 +5556,13 @@
     "usersOwnerDemote": "إزالة دور المالك من المالك الحالي: {owners}. سيصبح مسؤولًا (Admin).",
     "usersOwnerSuccess": "تم تحديث مالك المستأجر.",
     "usersResetEmailNotConfigured": "البريد الإلكتروني غير مُعدّ",
-    "usersResetEmailNotConfiguredHint": "لم يُرسل أي بريد. انسخ الرابط أدناه وأرسله إلى {email} بنفسك، أو قم بإعداد الإعدادات ← البريد الإلكتروني."
+    "usersResetEmailNotConfiguredHint": "لم يُرسل أي بريد. انسخ الرابط أدناه وأرسله إلى {email} بنفسك، أو قم بإعداد الإعدادات ← البريد الإلكتروني.",
+    "usersColDevices": "الأجهزة",
+    "usersActionSignOut": "تسجيل الخروج من كل مكان",
+    "usersSignOutConfirmTitle": "تسجيل الخروج من كل مكان؟",
+    "usersSignOutConfirmContent": "سيتم تسجيل خروج {email} من جميع الأجهزة، وعليه تسجيل الدخول مرة أخرى.",
+    "usersSignOutConfirmOk": "تسجيل الخروج",
+    "usersSignOutSuccess": "تم تسجيل الخروج من {count, plural, zero {أي جهاز} one {جهاز واحد} two {جهازين} few {# أجهزة} other {# جهاز}}."
   },
   "CentralModules": {
     "colCode": "الرمز",
@@ -5927,9 +5936,7 @@
     "saveError": "تعذّر تحديث الملف الشخصي.",
     "saveSuccess": "تم تحديث الملف الشخصي.",
     "passwordChangeHint": "تغيير كلمة المرور يسجّل خروجك من جميع الجلسات، بما فيها الجلسة الحالية.",
-    "passwordChangedTitle": "تم تغيير كلمة المرور",
-    "passwordChangedContent": "سجّل الدخول مجددًا بكلمة المرور الجديدة.",
-    "passwordChangedOk": "تسجيل الدخول"
+    "passwordChangedOthers": "تم تغيير كلمة المرور. تم تسجيل خروجك من أجهزتك الأخرى."
   },
   "CentralAuditLog": {
     "colAuditableId": "معرّف الكيان",
@@ -8781,5 +8788,34 @@
     "printAll": "طباعة",
     "noLines": "اختر صنفًا، اكتب الوزن واضغط Enter.",
     "printError": "تعذّرت طباعة الملصقات"
+  },
+  "Sessions": {
+    "title": "الجلسات النشطة",
+    "selfHint": "الأجهزة التي سجّلت الدخول منها. إذا لم تتعرّف على أحدها، سجّل خروجه وغيّر كلمة المرور.",
+    "adminHint": "الأجهزة التي سجّل هذا المستخدم الدخول منها. يسري تسجيل الخروج عند الإجراء التالي على الجهاز.",
+    "thisDevice": "هذا الجهاز",
+    "browserOnOs": "{browser} على {os}",
+    "unknownBrowser": "متصفح غير معروف",
+    "unknownIp": "عنوان IP غير معروف",
+    "signedIn": "تسجيل الدخول {date}",
+    "lastActive": "آخر نشاط {time}",
+    "activeNow": "نشط الآن",
+    "empty": "لم يسجّل الدخول من أي جهاز.",
+    "revokeOne": "تسجيل الخروج",
+    "revokeOthers": "تسجيل الخروج من جميع الأجهزة الأخرى",
+    "revokeAll": "تسجيل الخروج من كل مكان",
+    "confirmOneTitle": "تسجيل خروج هذا الجهاز؟",
+    "confirmOneBody": "سيحتاج إلى تسجيل الدخول مرة أخرى.",
+    "confirmOneCurrentBody": "هذه جلستك الحالية: سيتم تسجيل خروجك هنا.",
+    "confirmOthersTitle": "تسجيل الخروج من جميع الأجهزة الأخرى؟",
+    "confirmOthersBody": "ستحتاج جميع الأجهزة باستثناء هذا الجهاز إلى تسجيل الدخول مرة أخرى.",
+    "confirmAllTitle": "تسجيل الخروج من كل مكان؟",
+    "confirmAllBody": "ستحتاج جميع أجهزة هذا المستخدم إلى تسجيل الدخول مرة أخرى.",
+    "confirmOk": "تسجيل الخروج",
+    "confirmCancel": "إلغاء",
+    "revokedOne": "تم تسجيل خروج الجهاز.",
+    "revokedOthers": "تم تسجيل الخروج من جميع الأجهزة الأخرى.",
+    "revokedAll": "تم تسجيل الخروج من كل مكان.",
+    "actionError": "تعذّر تسجيل الخروج. حاول مرة أخرى."
   }
 }

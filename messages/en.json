@@ -461,7 +461,8 @@
     "pinSaved": "PIN saved.",
     "pinRemoved": "PIN removed.",
     "pinError": "The PIN could not be saved.",
-    "pinPasswordRequired": "Enter your current password."
+    "pinPasswordRequired": "Enter your current password.",
+    "passwordChangedOthers": "Password changed. You were signed out on your other devices."
   },
   "CompanyProfile": {
     "companyDetails": "Company details",
@@ -4604,7 +4605,7 @@
       "REQUEST_FAILED": "The request could not be completed. Please try again.",
       "INVALID_CREDENTIALS": "Invalid email or password.",
       "ACCOUNT_INACTIVE": "Your account is inactive. Contact your administrator.",
-      "ACCOUNT_LOCKED": "Too many failed sign-in attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}, or reset your password.",
+      "LOGIN_LOCKED": "Too many failed sign-in attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}, or reset your password.",
       "LOGIN_THROTTLED": "Too many sign-in attempts from this network. Try again in a minute.",
       "TENANT_SUSPENDED": "This company account is suspended. Contact the platform administrator.",
       "CENTRAL_SUPER_ADMIN_EDIT_FORBIDDEN": "The Super Admin role and its permissions cannot be changed.",
@@ -5196,7 +5197,9 @@
       "SCALE_LABEL_NO_SAMPLE_ITEM": "Mark an item as sold at the scale (with a PLU) to preview a label.",
       "SCALE_LABEL_TOO_MANY": "At most {max} labels can be printed at once.",
       "SCALE_LABEL_VALUE_REQUIRED": "Enter the weight, count or price of each label.",
-      "SCALE_LABEL_TEMPLATE_INACTIVE": "This label template is inactive."
+      "SCALE_LABEL_TEMPLATE_INACTIVE": "This label template is inactive.",
+      "SESSION_NOT_FOUND": "This session has already ended.",
+      "SESSION_IS_CURRENT": "This is your current session. Use Sign out to end it."
     }
   },
   "AuditLog": {
@@ -5553,7 +5556,13 @@
     "usersOwnerDemote": "Remove the Owner role from the current owner(s): {owners}. They become Admin.",
     "usersOwnerSuccess": "Tenant owner updated.",
     "usersResetEmailNotConfigured": "Email is not configured",
-    "usersResetEmailNotConfiguredHint": "Nothing was emailed. Copy the link below and send it to {email} yourself, or set up Settings → Email."
+    "usersResetEmailNotConfiguredHint": "Nothing was emailed. Copy the link below and send it to {email} yourself, or set up Settings → Email.",
+    "usersColDevices": "Devices",
+    "usersActionSignOut": "Sign out everywhere",
+    "usersSignOutConfirmTitle": "Sign out everywhere?",
+    "usersSignOutConfirmContent": "{email} will be signed out on every device and must sign in again.",
+    "usersSignOutConfirmOk": "Sign out",
+    "usersSignOutSuccess": "Signed out on {count, plural, one {# device} other {# devices}}."
   },
   "CentralModules": {
     "colCode": "Code",
@@ -5927,9 +5936,7 @@
     "saveError": "Could not update profile.",
     "saveSuccess": "Profile updated.",
     "passwordChangeHint": "Changing your password signs you out of every session, including this one.",
-    "passwordChangedTitle": "Password changed",
-    "passwordChangedContent": "Sign in again with your new password.",
-    "passwordChangedOk": "Sign in"
+    "passwordChangedOthers": "Password changed. You were signed out on your other devices."
   },
   "CentralAuditLog": {
     "colAuditableId": "Entity ID",
@@ -8781,5 +8788,34 @@
     "printAll": "Print",
     "noLines": "Pick an item, type the weight and press Enter.",
     "printError": "Couldn't print the labels"
+  },
+  "Sessions": {
+    "title": "Active sessions",
+    "selfHint": "Devices where you are signed in. If you don't recognize one, sign it out and change your password.",
+    "adminHint": "Devices where this user is signed in. Signing out a device takes effect on its next action.",
+    "thisDevice": "This device",
+    "browserOnOs": "{browser} on {os}",
+    "unknownBrowser": "Unknown browser",
+    "unknownIp": "Unknown IP",
+    "signedIn": "Signed in {date}",
+    "lastActive": "Last active {time}",
+    "activeNow": "Active now",
+    "empty": "Not signed in on any device.",
+    "revokeOne": "Sign out",
+    "revokeOthers": "Sign out all other devices",
+    "revokeAll": "Sign out everywhere",
+    "confirmOneTitle": "Sign out this device?",
+    "confirmOneBody": "It will need to sign in again.",
+    "confirmOneCurrentBody": "This is your current session: you will be signed out here.",
+    "confirmOthersTitle": "Sign out all other devices?",
+    "confirmOthersBody": "Every device except this one will need to sign in again.",
+    "confirmAllTitle": "Sign out everywhere?",
+    "confirmAllBody": "Every device of this user will need to sign in again.",
+    "confirmOk": "Sign out",
+    "confirmCancel": "Cancel",
+    "revokedOne": "Device signed out.",
+    "revokedOthers": "All other devices signed out.",
+    "revokedAll": "Signed out everywhere.",
+    "actionError": "Could not sign out. Please try again."
   }
 }

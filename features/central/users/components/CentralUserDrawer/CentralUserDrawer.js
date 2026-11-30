@@ -6,12 +6,16 @@ import ResourceDrawerFooter from "@/shared/components/resource-drawer/ResourceDr
 import { useCreateDiscardBaseline } from "@/shared/components/resource-drawer/useCreateDiscardBaseline";
 import { useResourceDrawerCloseFlow } from "@/shared/components/resource-drawer/useResourceDrawerCloseFlow";
 import { useResourceDrawerDetailSync } from "@/shared/components/resource-drawer/useResourceDrawerDetailSync";
-import { App, Form } from "antd";
+import { App, Divider, Form } from "antd";
+import { centralRequest } from "@/lib/axios";
+import { userSessionsApi } from "@/lib/api/sessions";
+import { useCentralResourceAccess } from "@/lib/central-permissions";
+import SessionsCard from "@/shared/components/sessions/SessionsCard";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { fetchCentralUser } from "../../api/users.api";
 import { useCentralUserDrawerMutations } from "../../queries/useUserMutations";
-import { CENTRAL_USERS_LIST_QUERY_KEY } from "../../queries/usersQueryKeys";
+import { CENTRAL_USERS_LIST_QUERY_KEY, centralUserSessionsQueryKey } from "../../queries/usersQueryKeys";
 import {
   CENTRAL_USER_CREATE_SAVE_INTENT_EVENT,
   CENTRAL_USER_CREATE_SAVE_INTENT_KEY,
@@ -44,6 +48,8 @@ export default function CentralUserDrawer({ open, mode, userId, onClose, onCreat
     CENTRAL_USER_CREATE_SAVE_INTENT_EVENT,
   );
   const readOnly = mode === "view";
+  const usersAccess = useCentralResourceAccess("users");
+  const sessionsApi = useMemo(() => (userId != null ? userSessionsApi(centralRequest, userId) : null), [userId]);
 
   const mapSeedToCacheRow = useCallback((seed) => toCentralUserCacheRow(seed), []);
   const mapRecordToFormValues = useCallback(
@@ -210,6 +216,18 @@ export default function CentralUserDrawer({ open, mode, userId, onClose, onCreat
       }
     >
       <CentralUserDrawerForm form={form} readOnly={readOnly} mode={mode} open={open} t={t} />
+      {mode !== "create" && userId != null ? (
+        <>
+          <Divider className="!my-4" />
+          <SessionsCard
+            embedded
+            enabled={open}
+            queryKey={centralUserSessionsQueryKey(userId)}
+            {...sessionsApi}
+            canManage={usersAccess.canEdit}
+          />
+        </>
+      ) : null}
     </ResourceCrudDrawer>
   );
 }

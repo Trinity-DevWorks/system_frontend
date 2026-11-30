@@ -2,6 +2,9 @@
 
 import UserAvatarSection from "@/features/users/components/UserAvatarSection";
 import ApprovalPinCard from "../components/ApprovalPinCard";
+import { tenantRequest } from "@/lib/axios";
+import { mySessionsApi } from "@/lib/api/sessions";
+import SessionsCard from "@/shared/components/sessions/SessionsCard";
 import { AUTH_ME_QUERY_KEY, useAuthMe } from "@/lib/auth-me";
 import {
   applyApiFieldErrors,
@@ -13,7 +16,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, Card, Form, Input, Select, Space, Spin, Tag, Typography } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { USERS_LIST_QUERY_KEY } from "@/features/users";
+import { MY_SESSIONS_QUERY_KEY, USERS_LIST_QUERY_KEY } from "@/features/users";
 import { APP_DISMISS_BUTTON_PROPS } from "@/shared/components/buttons/appDismissButtonProps";
 
 function emptyToNull(value) {
@@ -42,6 +45,8 @@ function meToFormValues(me) {
     _role: me.role && typeof me.role === "object" ? me.role : null,
   };
 }
+
+const tenantSessionsApi = mySessionsApi(tenantRequest);
 
 export default function ProfilePage() {
   const t = useTranslations("Profile");
@@ -142,12 +147,18 @@ export default function ProfilePage() {
         ),
       );
     },
-    onSuccess: (data) => {
+    onSuccess: (data, values) => {
       queryClient.setQueryData(queryKey, data);
       setIsEditing(false);
       setEditBaseline(null);
       setIsDirty(false);
-      message.success(t("saveSuccess"));
+      // A new password signs out every other device; this one stays signed in.
+      if (String(values?.password ?? "")) {
+        queryClient.invalidateQueries({ queryKey: MY_SESSIONS_QUERY_KEY });
+        message.success(t("passwordChangedOthers"));
+      } else {
+        message.success(t("saveSuccess"));
+      }
     },
     onError: (err) => {
       if (!applyApiFieldErrors(form, err)) {
@@ -390,6 +401,8 @@ export default function ProfilePage() {
       </Card>
 
       <ApprovalPinCard hasPin={Boolean(me.has_approval_pin)} />
+
+      <SessionsCard queryKey={MY_SESSIONS_QUERY_KEY} {...tenantSessionsApi} canManage />
     </div>
   );
 }

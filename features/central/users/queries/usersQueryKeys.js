@@ -12,3 +12,11 @@ export const CENTRAL_USERS_LIST_QUERY_KEY = /** @type {const} */ (["central", "u
 export function centralUserDetailQueryKey(id) {
   return [...CENTRAL_USERS_LIST_QUERY_KEY, id];
 }
+
+/** Active sessions of one central user (Users drawer). Kept outside the list key on purpose. @param {number | string} id */
+export function centralUserSessionsQueryKey(id) {
+  return ["central", "user-sessions", id];
+}
+
+/** Active sessions of the signed-in central user (Profile). */
+export const CENTRAL_MY_SESSIONS_QUERY_KEY = /** @type {const} */ (["central", "auth-sessions"]);

@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { updateCentralAuthMe } from "@/lib/api/centralAuthMe";
 import { useCentralAuthMe } from "@/lib/central-auth-me";
-import { clearQueryCacheOnAuthChange } from "@/lib/clear-query-cache-on-auth";
 import { applyApiFieldErrors } from "@/lib/drawer/applyApiFieldErrors";
-import { clearAllSessionTokens } from "@/lib/session";
+import { centralRequest } from "@/lib/axios";
+import { mySessionsApi } from "@/lib/api/sessions";
+import { CENTRAL_MY_SESSIONS_QUERY_KEY } from "@/features/central/users";
+import SessionsCard from "@/shared/components/sessions/SessionsCard";
 import { APP_DISMISS_BUTTON_PROPS } from "@/shared/components/buttons/appDismissButtonProps";
 import { EditOutlined } from "@ant-design/icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -27,13 +28,14 @@ function meToFormValues(me) {
   };
 }
 
+const centralSessionsApi = mySessionsApi(centralRequest);
+
 export default function CentralProfilePage() {
   const t = useTranslations("CentralProfile");
   const tApiErrors = useTranslations("ApiErrors");
-  const { message, modal } = App.useApp();
+  const { message } = App.useApp();
   const [form] = Form.useForm();
   const queryClient = useQueryClient();
-  const router = useRouter();
   const { me, isLoading, isError, isReady, queryKey } = useCentralAuthMe();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -61,12 +63,6 @@ export default function CentralProfilePage() {
     form.setFieldsValue(serverBaseline);
   }, [form, isEditing, isReady, serverBaseline]);
 
-  const signOutAfterPasswordChange = useCallback(() => {
-    clearAllSessionTokens();
-    clearQueryCacheOnAuthChange(queryClient);
-    router.replace("/login");
-  }, [queryClient, router]);
-
   const saveMutation = useMutation({
     mutationFn: (values) => {
       /** @type {{ name: string; current_password?: string; password?: string; password_confirmation?: string }} */
@@ -80,23 +76,20 @@ export default function CentralProfilePage() {
       return updateCentralAuthMe(body);
     },
     onSuccess: (data, values) => {
-      if (String(values.password ?? "")) {
-        // The backend revokes every token on password change, including this session's.
-        modal.success({
-          title: t("passwordChangedTitle"),
-          content: t("passwordChangedContent"),
-          okText: t("passwordChangedOk"),
-          afterClose: signOutAfterPasswordChange,
-        });
-        return;
-      }
+      const passwordChanged = Boolean(String(values.password ?? ""));
       queryClient.setQueryData(queryKey, (old) =>
         old && typeof old === "object" ? { ...old, ...data } : data,
       );
       setIsEditing(false);
       setEditBaseline(null);
       setIsDirty(false);
-      message.success(t("saveSuccess"));
+      // A new password signs out every other device; this one stays signed in.
+      if (passwordChanged) {
+        queryClient.invalidateQueries({ queryKey: CENTRAL_MY_SESSIONS_QUERY_KEY });
+        message.success(t("passwordChangedOthers"));
+      } else {
+        message.success(t("saveSuccess"));
+      }
     },
     onError: (err) => {
       if (!applyApiFieldErrors(form, err)) {
@@ -276,6 +269,8 @@ export default function CentralProfilePage() {
           ) : null}
         </Form>
       </Card>
+
+      <SessionsCard queryKey={CENTRAL_MY_SESSIONS_QUERY_KEY} {...centralSessionsApi} canManage />
     </div>
   );
 }

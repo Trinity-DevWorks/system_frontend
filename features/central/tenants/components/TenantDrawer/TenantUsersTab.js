@@ -3,7 +3,7 @@
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 import { formatTenantDateTime } from "@/lib/tenant-format";
-import { CrownOutlined, KeyOutlined, MoreOutlined } from "@ant-design/icons";
+import { CrownOutlined, KeyOutlined, LogoutOutlined, MoreOutlined } from "@ant-design/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, Checkbox, Dropdown, Empty, Modal, Space, Spin, Table, Tag, Typography } from "antd";
 import { useMemo, useState } from "react";
@@ -11,12 +11,14 @@ import {
   fetchCentralTenantUsers,
   makeCentralTenantOwner,
   sendCentralTenantUserResetLink,
+  signOutCentralTenantUser,
 } from "../../api/tenants.api";
 import { centralTenantDetailQueryKey, centralTenantUsersQueryKey } from "../../queries/tenantsQueryKeys";
 
 /**
  * Read-only list of the tenant's users with support actions (central `tenant_users`):
- * send a password-reset link (emailed, and shown once here) and make a user the owner.
+ * send a password-reset link (emailed, and shown once here), make a user the owner, and sign a
+ * user out on every device.
  *
  * @param {{
  *   tenantId: string;
@@ -65,6 +67,26 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
       queryClient.invalidateQueries({ queryKey: centralTenantDetailQueryKey(tenantId), exact: true });
     },
   });
+
+  const signOutMutation = useMutation({
+    mutationFn: (/** @type {string} */ userId) => signOutCentralTenantUser(tenantId, userId),
+    onSuccess: (data) => {
+      if (Array.isArray(data?.users)) queryClient.setQueryData(usersKey, data.users);
+      message.success(t("usersSignOutSuccess", { count: Number(data?.signed_out ?? 0) }));
+    },
+    onError: (err) => message.error(getLocalizedApiErrorMessage(tApiErrors, err)),
+  });
+
+  const confirmSignOut = (record) => {
+    modal.confirm({
+      title: t("usersSignOutConfirmTitle"),
+      content: t("usersSignOutConfirmContent", { email: record.email }),
+      okText: t("usersSignOutConfirmOk"),
+      okButtonProps: { danger: true },
+      cancelText: t("drawerCancel"),
+      onOk: () => signOutMutation.mutateAsync(String(record.id)).catch(() => {}),
+    });
+  };
 
   const rows = useMemo(() => (Array.isArray(query.data) ? query.data : []), [query.data]);
   const currentOwners = rows.filter((r) => r.is_owner).map((r) => r.name || r.email);
@@ -136,6 +158,15 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
       width: 150,
       render: (value) => (value ? <span className="whitespace-nowrap">{formatTenantDateTime(value)}</span> : <Typography.Text type="secondary">{t("usersNeverLoggedIn")}</Typography.Text>),
     },
+    {
+      title: t("usersColDevices"),
+      dataIndex: "active_sessions",
+      key: "active_sessions",
+      width: 90,
+      align: /** @type {const} */ ("center"),
+      render: (count) =>
+        Number(count) > 0 ? count : <Typography.Text type="secondary">0</Typography.Text>,
+    },
     ...(canEdit
       ? [
           {
@@ -164,6 +195,14 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
                         setDemoteOthers(true);
                         setOwnerTarget(r);
                       },
+                    },
+                    {
+                      key: "sign-out",
+                      icon: <LogoutOutlined />,
+                      label: t("usersActionSignOut"),
+                      danger: true,
+                      disabled: !Number(r.active_sessions),
+                      onClick: () => confirmSignOut(r),
                     },
                   ],
                 }}
@@ -209,7 +248,7 @@ export default function TenantUsersTab({ tenantId, canEdit, t, tApiErrors }) {
           columns={columns}
           dataSource={rows}
           pagination={rows.length > 10 ? { pageSize: 10, size: "small" } : false}
-          loading={resetMutation.isPending}
+          loading={resetMutation.isPending || signOutMutation.isPending}
           scroll={{ x: "max-content" }}
           tableLayout="fixed"
         />
