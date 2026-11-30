@@ -4,8 +4,12 @@ import { fetchCentralModules } from "@/features/central/modules/api/modules.api"
 import { CENTRAL_MODULES_QUERY_KEY } from "@/features/central/modules/queries/modulesQueryKeys";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 import { useQuery } from "@tanstack/react-query";
-import { Checkbox, Divider, Form, Input, InputNumber, Select, Spin, Switch, Tag, Typography } from "antd";
+import { Alert, Checkbox, Divider, Form, Input, InputNumber, Select, Spin, Switch, Tag, Typography } from "antd";
 import { BILLING_CYCLES } from "../../utils/planDrawerUtils";
+import { REPORTS_MODULE } from "@/features/registry";
+
+/** Modules whose data the business reports show. */
+const REPORT_DATA_MODULES = ["sales", "purchasing", "inventory"];
 
 /**
  * @param {{
@@ -21,6 +25,13 @@ export default function PlanDrawerForm({ form, readOnly, t }) {
     staleTime: QUERY_STALE_TIME.default,
   });
   const catalog = Array.isArray(modulesQuery.data) ? modulesQuery.data : [];
+
+  // Business reports also need the module whose data they show (see features/registry.js).
+  const modules = Form.useWatch("modules", form);
+  const reportsWithoutData =
+    Array.isArray(modules) &&
+    modules.includes(REPORTS_MODULE) &&
+    !REPORT_DATA_MODULES.some((code) => modules.includes(code));
 
   const limitItem = (name, label) => (
     <Form.Item name={name} label={label} rules={[{ type: "integer", min: 0, message: t("fieldLimitInvalid") }]}>
@@ -109,6 +120,9 @@ export default function PlanDrawerForm({ form, readOnly, t }) {
           </Checkbox.Group>
         </Form.Item>
       )}
+      {reportsWithoutData ? (
+        <Alert className="!mb-4" type="warning" showIcon title={t("reportsWithoutDataWarning")} />
+      ) : null}
 
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Form.Item name="is_active" label={t("fieldStatus")} valuePropName="checked" extra={t("fieldStatusHint")}>

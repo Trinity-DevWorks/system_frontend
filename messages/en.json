@@ -5634,6 +5634,7 @@
     "limitStorageShort": "{value} MB",
     "sectionModules": "Modules",
     "modulesHint": "Tenants on this plan get exactly these modules. Changing them updates every tenant on the plan.",
+    "reportsWithoutDataWarning": "Reports has no effect on its own: business reports also need Sales, Purchasing or Inventory. Tick at least one of them, or tenants on this plan will see no reports.",
     "coreTag": "Core",
     "fieldStatusHint": "Inactive plans cannot be chosen for tenants; tenants already on them keep them.",
     "fieldSortOrder": "Sort order",

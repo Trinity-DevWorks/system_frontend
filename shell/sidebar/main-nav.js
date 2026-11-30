@@ -1,4 +1,5 @@
 import { FEATURES, NAV_SECTIONS } from "@/features/registry";
+import { hasAllModules } from "@/lib/tenant-modules";
 
 /**
  * Turns the feature registry into the Ant Design menu tree the sidebar renders.
@@ -33,8 +34,7 @@ function filterNavByModules(items, moduleSet) {
       continue;
     }
 
-    const code = item.module;
-    if (code && code !== "core" && !moduleSet.has(code)) {
+    if (!hasAllModules(moduleSet, item.module)) {
       continue;
     }
     out.push(item);

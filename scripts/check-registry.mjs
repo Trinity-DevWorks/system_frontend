@@ -205,8 +205,9 @@ const probes = [
 for (const path of probes) {
   const oldModule = oldResolve(OLD_MODULE_RULES, "module", path);
   const newModule = moduleForPath(path);
-  if (oldModule !== newModule) {
-    failures.push(`moduleForPath("${path}"): expected ${oldModule}, got ${newModule}`);
+  // A module may be a list (all required), e.g. reports: ["reports", "sales"].
+  if (JSON.stringify(oldModule) !== JSON.stringify(newModule)) {
+    failures.push(`moduleForPath("${path}"): expected ${JSON.stringify(oldModule)}, got ${JSON.stringify(newModule)}`);
   }
 
   const oldPermission = oldResolve(OLD_PERMISSION_RULES, "resource", path);
