@@ -22,6 +22,7 @@ import {
   KeyOutlined,
   LockOutlined,
   MailOutlined,
+  MonitorOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
   ShopOutlined,
@@ -53,6 +54,7 @@ export const CENTRAL_FEATURES = [
   { id: "centralRoles", path: "/central/roles", section: "administration", labelKey: "navRoles", icon: KeyOutlined, permission: "roles" },
   { id: "centralPermissions", path: "/central/permissions", section: "administration", labelKey: "navPermissions", icon: LockOutlined, permission: "permissions" },
   { id: "centralAuditLog", path: "/central/audit-log", section: "administration", labelKey: "navAuditLog", icon: HistoryOutlined, permission: "audits" },
+  { id: "centralSystemHealth", path: "/central/system-health", section: "administration", labelKey: "navSystemHealth", icon: MonitorOutlined, permission: "system_health" },
 
   { id: "centralPlatformSettings", path: "/central/settings", section: "settings", labelKey: "navPlatformSettings", icon: BgColorsOutlined, permission: "platform_settings" },
   { id: "centralPlatformEmail", path: "/central/settings/email", section: "settings", labelKey: "navPlatformEmail", icon: MailOutlined, permission: "platform_email" },
