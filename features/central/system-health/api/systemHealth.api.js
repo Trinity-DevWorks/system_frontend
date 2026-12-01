@@ -32,3 +32,18 @@ export function retryAllFailedJobs() {
 export function deleteAllFailedJobs() {
   return centralRequest("DELETE", "system-health/failed-jobs");
 }
+
+/** @returns {Promise<Record<string, any>>} email alert settings + `red_checks`, `mailbox_ready`, `recipients_count` */
+export function fetchHealthAlerts() {
+  return centralRequest("GET", "system-health/alerts");
+}
+
+/** @param {Record<string, unknown>} body */
+export function updateHealthAlerts(body) {
+  return centralRequest("PUT", "system-health/alerts", body);
+}
+
+/** @returns {Promise<{ sent: number, recipients: number }>} */
+export function sendTestHealthAlert() {
+  return centralRequest("POST", "system-health/alerts/test");
+}

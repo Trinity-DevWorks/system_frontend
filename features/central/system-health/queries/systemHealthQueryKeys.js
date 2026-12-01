@@ -5,3 +5,6 @@ export const CENTRAL_SYSTEM_HEALTH_QUERY_KEY = /** @type {const} */ (["central",
 export function centralFailedJobsQueryKey(page) {
   return ["central", "system-health", "failed-jobs", page];
 }
+
+/** Email alert settings (`GET system-health/alerts`). */
+export const CENTRAL_HEALTH_ALERTS_QUERY_KEY = /** @type {const} */ (["central", "system-health", "alerts"]);

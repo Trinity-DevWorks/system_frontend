@@ -9,6 +9,7 @@ import { Alert, Button, Spin, Typography } from "antd";
 import { useTranslations } from "next-intl";
 import { fetchSystemHealth } from "../api/systemHealth.api";
 import FailedJobsCard from "../components/FailedJobsCard";
+import HealthAlertsCard from "../components/HealthAlertsCard";
 import HealthCheckCard from "../components/HealthCheckCard";
 import { CENTRAL_SYSTEM_HEALTH_QUERY_KEY } from "../queries/systemHealthQueryKeys";
 
@@ -67,6 +68,7 @@ export default function SystemHealthPage() {
       )}
 
       <FailedJobsCard canEdit={access.canEdit} t={t} tApiErrors={tApiErrors} />
+      <HealthAlertsCard canEdit={access.canEdit} t={t} tApiErrors={tApiErrors} />
     </div>
   );
 }

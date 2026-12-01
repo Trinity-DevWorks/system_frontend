@@ -24,6 +24,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { App, Layout, theme as antdTheme } from "antd";
 import AppHeader from "@/shell/header/AppHeader";
 import AppShellMainContent from "@/shell/AppShellMainContent";
+import { AnnouncementBanners } from "@/features/announcements";
 import { MaintenanceBanner } from "@/features/maintenance";
 import NotificationRealtimeProvider from "@/shell/NotificationRealtimeProvider";
 import { SidebarCollapseProvider } from "@/shell/SidebarCollapseContext";
@@ -232,6 +233,7 @@ export default function AppShell({ children, initialCollapsed = false }) {
                 style={{ background: colorBgLayout }}
               >
                 <MaintenanceBanner />
+                <AnnouncementBanners />
                 <AppShellMainContent>{children}</AppShellMainContent>
                 <Suspense fallback={null}>
                   <GlobalDrawerHost />

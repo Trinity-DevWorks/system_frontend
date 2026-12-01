@@ -25,6 +25,7 @@ import BranchSwitcher from "@/shell/header/BranchSwitcher";
 import HeaderProfileAvatar from "@/shell/header/HeaderProfileAvatar";
 import HeaderProfileMenuIdentity from "@/shell/header/HeaderProfileMenuIdentity";
 import NotificationBell from "@/shell/header/NotificationBell";
+import { WhatsNewButton } from "@/features/announcements";
 
 const { Header } = Layout;
 const PROFILE_MENU_LOGOUT_KEY = "logout";
@@ -209,6 +210,7 @@ export default function AppHeader({
       ) : (
         <>
           <BranchSwitcher companyName={companyName} />
+          <WhatsNewButton />
           <NotificationBell />
         </>
       )}
