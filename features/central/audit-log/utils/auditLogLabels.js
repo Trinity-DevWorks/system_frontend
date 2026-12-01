@@ -22,6 +22,7 @@ export const CENTRAL_AUDIT_AUDITABLE_TYPE_VALUES = Object.freeze([
   "central_role",
   "central_permission",
   "platform_branding",
+  "platform_maintenance",
 ]);
 
 /**

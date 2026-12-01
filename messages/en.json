@@ -5200,7 +5200,8 @@
       "SCALE_LABEL_TEMPLATE_INACTIVE": "This label template is inactive.",
       "SESSION_NOT_FOUND": "This session has already ended.",
       "SESSION_IS_CURRENT": "This is your current session. Use Sign out to end it.",
-      "FAILED_JOB_NOT_FOUND": "This failed job no longer exists."
+      "FAILED_JOB_NOT_FOUND": "This failed job no longer exists.",
+      "TENANT_MAINTENANCE": "This workspace is under maintenance. Please try again later."
     }
   },
   "AuditLog": {
@@ -5385,7 +5386,8 @@
     "navSystemHealth": "System health",
     "navSettings": "Settings",
     "navPlatformSettings": "Platform settings",
-    "navPlatformEmail": "Email"
+    "navPlatformEmail": "Email",
+    "navMaintenance": "Maintenance"
   },
   "CentralOverview": {
     "loadError": "Could not load the platform overview.",
@@ -5983,7 +5985,8 @@
     "event_modules_updated": "Modules updated",
     "auditable_central_role": "Central role",
     "auditable_central_permission": "Central permission",
-    "auditable_platform_branding": "Platform branding"
+    "auditable_platform_branding": "Platform branding",
+    "auditable_platform_maintenance": "Maintenance mode"
   },
   "NotFound": {
     "title": "404",
@@ -8895,5 +8898,49 @@
     "retriedAll": "{count, plural, one {# job} other {# jobs}} sent back to the queue.",
     "deletedAll": "{count, plural, one {# failed job} other {# failed jobs}} deleted.",
     "actionError": "The action failed. Please try again."
+  },
+  "CentralMaintenance": {
+    "title": "Maintenance mode",
+    "subtitle": "Close all tenants, or chosen ones, during planned work. Central stays open; tenant users see your message and are let back in when it ends.",
+    "loadError": "Could not load the maintenance settings.",
+    "stateOff": "Maintenance is off. Tenants are working normally.",
+    "stateScheduled": "Maintenance is scheduled for {time}. Tenants see a warning banner until then.",
+    "stateActive": "Maintenance is ON. Tenant users cannot use the system until you turn it off.",
+    "stateActiveUntil": "Maintenance is ON until {time}. It ends on its own then.",
+    "stateEnded": "The last maintenance window has ended. Tenants are working normally.",
+    "fieldEnabled": "Maintenance",
+    "fieldEnabledHint": "When on, it starts at the start time (or right away if empty).",
+    "on": "On",
+    "off": "Off",
+    "fieldAppliesTo": "Applies to",
+    "appliesAll": "All tenants",
+    "appliesSelected": "Chosen tenants",
+    "fieldTenants": "Tenants",
+    "fieldTenantsRequired": "Choose at least one tenant.",
+    "fieldTenantsPlaceholder": "Search tenants",
+    "fieldStartsAt": "Starts at",
+    "fieldStartsAtHint": "Empty = now. Before this time, tenants see a warning banner.",
+    "startNow": "Now",
+    "fieldEndsAt": "Ends at (optional)",
+    "fieldEndsAtHint": "Shown to users as the expected return time; maintenance ends on its own then.",
+    "noEnd": "Until turned off",
+    "endAfterStart": "The end must be after the start.",
+    "fieldMessageEn": "Message (English)",
+    "fieldMessageAr": "Message (Arabic)",
+    "messagePlaceholderEn": "We're updating the system to serve you better.",
+    "messagePlaceholderAr": "نقوم بتحديث النظام لخدمتكم بشكل أفضل.",
+    "save": "Save",
+    "saved": "Maintenance settings saved.",
+    "saveError": "Could not save the maintenance settings."
+  },
+  "Maintenance": {
+    "title": "We'll be back soon",
+    "defaultMessage": "The system is under scheduled maintenance.",
+    "backAt": "Expected back at {time}.",
+    "autoReturn": "This page checks every 30 seconds and takes you back when maintenance is over.",
+    "checkAgain": "Check again",
+    "bannerTitle": "Scheduled maintenance at {time}: please save your work before then.",
+    "bannerTitleSoon": "Scheduled maintenance soon: please save your work.",
+    "bannerUntil": "Expected back at {time}"
   }
 }

@@ -26,6 +26,7 @@ import {
   SafetyCertificateOutlined,
   SettingOutlined,
   ShopOutlined,
+  ToolOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
 
@@ -58,6 +59,7 @@ export const CENTRAL_FEATURES = [
 
   { id: "centralPlatformSettings", path: "/central/settings", section: "settings", labelKey: "navPlatformSettings", icon: BgColorsOutlined, permission: "platform_settings" },
   { id: "centralPlatformEmail", path: "/central/settings/email", section: "settings", labelKey: "navPlatformEmail", icon: MailOutlined, permission: "platform_email" },
+  { id: "centralMaintenance", path: "/central/settings/maintenance", section: "settings", labelKey: "navMaintenance", icon: ToolOutlined, permission: "maintenance" },
 
   // Reached from the header avatar menu; every signed-in central user may edit their own profile.
   { id: "centralProfile", path: "/central/profile", section: "administration", nav: false },

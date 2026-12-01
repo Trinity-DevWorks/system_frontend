@@ -5200,7 +5200,8 @@
       "SCALE_LABEL_TEMPLATE_INACTIVE": "قالب الملصق هذا غير نشط.",
       "SESSION_NOT_FOUND": "انتهت هذه الجلسة بالفعل.",
       "SESSION_IS_CURRENT": "هذه جلستك الحالية. استخدم تسجيل الخروج لإنهائها.",
-      "FAILED_JOB_NOT_FOUND": "هذه المهمة الفاشلة لم تعد موجودة."
+      "FAILED_JOB_NOT_FOUND": "هذه المهمة الفاشلة لم تعد موجودة.",
+      "TENANT_MAINTENANCE": "مساحة العمل قيد الصيانة. حاول مرة أخرى لاحقًا."
     }
   },
   "AuditLog": {
@@ -5385,7 +5386,8 @@
     "navSystemHealth": "صحة النظام",
     "navSettings": "الإعدادات",
     "navPlatformSettings": "إعدادات المنصة",
-    "navPlatformEmail": "البريد الإلكتروني"
+    "navPlatformEmail": "البريد الإلكتروني",
+    "navMaintenance": "الصيانة"
   },
   "CentralOverview": {
     "loadError": "تعذّر تحميل نظرة عامة على المنصة.",
@@ -5983,7 +5985,8 @@
     "event_modules_updated": "تحديث الوحدات",
     "auditable_central_role": "دور مركزي",
     "auditable_central_permission": "صلاحية مركزية",
-    "auditable_platform_branding": "هوية المنصة"
+    "auditable_platform_branding": "هوية المنصة",
+    "auditable_platform_maintenance": "وضع الصيانة"
   },
   "NotFound": {
     "title": "404",
@@ -8895,5 +8898,49 @@
     "retriedAll": "أُعيدت {count, plural, one {مهمة واحدة} two {مهمتان} few {# مهام} other {# مهمة}} إلى الطابور.",
     "deletedAll": "حُذفت {count, plural, one {مهمة فاشلة واحدة} two {مهمتان فاشلتان} few {# مهام فاشلة} other {# مهمة فاشلة}}.",
     "actionError": "فشل الإجراء. حاول مرة أخرى."
+  },
+  "CentralMaintenance": {
+    "title": "وضع الصيانة",
+    "subtitle": "أغلق جميع المستأجرين أو مستأجرين محددين أثناء عمل مخطط. يبقى المركز متاحًا، ويرى مستخدمو المستأجرين رسالتك ويعودون تلقائيًا عند الانتهاء.",
+    "loadError": "تعذّر تحميل إعدادات الصيانة.",
+    "stateOff": "الصيانة متوقفة. المستأجرون يعملون بشكل طبيعي.",
+    "stateScheduled": "الصيانة مجدولة في {time}. يرى المستأجرون شريط تنبيه حتى ذلك الحين.",
+    "stateActive": "الصيانة مفعّلة. لا يمكن لمستخدمي المستأجرين استخدام النظام حتى تُوقفها.",
+    "stateActiveUntil": "الصيانة مفعّلة حتى {time}، وتنتهي تلقائيًا عندها.",
+    "stateEnded": "انتهت آخر فترة صيانة. المستأجرون يعملون بشكل طبيعي.",
+    "fieldEnabled": "الصيانة",
+    "fieldEnabledHint": "عند التفعيل تبدأ في وقت البدء (أو فورًا إذا كان فارغًا).",
+    "on": "مفعّل",
+    "off": "متوقف",
+    "fieldAppliesTo": "تُطبّق على",
+    "appliesAll": "جميع المستأجرين",
+    "appliesSelected": "مستأجرون محددون",
+    "fieldTenants": "المستأجرون",
+    "fieldTenantsRequired": "اختر مستأجرًا واحدًا على الأقل.",
+    "fieldTenantsPlaceholder": "ابحث عن المستأجرين",
+    "fieldStartsAt": "تبدأ في",
+    "fieldStartsAtHint": "فارغ = الآن. قبل هذا الوقت يرى المستأجرون شريط تنبيه.",
+    "startNow": "الآن",
+    "fieldEndsAt": "تنتهي في (اختياري)",
+    "fieldEndsAtHint": "يظهر للمستخدمين كوقت العودة المتوقع، وتنتهي الصيانة تلقائيًا عندها.",
+    "noEnd": "حتى الإيقاف",
+    "endAfterStart": "يجب أن يكون الانتهاء بعد البدء.",
+    "fieldMessageEn": "الرسالة (إنجليزي)",
+    "fieldMessageAr": "الرسالة (عربي)",
+    "messagePlaceholderEn": "We're updating the system to serve you better.",
+    "messagePlaceholderAr": "نقوم بتحديث النظام لخدمتكم بشكل أفضل.",
+    "save": "حفظ",
+    "saved": "تم حفظ إعدادات الصيانة.",
+    "saveError": "تعذّر حفظ إعدادات الصيانة."
+  },
+  "Maintenance": {
+    "title": "سنعود قريبًا",
+    "defaultMessage": "النظام قيد الصيانة المجدولة.",
+    "backAt": "العودة المتوقعة في {time}.",
+    "autoReturn": "تتحقق هذه الصفحة كل 30 ثانية وتعيدك تلقائيًا عند انتهاء الصيانة.",
+    "checkAgain": "تحقق مرة أخرى",
+    "bannerTitle": "صيانة مجدولة في {time}: يرجى حفظ عملك قبل ذلك.",
+    "bannerTitleSoon": "صيانة مجدولة قريبًا: يرجى حفظ عملك.",
+    "bannerUntil": "العودة المتوقعة في {time}"
   }
 }

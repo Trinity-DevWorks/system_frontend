@@ -180,6 +180,9 @@ export default async function proxy(request) {
     barePath.startsWith("/network-error/");
   const isNotFoundPath =
     barePath === "/notfound" || barePath.startsWith("/notfound/");
+  /** Tenant maintenance notice: open with or without a session (the API is closed meanwhile). */
+  const isMaintenancePath =
+    barePath === "/maintenance" || barePath.startsWith("/maintenance/");
   const isLoginPath = barePath === "/login" || barePath.startsWith("/login/");
   const isForgotPasswordPath =
     barePath === "/forgot-password" ||
@@ -191,7 +194,7 @@ export default async function proxy(request) {
   const isMainCentralPath =
     barePath === "/central" || barePath.startsWith("/central/");
 
-  if (isNetworkErrorPath) {
+  if (isNetworkErrorPath || isMaintenancePath) {
     return intlResponse;
   }
 
