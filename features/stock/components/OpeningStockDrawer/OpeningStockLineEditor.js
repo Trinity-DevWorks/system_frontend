@@ -55,7 +55,7 @@ export default function OpeningStockLineEditor({
 
   return (
     <section className="item-lines-panel">
-      <ResourceDrawerPanelHeader title={t("osLinesTitle")} description={t("osLinesDescription")} />
+      <ResourceDrawerPanelHeader title={t("osLinesTitle")} description={readOnly ? undefined : t("osLinesDescription")} />
 
       <LinesGrid
         columns={columns}

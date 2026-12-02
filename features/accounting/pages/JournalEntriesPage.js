@@ -103,7 +103,7 @@ function JournalEntriesTable() {
     (record) =>
       modal.confirm({
         title: t("entryDeleteConfirmTitle"),
-        content: t("entryDeleteConfirmContent", { name: String(record.entry_number ?? record.entry_date ?? record.id) }),
+        content: t("entryDeleteConfirmContent", { name: String(record.entry_number ?? formatTenantDate(record.entry_date)) }),
         okText: t("actionDelete"),
         okButtonProps: { danger: true },
         cancelText: t("drawerCancel"),

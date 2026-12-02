@@ -254,6 +254,8 @@ export function mapItemRecordToFormValues(r) {
     track_serials: Boolean(r.track_serials),
     warranty_months: r.warranty_months ?? null,
     costing_method: r.costing_method ?? "",
+    // Shown on the form only, never sent.
+    costing_method_locked: r.costing_method_locked === true,
     allow_sale: Boolean(r.allow_sale),
     allow_purchase: Boolean(r.allow_purchase),
     allow_return: r.allow_return !== false,

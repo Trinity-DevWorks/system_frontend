@@ -344,6 +344,62 @@ html[data-shell-sidebar-collapsed] .shell-nav.is-peeking .shell-panel {
   outline-offset: -2px;
 }
 
+/* ── Phone: the sidebar is off the page and opens over it ────────────────── */
+
+.shell-nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .shell-nav,
+  .shell-nav.is-collapsed,
+  html[data-shell-sidebar-collapsed] .shell-nav {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 900;
+    width: calc(var(--shell-rail-w) + var(--shell-panel-w));
+    max-width: 100vw;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.16s ease;
+  }
+
+  html[dir="rtl"] .shell-nav {
+    transform: translateX(100%);
+  }
+
+  .shell-nav.is-mobile-open,
+  html[dir="rtl"] .shell-nav.is-mobile-open {
+    visibility: visible;
+    transform: none;
+  }
+
+  .shell-nav.is-collapsed .shell-panel,
+  html[data-shell-sidebar-collapsed] .shell-nav .shell-panel {
+    position: static;
+    visibility: inherit;
+    opacity: 1;
+    pointer-events: auto;
+    box-shadow: none;
+  }
+
+  .shell-rail,
+  .shell-panel {
+    position: relative;
+    z-index: 1;
+  }
+
+  .shell-nav-backdrop {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: block;
+    width: 100vw;
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
 /* ── App shell: header ───────────────────────────────────────────────────── */
 
 /* Double class: Ant Design's own `.ant-layout-header` sets padding-inline: 50px and its

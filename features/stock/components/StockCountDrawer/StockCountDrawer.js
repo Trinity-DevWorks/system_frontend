@@ -270,7 +270,7 @@ export default function StockCountDrawer({
   const title =
     mode === "create"
       ? t("cntDrawerTitleCreate")
-      : mode === "view"
+      : readOnly
         ? t("cntDrawerTitleView")
         : t("cntDrawerTitleEdit");
 

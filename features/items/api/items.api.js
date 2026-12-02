@@ -22,11 +22,8 @@ export function fetchItemNames() {
  * }} params
  */
 export async function fetchItemsForInvoice(params) {
-  const qs = toListQuery({
-    section: "for-invoice",
-    ...params,
-  }).toString();
-  const payload = await tenantRequest("GET", qs ? `items?${qs}` : "items?section=for-invoice");
+  const qs = toListQuery({ ...params }).toString();
+  const payload = await tenantRequest("GET", qs ? `lookups/invoice-items?${qs}` : "lookups/invoice-items");
   return parsePaginatedList(payload, params);
 }
 

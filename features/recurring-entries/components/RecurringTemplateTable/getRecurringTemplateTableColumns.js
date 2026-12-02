@@ -57,6 +57,7 @@ export function getRecurringTemplateTableColumns(t, actions) {
     {
       title: t("colActions"),
       key: "actions",
+        fixed: "end",
       width: 70,
       render: (_, record) => {
         const items = [

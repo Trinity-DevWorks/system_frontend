@@ -50,7 +50,7 @@ import {
   withPurchaseInvoiceLineMismatchFlags,
 } from "../../utils/purchaseInvoiceDrawerUtils";
 import {
-  customerIsExemptOnDate as supplierIsExemptOnDate,
+  supplierChargesNoVat as supplierIsExemptOnDate,
   previewInvoiceTotals,
 } from "@/features/sales-invoices/utils/salesInvoiceTax";
 import { usePurchaseInvoiceDrawerData } from "../../queries/usePurchaseInvoiceDrawerData";

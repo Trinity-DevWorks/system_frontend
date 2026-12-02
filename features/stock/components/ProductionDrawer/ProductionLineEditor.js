@@ -70,7 +70,7 @@ export default function ProductionLineEditor({ lines, readOnly, warehouseId, onP
 
   return (
     <section className="item-lines-panel">
-      <ResourceDrawerPanelHeader title={t("prdLinesTitle")} description={t("prdLinesDescription")} />
+      <ResourceDrawerPanelHeader title={t("prdLinesTitle")} description={readOnly ? undefined : t("prdLinesDescription")} />
 
       <LinesGrid
         columns={columns}

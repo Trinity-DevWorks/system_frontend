@@ -52,7 +52,7 @@ export default function StockRevaluationDrawerForm({
       </Row>
 
       <Form.Item name="notes" label={t("srvFieldNotes")}>
-        <Input.TextArea rows={2} maxLength={2000} showCount />
+        <Input.TextArea rows={2} maxLength={2000} showCount={!readOnly} />
       </Form.Item>
     </Form>
   );

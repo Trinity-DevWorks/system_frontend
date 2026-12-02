@@ -9,7 +9,7 @@ import { mapItemUomsToLineSelectOptions } from "../utils/itemLineUomOptions";
 import { buildLastPurchasePriceByItemId } from "../utils/purchaseOrderLastPurchasePrice";
 import { buildLeadTimeDaysByItemId } from "../utils/purchaseOrderExpectedDate";
 import { fetchItemNames, fetchItemUoms, fetchSupplierItems } from "@/features/items/index";
-import { fetchSupplier, fetchSupplierNames } from "@/features/suppliers/index";
+import { fetchDocumentSupplier, fetchSupplierNames } from "@/features/suppliers/index";
 import { fetchWarehouseNames } from "@/features/warehouses/index";
 import { fetchCurrencyNames, fetchCurrencyPairRates } from "@/features/currencies/index";
 import { CURRENCIES_LIST_QUERY_KEY } from "@/features/currencies";
@@ -76,7 +76,7 @@ export function usePurchaseOrderDrawerData({ open, t, supplierId = null, loadSup
   const supplierDetailEnabled = open && isPersistedEntityId(supplierId);
   const supplierDetailQuery = useQuery({
     queryKey: supplierDetailQueryKey(/** @type {string} */ (supplierId)),
-    queryFn: () => fetchSupplier(/** @type {string} */ (supplierId)),
+    queryFn: () => fetchDocumentSupplier(/** @type {string} */ (supplierId)),
     enabled: supplierDetailEnabled,
     staleTime: QUERY_STALE_TIME.default,
   });

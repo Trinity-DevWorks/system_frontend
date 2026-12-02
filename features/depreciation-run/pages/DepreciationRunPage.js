@@ -175,7 +175,7 @@ function DepreciationRunView() {
         loading={preview.isFetching}
         dataSource={rows}
         pagination={rows.length > 50 ? { pageSize: 50, showSizeChanger: false } : false}
-        locale={{ emptyText: t("nothing") }}
+        locale={{ emptyText: alreadyPosted ? t("alreadyPosted", { month: monthLabel(monthKey) }) : t("nothing") }}
         columns={[
           {
             title: t("asset"),

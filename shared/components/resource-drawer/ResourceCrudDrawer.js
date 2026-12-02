@@ -8,6 +8,7 @@ import { Drawer, Spin } from "antd";
 import { useLocale } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ResourceDrawerHeader from "@/shared/components/resource-drawer/ResourceDrawerHeader";
+import { useDrawerBackButton } from "@/shared/components/resource-drawer/useDrawerBackButton";
 import { focusFirstDrawerField } from "@/shared/components/resource-drawer/focusFirstDrawerField";
 import DocumentBranchTag from "@/shared/components/document-branch/DocumentBranchTag";
 
@@ -95,6 +96,10 @@ export default function ResourceCrudDrawer({
     setExpanded(false);
     requestClose();
   }, [requestClose]);
+
+  useDrawerBackButton(open, () => {
+    if (!submitting) handleClose();
+  });
 
   const scheduleFocusFirstField = useCallback(() => {
     if (!autoFocusFirstField) return;

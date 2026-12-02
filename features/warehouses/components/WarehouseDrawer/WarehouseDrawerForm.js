@@ -97,7 +97,7 @@ export default function WarehouseDrawerForm({
             loading={lookupsLoading}
             options={branchOptions}
             placeholder={t("fieldBranchPlaceholder")}
-            disabled={!readOnly}
+            disabled
           />
         </Form.Item>
       ) : null}

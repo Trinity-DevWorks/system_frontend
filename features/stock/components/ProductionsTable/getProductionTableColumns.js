@@ -1,4 +1,5 @@
 import { formatTenantDate, formatTenantDateTime } from "@/lib/tenant-format";
+import { formatStockQuantity } from "../../utils/formatStockQuantity";
 import { getProductionStatusLabel, isProductionDraft } from "../../utils/productionStatuses";
 import { DeleteOutlined, EditOutlined, EyeOutlined, MoreOutlined, RollbackOutlined } from "@ant-design/icons";
 import { Button, Dropdown, Tag } from "antd";
@@ -43,7 +44,7 @@ export function getProductionTableColumns(t, actions = {}) {
       key: "quantity",
       width: 110,
       align: "right",
-      render: (value) => value ?? "—",
+      render: (value) => formatStockQuantity(value),
     },
     {
       title: t("colStatus"),

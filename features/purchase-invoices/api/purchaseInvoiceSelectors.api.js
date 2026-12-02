@@ -1,5 +1,5 @@
 import { fetchItemsForInvoice } from "@/features/items/index";
-import { fetchSuppliers } from "@/features/suppliers/api/suppliers.api";
+import { fetchPaginatedResource } from "@/lib/tables/paginatedList";
 import { fetchGoodsReceipts } from "@/features/stock/api/goodsReceipts.api";
 import { fetchPurchaseOrders } from "@/features/stock/api/purchaseOrders.api";
 import { SERVER_SEARCH_PAGE_SIZE } from "@/shared/components/selects/ServerSearchSelect";
@@ -19,7 +19,7 @@ export const PURCHASE_INVOICE_ITEM_SELECTOR_PARAMS = { context: "purchase" };
  * @param {{ search?: string; page?: number }} args
  */
 export async function fetchPurchaseInvoiceSupplierSelectorPage({ search = "", page = 1 } = {}) {
-  const result = await fetchSuppliers({
+  const result = await fetchPaginatedResource("lookups/supplier-search", {
     search: search || undefined,
     page,
     per_page: SERVER_SEARCH_PAGE_SIZE,

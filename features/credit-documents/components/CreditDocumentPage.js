@@ -140,14 +140,14 @@ function CreditDocumentTable({ config }) {
       if (id == null) return;
       modal.confirm({
         title: t("deleteConfirmTitle"),
-        content: t("deleteConfirmContent", { name: String(record[config.numberField] ?? id) }),
+        content: t("deleteConfirmContent", { name: String(record[config.numberField] ?? formatTenantDate(record[config.dateField])) }),
         okText: t("deleteConfirmOk"),
         okButtonProps: { danger: true },
         cancelText: t("drawerCancel"),
         onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(id)),
       });
     },
-    [config.numberField, deleteMutation, modal, t],
+    [config.dateField, config.numberField, deleteMutation, modal, t],
   );
 
   const { downloadPdf, printPdf } = useDocumentPdfDownload({

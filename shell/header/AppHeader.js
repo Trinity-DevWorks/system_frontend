@@ -18,7 +18,7 @@ import { cloneElement, isValidElement, useMemo } from "react";
 import { markUiLocaleOverride } from "@/lib/ui-locale-preference";
 import { ROUTES } from "@/features/registry";
 import { selectedKeysForPath } from "@/shell/sidebar/main-nav";
-import { SHELL_CHROME_HEIGHT_PX } from "@/shell/shell-metrics";
+import { SHELL_CHROME_HEIGHT_PX, SHELL_PHONE_QUERY } from "@/shell/shell-metrics";
 import { useSidebarCollapse } from "@/shell/SidebarCollapseContext";
 import AppBreadcrumb from "@/shell/header/AppBreadcrumb";
 import BranchSwitcher from "@/shell/header/BranchSwitcher";
@@ -44,7 +44,7 @@ export default function AppHeader({
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const { collapsed, setCollapsed } = useSidebarCollapse();
+  const { collapsed, setCollapsed, setMobileOpen } = useSidebarCollapse();
   const { setColorMode, colorMode, resolvedColorMode } = useThemeMode();
 
   const languageMenuItems = useMemo(
@@ -164,7 +164,10 @@ export default function AppHeader({
         <button
           type="button"
           className="shell-header-icon-btn"
-          onClick={() => setCollapsed((prev) => !prev)}
+          onClick={() => {
+            if (window.matchMedia(SHELL_PHONE_QUERY).matches) setMobileOpen((prev) => !prev);
+            else setCollapsed((prev) => !prev);
+          }}
           aria-label={toggleLabel}
           aria-expanded={!collapsed}
         >

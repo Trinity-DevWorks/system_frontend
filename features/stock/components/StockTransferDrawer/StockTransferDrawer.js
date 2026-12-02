@@ -353,7 +353,7 @@ export default function StockTransferDrawer({
   const title =
     mode === "create"
       ? t("transferDrawerTitleCreate")
-      : mode === "view"
+      : readOnly
         ? t("transferDrawerTitleView")
         : t("transferDrawerTitleEdit");
 

@@ -1,4 +1,4 @@
-import { fetchCustomers } from "@/features/customers/index";
+import { fetchPaginatedResource } from "@/lib/tables/paginatedList";
 import { fetchItemsForInvoice } from "@/features/items/index";
 import { SERVER_SEARCH_PAGE_SIZE } from "@/shared/components/selects/ServerSearchSelect";
 import { mapSalesInvoiceCustomerOption, mapSalesInvoiceItemOption } from "../utils/salesInvoiceDrawerUtils";
@@ -13,7 +13,7 @@ export const SALES_INVOICE_ITEM_SELECTOR_PARAMS = { context: "sale" };
  * @param {{ search?: string; page?: number }} args
  */
 export async function fetchSalesInvoiceCustomerSelectorPage({ search = "", page = 1 } = {}) {
-  const result = await fetchCustomers({
+  const result = await fetchPaginatedResource("lookups/customer-search", {
     search: search || undefined,
     page,
     per_page: SERVER_SEARCH_PAGE_SIZE,

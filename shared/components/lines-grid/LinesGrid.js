@@ -1,5 +1,6 @@
 "use client";
 
+import { LineCellLabelContext } from "@/shared/components/LineCellLabelContext";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Dropdown, theme } from "antd";
 import { useCallback, useMemo, useState } from "react";
@@ -153,7 +154,9 @@ export default function LinesGrid({
           >
             {columns.map((col) => (
               <div key={col.key} className="item-lines-row-field">
-                {renderField(line, index, col.key)}
+                <LineCellLabelContext.Provider value={typeof col.label === "string" ? col.label : undefined}>
+                  {renderField(line, index, col.key)}
+                </LineCellLabelContext.Provider>
               </div>
             ))}
             {showDeleteColumn ? (

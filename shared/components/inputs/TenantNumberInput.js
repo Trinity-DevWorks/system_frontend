@@ -5,9 +5,12 @@ import {
   formatTenantGroupedInput,
   parseTenantGroupedInput,
   tenantDecimalStep,
+  tenantNumberSeparators,
 } from "@/lib/tenant-format";
+import { LineCellLabelContext } from "@/shared/components/LineCellLabelContext";
 import { EXCHANGE_RATE_DECIMALS } from "@/lib/currency/documentExchangeRate";
-import { Button, Input, InputNumber, Space, Tooltip } from "antd";
+import { Button, ConfigProvider, Input, InputNumber, Space, Tooltip } from "antd";
+import { useContext } from "react";
 
 /**
  * @typedef {"money" | "quantity" | "percent" | "rate" | "integer"} TenantNumberKind
@@ -43,6 +46,22 @@ function formatRateInput(value, info) {
 }
 
 /**
+ * Quantities keep 6 decimals but display without padding zeros.
+ *
+ * @param {string | number | undefined} value
+ * @param {{ userTyping: boolean }} info
+ */
+function formatQuantityInput(value, info) {
+  const text = formatTenantGroupedInput(value);
+  if (info?.userTyping) return text;
+  const { decimal } = tenantNumberSeparators();
+  const at = text.indexOf(decimal);
+  if (at === -1) return text;
+  const fraction = text.slice(at + 1).replace(/0+$/, "");
+  return fraction ? `${text.slice(0, at)}${decimal}${fraction}` : text.slice(0, at);
+}
+
+/**
  * InputNumber that applies company number format (and price decimals for money).
  *
  * @param {{
@@ -70,13 +89,21 @@ export default function TenantNumberInput({
   const { settings } = useCompanySettings();
   const places = decimals ?? decimalsForKind(kind, settings);
   const trimRate = kind === "rate" && decimals == null;
+  const trimQuantity = kind === "quantity" && decimals == null;
+  const { componentDisabled } = ConfigProvider.useConfig();
+  const disabled = rest.disabled ?? componentDisabled;
+  const lineLabel = useContext(LineCellLabelContext);
   const input = (
     <InputNumber
+      aria-label={lineLabel}
       {...rest}
+      // A limit only means something while typing: a closed document's numbers are not wrong.
+      min={disabled ? undefined : rest.min}
+      max={disabled ? undefined : rest.max}
       className={addonAfter ? "min-w-0 flex-1" : className}
       precision={trimRate ? undefined : places}
       step={step ?? (trimRate ? 0.0001 : tenantDecimalStep(places))}
-      formatter={formatter ?? (trimRate ? formatRateInput : formatTenantGroupedInput)}
+      formatter={formatter ?? (trimRate ? formatRateInput : trimQuantity ? formatQuantityInput : formatTenantGroupedInput)}
       parser={parser ?? parseTenantGroupedInput}
     />
   );

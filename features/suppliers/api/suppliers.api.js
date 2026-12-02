@@ -20,6 +20,14 @@ export function fetchSupplier(id) {
 }
 
 /**
+ * A document's supplier (defaults, terms): readable by anyone who may use purchase documents.
+ * @param {string} id
+ */
+export function fetchDocumentSupplier(id) {
+  return tenantRequest("GET", `lookups/supplier/${id}`);
+}
+
+/**
  * @param {Record<string, unknown>} body
  * @returns {Promise<unknown>}
  */

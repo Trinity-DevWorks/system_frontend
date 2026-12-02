@@ -404,6 +404,7 @@ export function seedLinesFromGoodsReceipt(grn, pricing = {}) {
       track_lots: Boolean(grnLine.item?.track_lots),
       track_serials: Boolean(grnLine.item?.track_serials),
       serial_numbers: Array.isArray(grnLine.serial_numbers) ? grnLine.serial_numbers.map(String) : [],
+      vat_percentage: Number(grnLine.item?.vat_percentage) || 0,
       description: purchaseInvoiceItemDescription(
         grnLine.item && typeof grnLine.item === "object" ? grnLine.item : null,
       ),
@@ -451,6 +452,7 @@ export function seedLinesFromPurchaseOrder(order, pricing = {}) {
       track_inventory: Boolean(orderLine.item?.track_inventory),
       track_lots: Boolean(orderLine.item?.track_lots),
       track_serials: Boolean(orderLine.item?.track_serials),
+      vat_percentage: Number(orderLine.item?.vat_percentage) || 0,
       description: purchaseInvoiceItemDescription(
         orderLine.item && typeof orderLine.item === "object" ? orderLine.item : null,
       ),

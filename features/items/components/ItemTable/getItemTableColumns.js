@@ -57,7 +57,7 @@ export function getItemTableColumns(t, actions = {}) {
       key: "item_type",
       width: 110,
       render: (_v, r) => {
-        const label = getItemTypeLabel(r.item_type) || "—";
+        const label = getItemTypeLabel(r.item_type, t) || "—";
         const code = r.item_type?.code;
         return code ? <Tag>{label}</Tag> : label;
       },
@@ -109,14 +109,15 @@ export function getItemTableColumns(t, actions = {}) {
           trigger={["click"]}
           menu={{
             items: [
-              { key: "view", label: t("actionView"), icon: <EyeOutlined />, onClick: () => onView?.(record) },
-              { key: "edit", label: t("actionEdit"), icon: <EditOutlined />, onClick: () => onEdit?.(record) },
+              { key: "view", label: t("actionView"), icon: <EyeOutlined />, disabled: !onView, onClick: () => onView?.(record) },
+              { key: "edit", label: t("actionEdit"), icon: <EditOutlined />, disabled: !onEdit, onClick: () => onEdit?.(record) },
               { type: "divider" },
               {
                 key: "delete",
                 label: t("actionDelete"),
                 icon: <DeleteOutlined />,
                 danger: true,
+                disabled: !onDelete,
                 onClick: () => onDelete?.(record),
               },
             ],

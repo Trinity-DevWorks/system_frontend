@@ -1,5 +1,7 @@
 "use client";
 
+import BundleComponentsField from "@/features/sales-documents/components/BundleComponentsField";
+import { bundleComponentsFromApi, bundleComponentsPayload } from "@/features/sales-documents/utils/bundleComponents";
 import SerialNumbersField from "@/features/stock/components/SerialNumbersField";
 import DocumentMoreMenu, { documentOutputItems } from "@/shared/components/resource-drawer/DocumentMoreMenu";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
@@ -127,6 +129,7 @@ export default function CreditDocumentDrawer({ open, mode, documentId, onClose, 
         line.returnAction ?? null,
         line.warehouseId ?? null,
         line.serials ?? [],
+        bundleComponentsPayload(line.components),
       ]),
     });
   }, [config.dateField, config.invoiceField, config.partyField, form]);
@@ -231,6 +234,8 @@ export default function CreditDocumentDrawer({ open, mode, documentId, onClose, 
         warehouse_id: line.warehouseId || null,
         ...(config.showRestock && line.hasGoods ? { return_action: line.returnAction ?? "restock" } : {}),
         ...(line.trackSerials && type === "return" ? { serial_numbers: line.serials ?? [] } : {}),
+        // Nothing chosen: a full return takes back exactly what was sold.
+        ...(type === "return" && bundleComponentsPayload(line.components).length > 0 ? { components: bundleComponentsPayload(line.components) } : {}),
       }));
   }, [config.lineInvoiceField, config.showRestock, lines, type]);
 
@@ -346,7 +351,11 @@ export default function CreditDocumentDrawer({ open, mode, documentId, onClose, 
             value={type === "allowance" ? line.allowanceAmount : (line.allowReturn === false ? 0 : line.returnQty)}
             onChange={(value) => {
               setLines((prev) => prev.map((row) => (row.invoiceLineId === line.invoiceLineId
-                ? { ...row, [type === "allowance" ? "allowanceAmount" : "returnQty"]: value }
+                ? {
+                    ...row,
+                    [type === "allowance" ? "allowanceAmount" : "returnQty"]: value,
+                    ...(type !== "allowance" ? { components: returnComponents(row, value) } : {}),
+                  }
                 : row)));
             }}
           />
@@ -408,7 +417,9 @@ export default function CreditDocumentDrawer({ open, mode, documentId, onClose, 
     [config.showRestock, currencyMark, lines, readOnly, t, tSerials, type, warehousesQuery.data],
   );
 
-  const title = mode === "create" ? t("drawerTitleCreate") : readOnly ? t("drawerTitleView") : t("drawerTitleEdit");
+  const titleBase = mode === "create" ? t("drawerTitleCreate") : readOnly ? t("drawerTitleView") : t("drawerTitleEdit");
+  const number = mode === "create" ? null : record?.[config.numberField];
+  const title = number ? `${titleBase} # ${number}` : titleBase;
   const submitting = saveMutation.isPending || reverseMutation.isPending;
 
   return (
@@ -477,7 +488,7 @@ export default function CreditDocumentDrawer({ open, mode, documentId, onClose, 
           </div>
         }
       >
-        <Form form={form} layout="vertical" disabled={readOnly} className="item-general-form sales-invoice-form">
+        <Form form={form} layout="vertical" requiredMark={false} disabled={readOnly} className="item-general-form sales-invoice-form">
           <div className="sales-invoice-header">
             <div className="sales-invoice-header-pane flex flex-col gap-2">
               <Row gutter={[12, 8]}>
@@ -554,6 +565,24 @@ export default function CreditDocumentDrawer({ open, mode, documentId, onClose, 
               dataSource={lines}
               columns={columns}
               locale={{ emptyText: t("linesEmpty") }}
+              // A bundle's lots and serials coming back, under its line.
+              expandable={{
+                showExpandColumn: false,
+                expandedRowKeys:
+                  type === "return"
+                    ? lines.filter((line) => line.bundleComponents?.length > 0 && Number(line.returnQty) > 0).map((line) => line.invoiceLineId)
+                    : [],
+                expandedRowRender: (line) => (
+                  <BundleComponentsField
+                    value={line.components}
+                    setup={line.bundleComponents}
+                    sold={line.soldComponents}
+                    baseQuantity={(Number(line.returnQty) || 0) * (Number(line.conversion) || 1)}
+                    readOnly={readOnly}
+                    onChange={(components) => setLines((prev) => prev.map((row) => (row.invoiceLineId === line.invoiceLineId ? { ...row, components } : row)))}
+                  />
+                ),
+              }}
             />
           </div>
           <div className="sales-invoice-totals">
@@ -624,8 +653,21 @@ function creditLinesFromInvoice(sources, saved, lineInvoiceField, noteType) {
       trackSerials: Boolean(source.track_serials),
       soldSerials: Array.isArray(source.serial_numbers) ? source.serial_numbers.map(String) : [],
       serials: Array.isArray(match?.serial_numbers) ? match.serial_numbers.map(String) : [],
+      bundleComponents: Array.isArray(source.bundle_components) ? source.bundle_components : [],
+      soldComponents: bundleComponentsFromApi(source.components),
+      components: bundleComponentsFromApi(match?.components),
     };
   });
+}
+
+/**
+ * Returning everything takes back exactly what was sold; changing the quantity starts the choice again.
+ *
+ * @param {Record<string, any>} line
+ * @param {unknown} quantity
+ */
+function returnComponents(line, quantity) {
+  return Number(quantity) > 0 && Number(quantity) === Number(line.invoiced) ? line.soldComponents : [];
 }
 
 /**

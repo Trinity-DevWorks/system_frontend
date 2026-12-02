@@ -5,7 +5,7 @@ import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { getLocaleFromPathname } from "@/lib/locale-path";
 import { useCompanySettings } from "@/lib/company-settings";
 import { useResourceAccess } from "@/lib/permissions";
-import { dayjsDatePattern, formatTenantDate, formatTenantMoneyWithSymbol } from "@/lib/tenant-format";
+import { dayjsDatePattern, formatTenantDate, formatTenantMoneyWithSymbol, formatTenantNumber } from "@/lib/tenant-format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, DatePicker, Modal, Spin, Table, Typography } from "antd";
 import TableExportMenu from "@/shared/components/tables/TableExportMenu";
@@ -131,7 +131,7 @@ function VatReportTable() {
 
   const rateColumns = useMemo(
     () => [
-      { title: t("taxRate"), dataIndex: "tax_rate", key: "tax_rate", width: 140 },
+      { title: t("taxRate"), dataIndex: "tax_rate", key: "tax_rate", width: 140, render: (value) => `${formatTenantNumber(value, { decimals: 4, trimTrailingZeros: true })}%` },
       { title: t("taxableAmount"), dataIndex: "taxable_amount", key: "taxable_amount", align: "right", render: (value) => money(value, currencySymbol) },
       { title: t("vatAmount"), dataIndex: "vat", key: "vat", align: "right", render: (value) => money(value, currencySymbol) },
     ],

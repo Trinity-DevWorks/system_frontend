@@ -38,3 +38,8 @@ body {
   background: color-mix(in srgb, var(--app-brand) 12%, transparent);
   border-color: color-mix(in srgb, var(--app-brand) 28%, transparent);
 }
+
+/* A table that is still loading says so with its spinner; "No data" only shows when there really is none. */
+.ant-spin-spinning > .ant-spin-container .ant-table-placeholder .ant-table-cell > * {
+  visibility: hidden;
+}

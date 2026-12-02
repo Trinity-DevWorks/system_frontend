@@ -1,5 +1,6 @@
 "use client";
 
+import { useResourceAccess } from "@/lib/permissions";
 import ResourceDrawerFieldLabel from "@/shared/components/resource-drawer/ResourceDrawerFieldLabel";
 import { drawerSelectGetPopup } from "@/shared/components/resource-drawer/drawerFormUtils";
 import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
@@ -14,11 +15,11 @@ import { APP_DISMISS_BUTTON_PROPS } from "@/shared/components/buttons/appDismiss
  * @param {Record<string, unknown>} values
  * @param {(key: string) => string} t
  */
-function VariantPricingGrid({ values, t }) {
+function VariantPricingGrid({ values, t, showCost }) {
   const price = (v) => formatTenantMoney(v) || "—";
   const cells = [
     { label: t("uomFieldSell"), value: price(values.selling_price) },
-    { label: t("uomFieldCost"), value: price(values.cost_price) },
+    ...(showCost ? [{ label: t("uomFieldCost"), value: price(values.cost_price) }] : []),
   ];
 
   return (
@@ -101,6 +102,8 @@ export default function ItemVariantCard({
   onDelete,
   onPatchFlag,
 }) {
+  // Cost prices only for roles allowed to see them (the server leaves them out for the others).
+  const showCost = useResourceAccess("cost_prices").canView;
   const uom = /** @type {{ name?: string; code?: string } | undefined} */ (row.uom);
   const uomName = uom?.name ?? "";
   const uomCode = uom?.code ?? "";
@@ -261,16 +264,18 @@ export default function ItemVariantCard({
                   onChange={(v) => onPatch({ selling_price: v ?? undefined })}
                 />
               </VariantFormField>
-              <VariantFormField label={t("uomFieldCost")}>
-                <TenantNumberInput
-                  kind="money"
-                  className="!w-full"
-                  style={{ width: "100%" }}
-                  min={0}
-                  value={values.cost_price}
-                  onChange={(v) => onPatch({ cost_price: v ?? undefined })}
-                />
-              </VariantFormField>
+              {showCost ? (
+                <VariantFormField label={t("uomFieldCost")}>
+                  <TenantNumberInput
+                    kind="money"
+                    className="!w-full"
+                    style={{ width: "100%" }}
+                    min={0}
+                    value={values.cost_price}
+                    onChange={(v) => onPatch({ cost_price: v ?? undefined })}
+                  />
+                </VariantFormField>
+              ) : null}
               <VariantFormField label={t("uomFieldReason")}>
                 <Input
                   value={values.reason ?? ""}
@@ -314,7 +319,7 @@ export default function ItemVariantCard({
           </div>
         ) : (
           <>
-            <VariantPricingGrid t={t} values={displayValues} />
+            <VariantPricingGrid t={t} values={displayValues} showCost={showCost} />
             <div className="flex flex-wrap items-center gap-x-7 gap-y-5 border-b border-[var(--ant-color-border-secondary)] px-5 py-3.5">
               <label className={configOptionClass}>
                 <Radio
