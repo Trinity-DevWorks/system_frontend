@@ -33,7 +33,7 @@ export default function AppSidebar({
   isRtl,
   labels,
 }) {
-  const { collapsed, setCollapsed } = useSidebarCollapse();
+  const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useSidebarCollapse();
   const [peeking, setPeeking] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
   /**
@@ -147,8 +147,9 @@ export default function AppSidebar({
       setPreviewModuleKey(null);
       onNavigate(path);
       setPeeking(false);
+      setMobileOpen(false);
     },
-    [onNavigate],
+    [onNavigate, setMobileOpen],
   );
 
   const handleSearchEnter = useCallback(() => {
@@ -205,6 +206,7 @@ export default function AppSidebar({
     collapsed ? "is-collapsed" : "",
     collapsed && peeking ? "is-peeking" : "",
     motionReady ? "is-ready" : "",
+    mobileOpen ? "is-mobile-open" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -223,6 +225,7 @@ export default function AppSidebar({
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         setPreviewModuleKey(null);
+        setMobileOpen(false);
         if (!peeking) return;
         cancelClose();
         setPeeking(false);
@@ -233,6 +236,7 @@ export default function AppSidebar({
         }
       }}
     >
+      {mobileOpen ? <div className="shell-nav-backdrop" aria-hidden onClick={() => setMobileOpen(false)} /> : null}
       <SidebarModuleRail
         modules={primaryModules}
         footerModules={footerModules}

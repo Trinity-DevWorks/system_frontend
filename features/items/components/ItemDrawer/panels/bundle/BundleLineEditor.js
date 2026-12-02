@@ -58,7 +58,7 @@ export function BundleLineEditor({ itemId, initialLines, itemOptions, t, tApiErr
         canAddLine={canAddLine}
         onAddLine={addLine}
         addLabel={t("panelAddRow")}
-        deleteAriaLabel={t("panelDeleteConfirm")}
+        deleteAriaLabel={t("panelDeleteRow")}
         onRemoveLine={removeLine}
         renderField={(line, index, columnKey) => {
           const row = /** @type {{ child_item_id?: string; quantity?: number }} */ (line);

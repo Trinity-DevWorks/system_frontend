@@ -147,6 +147,7 @@ export function getPurchaseInvoiceTableColumns(t, actions = {}) {
             key: "view",
             icon: <EyeOutlined />,
             label: t("actionView"),
+            disabled: !onView,
             onClick: () => onView?.(record),
           },
           ...(onPrint && !opening && isDocumentPdfPrintable("purchase_invoice", record?.status)
@@ -205,6 +206,7 @@ export function getPurchaseInvoiceTableColumns(t, actions = {}) {
                   key: "edit",
                   icon: <EditOutlined />,
                   label: t("actionEdit"),
+                  disabled: !onEdit,
                   onClick: () => onEdit?.(record),
                 },
                 {
@@ -212,6 +214,7 @@ export function getPurchaseInvoiceTableColumns(t, actions = {}) {
                   icon: <DeleteOutlined />,
                   danger: true,
                   label: t("actionDelete"),
+                  disabled: !onDelete,
                   onClick: () => onDelete?.(record),
                 },
               ]

@@ -19,7 +19,6 @@ export * from "./api/stockAdjustments.api";
 export * from "./api/stockRevaluations.api";
 export * from "./api/stockAdjustmentReasons.api";
 export * from "./api/productions.api";
-export * from "./api/bundleExplosions.api";
 export * from "./api/purchasingAlerts.api";
 export * from "./queries/stockQueryKeys";
 export * from "./utils/formatStockQuantity";

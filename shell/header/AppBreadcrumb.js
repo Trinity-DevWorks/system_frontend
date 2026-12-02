@@ -34,7 +34,7 @@ export default function AppBreadcrumb({ menuItems }) {
                 aria-label={t("breadcrumbRoot")}
                 title={t("breadcrumbRoot")}
                 className="inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-                style={{ color: token.colorTextDescription }}
+                style={{ color: "var(--ant-color-text-description)" }}
               >
                 <HomeOutlined />
               </Link>
@@ -43,7 +43,7 @@ export default function AppBreadcrumb({ menuItems }) {
                 aria-label={t("breadcrumbRoot")}
                 title={t("breadcrumbRoot")}
                 className="inline-flex h-6 w-6 items-center justify-center rounded-md"
-                style={{ color: token.colorTextDescription }}
+                style={{ color: "var(--ant-color-text-description)" }}
               >
                 <HomeOutlined />
               </span>
@@ -51,7 +51,7 @@ export default function AppBreadcrumb({ menuItems }) {
           ) : !isLast && c.href ? (
             <Link
               href={c.href}
-              style={{ color: token.colorTextDescription }}
+              style={{ color: "var(--ant-color-text-description)" }}
               className="text-xs transition-colors hover:underline"
             >
               {c.title}
@@ -59,14 +59,14 @@ export default function AppBreadcrumb({ menuItems }) {
           ) : (
             <span
               className={isLast ? "text-xs font-medium" : "text-xs"}
-              style={{ color: isLast ? token.colorText : undefined }}
+              style={{ color: isLast ? "var(--ant-color-text)" : undefined }}
             >
               {c.title}
             </span>
           );
         return { key: c.key, title };
       }),
-    [entries, t, token.colorText, token.colorTextDescription],
+    [entries, t],
   );
 
   if (items.length === 0) {

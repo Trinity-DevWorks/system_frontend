@@ -127,13 +127,6 @@ export const PRODUCTION_DETAIL_QUERY_PREFIX = /** @type {const} */ ([
   "production",
 ]);
 
-export const BUNDLE_EXPLOSIONS_QUERY_KEY = ["tenant", "stock", "bundle-explosions"];
-
-export const BUNDLE_EXPLOSION_DETAIL_QUERY_PREFIX = /** @type {const} */ ([
-  "tenant",
-  "stock",
-  "bundle-explosion",
-]);
 
 export const STOCK_COUNTS_QUERY_KEY = ["tenant", "stock", "stock-counts"];
 

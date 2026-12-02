@@ -22,6 +22,8 @@ export default function ItemAttributeDrawerForm({ form, readOnly, t }) {
     { key: "name", label: t("colName"), width: "minmax(0, 2fr)" },
   ];
 
+  const labelOf = (key) => columns.find((column) => column.key === key)?.label;
+
   return (
     <Form form={form} layout="vertical" requiredMark={readOnly ? false : "optional"} disabled={readOnly}>
       <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
@@ -64,12 +66,12 @@ export default function ItemAttributeDrawerForm({ form, readOnly, t }) {
                       <Input />
                     </Form.Item>
                     <Form.Item name={[field.name, "code"]} className="!mb-0" rules={codeRules} normalize={toUpper}>
-                      <Input autoComplete="off" />
+                      <Input aria-label={labelOf(key)} autoComplete="off" />
                     </Form.Item>
                   </>
                 ) : (
                   <Form.Item name={[field.name, "name"]} className="!mb-0" rules={nameRules}>
-                    <Input autoComplete="off" />
+                    <Input aria-label={labelOf(key)} autoComplete="off" />
                   </Form.Item>
                 )
               }

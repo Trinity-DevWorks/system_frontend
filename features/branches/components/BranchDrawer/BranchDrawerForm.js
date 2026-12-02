@@ -98,7 +98,7 @@ export default function BranchDrawerForm({
         <Switch
           checkedChildren={t("statusActive")}
           unCheckedChildren={t("statusInactive")}
-          disabled={statusLocked}
+          disabled={statusLocked || undefined}
         />
       </Form.Item>
       <Form.Item name="price_list_id" label={t("fieldPriceList")} extra={t("fieldPriceListHint")}>

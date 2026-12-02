@@ -27,7 +27,7 @@ export default function RoleDrawerForm({ form, readOnly, mode, systemRole, owner
         ]}
         extra={ownerRole ? t("fieldOwnerImmutableHint") : systemRole ? t("fieldNameSystemHint") : undefined}
       >
-        <Input autoComplete="off" disabled={nameDisabled} />
+        <Input autoComplete="off" disabled={nameDisabled || undefined} />
       </Form.Item>
       <Form.Item name="description" label={t("fieldDescription")}>
         <Input.TextArea rows={2} allowClear />

@@ -2,6 +2,7 @@
 
 import { fetchCustomerNames } from "@/features/customers/api/customers.api";
 import { fetchStockLots } from "@/features/stock/api/stock.api";
+import BundleComponentsField from "@/features/sales-documents/components/BundleComponentsField";
 import SerialNumbersField from "@/features/stock/components/SerialNumbersField";
 import { fetchWarehouseNames } from "@/features/warehouses/api/warehouses.api";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
@@ -107,6 +108,9 @@ function DeliveryNoteLineEditor({ value, onChange, readOnly, warehouseId, t }) {
         item_uom_id: null,
         lot_id: null,
         serial_numbers: [],
+        components: [],
+        conversion_factor: null,
+        track_inventory: option?.track_inventory === true,
         track_lots: option?.track_lots === true,
         track_serials: option?.track_serials === true,
       });
@@ -115,7 +119,7 @@ function DeliveryNoteLineEditor({ value, onChange, readOnly, warehouseId, t }) {
         .then((uom) => {
           if (!uom) return;
           if (String(linesRef.current[index]?.item_id ?? "") !== String(itemId)) return;
-          patch(index, { item_uom_id: uom.item_uom_id });
+          patch(index, { item_uom_id: uom.item_uom_id, conversion_factor: uom.conversion_factor });
         })
         .catch(() => {});
     },
@@ -150,6 +154,20 @@ function DeliveryNoteLineEditor({ value, onChange, readOnly, warehouseId, t }) {
         canRemoveLine={lines.length > 1}
         onRemoveLine={(index) => setLines(linesRef.current.filter((_, i) => i !== index))}
         readOnly={readOnly}
+        renderRowDetail={(line, index) => {
+          const row = /** @type {Record<string, any>} */ (line);
+          if (!row.item_id || row.track_inventory) return null;
+          return (
+            <BundleComponentsField
+              itemId={String(row.item_id)}
+              value={row.components}
+              baseQuantity={(Number(row.quantity) || 0) * (Number(row.conversion_factor) || 1)}
+              warehouseId={row.warehouse_id ?? warehouseId}
+              readOnly={readOnly}
+              onChange={(components) => patch(index, { components })}
+            />
+          );
+        }}
         renderField={(line, index, columnKey) => {
           const row = /** @type {Record<string, any>} */ (line);
           // Lines that come from the sales order keep their item and unit.
@@ -186,7 +204,7 @@ function DeliveryNoteLineEditor({ value, onChange, readOnly, warehouseId, t }) {
               <ItemUomSelect
                 itemId={row.item_id}
                 value={row.item_uom_id ?? undefined}
-                onChange={(next) => patch(index, { item_uom_id: next ?? null })}
+                onChange={(next, factor) => patch(index, { item_uom_id: next ?? null, conversion_factor: factor ?? null })}
                 disabled={readOnly || linked}
                 placeholder={t("colUnit")}
               />
@@ -362,6 +380,7 @@ export default function DeliveryNoteDrawerForm({ form, readOnly, t }) {
                   {/* Same customer search as the sales invoice: by code, name or phone. */}
                   <ServerSearchSelect
                     className="w-full"
+                    disabled={readOnly}
                     onChange={onCustomerChange}
                     fetchPage={fetchSalesInvoiceCustomerSelectorPage}
                     queryKey={CUSTOMERS_LIST_QUERY_KEY}

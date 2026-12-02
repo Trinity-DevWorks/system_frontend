@@ -244,7 +244,7 @@ export default function StockRevaluationLineEditor({
 
   return (
     <section className="item-lines-panel">
-      <ResourceDrawerPanelHeader title={t("srvLinesTitle")} description={t("srvLinesDescription")} />
+      <ResourceDrawerPanelHeader title={t("srvLinesTitle")} description={readOnly ? undefined : t("srvLinesDescription")} />
 
       <LinesGrid
         columns={columns}

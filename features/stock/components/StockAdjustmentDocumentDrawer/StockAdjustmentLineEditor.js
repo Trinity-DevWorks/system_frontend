@@ -123,7 +123,7 @@ export default function StockAdjustmentLineEditor({
 
   return (
     <section className="item-lines-panel">
-      <ResourceDrawerPanelHeader title={t("adjLinesTitle")} description={t("adjLinesDescription")} />
+      <ResourceDrawerPanelHeader title={t("adjLinesTitle")} description={readOnly ? undefined : t("adjLinesDescription")} />
 
       <LinesGrid
         columns={columns}

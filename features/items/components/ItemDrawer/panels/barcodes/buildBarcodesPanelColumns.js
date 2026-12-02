@@ -160,7 +160,7 @@ export function buildBarcodesPanelColumns(ctx) {
               size="small"
               danger
               icon={<DeleteOutlined />}
-              aria-label={t("panelDeleteConfirm")}
+              aria-label={t("panelDeleteRow")}
               disabled={Boolean(inlineEdit)}
               onClick={() =>
                 modal.confirm({

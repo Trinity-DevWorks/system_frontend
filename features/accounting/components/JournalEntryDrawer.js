@@ -9,7 +9,7 @@ import { useGlobalDrawer } from "@/lib/drawer/GlobalDrawerContext";
 import { normalizeEntityId } from "@/lib/entityId";
 import { useCompanySettings } from "@/lib/company-settings";
 import { useResourceAccess } from "@/lib/permissions";
-import { dayjsDatePattern, formatTenantDateTime, formatTenantMoney, formatTenantMoneyWithSymbol } from "@/lib/tenant-format";
+import { dayjsDatePattern, formatTenantDate, formatTenantDateTime, formatTenantMoney, formatTenantMoneyWithSymbol } from "@/lib/tenant-format";
 import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
 import LinesGrid from "@/shared/components/lines-grid/LinesGrid";
 import ResourceCrudDrawer from "@/shared/components/resource-drawer/ResourceCrudDrawer";
@@ -408,7 +408,7 @@ export default function JournalEntryDrawer({ open, mode, entryId, onClose, onCre
     if (columnKey === "amount_currency") {
       return (
         <span className="item-lines-readonly-uom justify-end tabular-nums">
-          {row.currency_code ? `${formatTenantMoney(row.amount_currency)} ${row.currency_code}` : "\u2014"}
+          {row.currency_code ? `${formatTenantMoney(Math.abs(Number(row.amount_currency) || 0))} ${row.currency_code}` : "\u2014"}
         </span>
       );
     }
@@ -521,7 +521,7 @@ export default function JournalEntryDrawer({ open, mode, entryId, onClose, onCre
                 onClick={() =>
                   modal.confirm({
                     title: t("entryDeleteConfirmTitle"),
-                    content: t("entryDeleteConfirmContent", { name: String(number ?? entryId) }),
+                    content: t("entryDeleteConfirmContent", { name: String(number ?? formatTenantDate(record?.entry_date)) }),
                     okText: t("actionDelete"),
                     okButtonProps: { danger: true },
                     cancelText: t("drawerCancel"),

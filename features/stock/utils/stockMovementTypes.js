@@ -3,7 +3,9 @@ export const STOCK_MOVEMENT_TYPE_VALUES = [
   "adjustment",
   "opening",
   "sale",
+  "sales_return",
   "purchase",
+  "purchase_return",
   "transfer_in",
   "transfer_out",
   "transfer_return",
@@ -13,6 +15,7 @@ export const STOCK_MOVEMENT_TYPE_VALUES = [
   "recipe_sale",
   "count",
   "revaluation",
+  "landed_cost",
 ];
 
 /**

@@ -380,7 +380,7 @@ export default function GoodsReceiptDrawer({
   const title =
     mode === "create"
       ? t("grnDrawerTitleCreate")
-      : mode === "view"
+      : readOnly
         ? t("grnDrawerTitleView")
         : t("grnDrawerTitleEdit");
 

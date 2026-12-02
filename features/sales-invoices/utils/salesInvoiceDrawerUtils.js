@@ -2,6 +2,7 @@ import { headerDiscountChanged, headerDiscountPayload, headerDiscountToForm } fr
 import dayjs from "dayjs";
 import { normalizeEntityId } from "@/lib/entityId";
 import { UNTRACKED_LINE_PRICE, linePriceFromPrimary, positiveRate } from "@/lib/currency/documentExchangeRate";
+import { bundleComponentsFromApi, bundleComponentsPayload } from "@/features/sales-documents/utils/bundleComponents";
 
 /** Select value when the line uses the item's base UOM (API omits item_uom_id). */
 export const SI_BASE_UOM = "__si_base_uom__";
@@ -236,6 +237,7 @@ export function findSalesInvoiceItemOptionByCode(options, raw) {
  *   track_lots?: boolean;
  *   track_serials?: boolean;
  *   serial_numbers?: string[];
+ *   components?: import("@/features/sales-documents/utils/bundleComponents").BundleComponentRow[];
  *   sales_order_line_id?: number;
  *   delivery_note_line_id?: number;
  *   order_remaining_quantity?: number;
@@ -292,6 +294,7 @@ export function getEmptySalesInvoiceLine() {
     warehouse_id: undefined,
     lot_id: undefined,
     serial_numbers: [],
+    components: [],
     unit_price: undefined,
     discount_percent: 0,
     description: "",
@@ -442,6 +445,7 @@ export function mapSalesInvoiceLinesFromApi(lines, exchangeRate = 1) {
     allow_price_change: line.item?.allow_price_change !== false,
     allow_discount: line.item?.allow_discount !== false,
     serial_numbers: Array.isArray(line.serial_numbers) ? line.serial_numbers.map(String) : [],
+    components: bundleComponentsFromApi(line.components),
     sales_order_line_id: line.sales_order_line_id != null ? Number(line.sales_order_line_id) : undefined,
     delivery_note_line_id: line.delivery_note_line_id != null ? Number(line.delivery_note_line_id) : undefined,
     order_remaining_quantity:
@@ -481,6 +485,10 @@ export function getValidSalesInvoiceLines(lines) {
     // Lines from a delivery note show its serials; only other lines send them.
     if (line.track_serials && line.delivery_note_line_id == null) {
       row.serial_numbers = Array.isArray(line.serial_numbers) ? line.serial_numbers : [];
+    }
+    if (line.delivery_note_line_id == null) {
+      const components = bundleComponentsPayload(line.components);
+      if (components.length > 0) row.components = components;
     }
     if (line.discount_percent != null) {
       row.discount_percent = Number(line.discount_percent);
@@ -611,6 +619,7 @@ export function salesInvoiceLinePatchFromBarcodeLookup(
     // A scale label may carry its lot (GS1 AI 10).
     lot_id: scale?.lot_id != null ? Number(scale.lot_id) : sameItem ? row.lot_id : undefined,
     serial_numbers: sameItem ? row.serial_numbers : [],
+    components: sameItem ? row.components : [],
     vat_percentage:
       item.vat_group && item.vat_group.percentage != null
         ? Number(item.vat_group.percentage)
@@ -644,6 +653,7 @@ export function salesInvoiceLinePatchFromItemPick(picked, headerWarehouseId) {
       item_uom_id: SI_BASE_UOM,
       lot_id: undefined,
       serial_numbers: [],
+      components: [],
       scale_label: null,
       warehouse_id: undefined,
       unit_price: undefined,
@@ -668,6 +678,7 @@ export function salesInvoiceLinePatchFromItemPick(picked, headerWarehouseId) {
     item_uom_id: SI_BASE_UOM,
     lot_id: undefined,
     serial_numbers: [],
+    components: [],
     scale_label: null,
     warehouse_id: trackInventory ? headerWarehouseId : undefined,
     unit_price: undefined,
@@ -707,6 +718,8 @@ function serializeSalesInvoiceLines(current) {
       item_uom_id: row.item_uom_id ?? null,
       warehouse_id: row.warehouse_id ?? null,
       lot_id: row.lot_id ?? null,
+      serial_numbers: row.serial_numbers ?? [],
+      components: row.components ?? [],
       unit_price: row.unit_price,
       discount_percent: row.discount_percent ?? 0,
       description: row.description ?? "",

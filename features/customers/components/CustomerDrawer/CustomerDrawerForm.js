@@ -398,7 +398,7 @@ export default function CustomerDrawerForm({
         rules={[{ required: true, message: t("fieldStatusRequired") }]}
       >
         <Select
-          disabled={isSystem}
+          disabled={isSystem || undefined}
           options={[
             { value: "active", label: t("statusActive") },
             { value: "suspended", label: t("statusSuspended") },

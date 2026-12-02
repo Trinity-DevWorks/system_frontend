@@ -18,12 +18,12 @@ import {
   roundCashAmount,
 } from "@/lib/currency/documentExchangeRate";
 import { formatExchangeRate } from "@/shared/components/lines-grid/LinePriceInput";
-import { dayjsDatePattern, formatTenantDateTime, formatTenantMoney } from "@/lib/tenant-format";
+import { dayjsDatePattern, formatTenantDate, formatTenantDateTime, formatTenantMoney } from "@/lib/tenant-format";
 import ResourceCrudDrawer from "@/shared/components/resource-drawer/ResourceCrudDrawer";
 import ResourceDrawerFieldLabel from "@/shared/components/resource-drawer/ResourceDrawerFieldLabel";
 import LookupSelectWithCreate from "@/shared/components/resource-drawer/LookupSelectWithCreate";
 import { useResourceDrawerCloseFlow } from "@/shared/components/resource-drawer/useResourceDrawerCloseFlow";
-import { useDrawerSubmitShortcut } from "@/shared/components/resource-drawer/useDrawerSubmitShortcut";
+import { useDrawerSubmitShortcut, withConfirmKeyboard } from "@/shared/components/resource-drawer/useDrawerSubmitShortcut";
 import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
 import { CURRENCIES_LIST_QUERY_KEY, fetchCurrencyNames, fetchCurrencyPairRates } from "@/features/currencies";
 import { fetchCashBankAccountNames } from "@/features/cash-bank-accounts/api/cashBankAccounts.api";
@@ -726,6 +726,18 @@ export default function PaymentDocumentDrawer({
     [allowCredit, currenciesQuery.data, form, notification, rows, saveMutation, settings.priceDecimalPlaces, t, writeAmount],
   );
 
+  const confirmPost = useCallback(() => {
+    modal.confirm(
+      withConfirmKeyboard({
+        title: t("postConfirmTitle"),
+        content: t("postConfirmContent"),
+        okText: t("actionPost"),
+        cancelText: t("drawerCancel"),
+        onOk: () => runSave(true),
+      }),
+    );
+  }, [modal, runSave, t]);
+
   const shouldConfirmDiscard = useCallback(() => {
     if (readOnly || baselineRef.current === "") return false;
     return snapshot() !== baselineRef.current;
@@ -745,7 +757,7 @@ export default function PaymentDocumentDrawer({
     submitting,
     onSave: () => runSave(false),
     saveDisabled: submitting,
-    onPost: () => runSave(true),
+    onPost: confirmPost,
     postDisabled: !canPost || submitting,
   });
 
@@ -1002,7 +1014,7 @@ export default function PaymentDocumentDrawer({
                 onClick={() =>
                   modal.confirm({
                     title: t("deleteConfirmTitle"),
-                    content: t("deleteConfirmContent", { name: String(number ?? documentId) }),
+                    content: t("deleteConfirmContent", { name: String(number ?? (formatTenantDate(record?.[dateField]) || t("statusDraft"))) }),
                     okText: t("deleteConfirmOk"),
                     okButtonProps: { danger: true },
                     cancelText: t("drawerCancel"),
@@ -1020,7 +1032,7 @@ export default function PaymentDocumentDrawer({
               <Button disabled={submitting} loading={submitting} onClick={() => runSave(false)}>
                 {t("drawerSave")}
               </Button>
-              <Button type="primary" disabled={!canPost || submitting} loading={submitting} onClick={() => runSave(true)}>
+              <Button type="primary" disabled={!canPost || submitting} loading={submitting} onClick={confirmPost}>
                 {t("actionPost")}
               </Button>
             </Space>

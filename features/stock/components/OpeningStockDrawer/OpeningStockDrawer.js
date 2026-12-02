@@ -250,7 +250,7 @@ export default function OpeningStockDrawer({
   const title =
     mode === "create"
       ? t("osDrawerTitleCreate")
-      : mode === "view"
+      : readOnly
         ? t("osDrawerTitleView")
         : t("osDrawerTitleEdit");
 

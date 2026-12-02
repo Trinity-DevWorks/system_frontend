@@ -509,7 +509,7 @@ export default function CommercialDocumentDrawer({ open, mode, recordId, onClose
             <Button
               type="link"
               className="px-0"
-              onClick={() => openDrawer({ featureId: "salesOrders", id: String(linkedOrder.id), mode: "view" })}
+              onClick={() => openDrawer({ featureId: "salesOrders", id: String(linkedOrder.id), mode: "edit" })}
             >
               {t("convertedOrder")} {linkedOrder.order_number ?? ""}
             </Button>
@@ -669,13 +669,14 @@ export default function CommercialDocumentDrawer({ open, mode, recordId, onClose
                 {t("actionConfirm")}
               </Button>
             ) : null}
-            {config.kind === "order" && (status === "confirmed" || status === "partially_invoiced") && deliveryAccess.canAdd ? (
+            {config.kind === "order" && (status === "confirmed" || status === "partially_invoiced") && detailQuery.data?.can_deliver !== false && deliveryAccess.canAdd ? (
               <Button disabled={submitting} onClick={openDeliveryNote}>
                 {t("actionCreateDeliveryNote")}
               </Button>
             ) : null}
             {config.kind === "order" &&
             (status === "confirmed" || status === "partially_invoiced") &&
+            detailQuery.data?.can_invoice !== false &&
             invoiceAccess.canAdd ? (
               <Button type="primary" disabled={submitting} onClick={() => invoiceMutation.mutate()}>
                 {t("actionCreateInvoice")}

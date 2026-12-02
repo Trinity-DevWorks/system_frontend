@@ -2,7 +2,7 @@
 
 import { useTenantPaginatedTable } from "@/lib/tables/useTenantPaginatedTable";
 import { useMemo } from "react";
-import { getUnitOfMeasurementDimensionTypeLabel, getUnitOfMeasurementStatusLabel } from "../components/UnitOfMeasurementTable/getUnitOfMeasurementTableColumns";
+import { getUnitGroupCode, getUnitGroupName, getUnitOfMeasurementDimensionTypeLabel, getUnitOfMeasurementStatusLabel } from "../components/UnitOfMeasurementTable/getUnitOfMeasurementTableColumns";
 import { fetchUnitOfMeasurements } from "../api/unitOfMeasurements.api";
 import { UNIT_OF_MEASUREMENTS_LIST_QUERY_KEY } from "./unitOfMeasurementsQueryKeys";
 
@@ -11,13 +11,15 @@ import { UNIT_OF_MEASUREMENTS_LIST_QUERY_KEY } from "./unitOfMeasurementsQueryKe
  *   t: (key: string) => string;
  *   tApiErrors: (key: string) => string;
  *   notification: ReturnType<typeof import("antd").App.useApp>["notification"];
+ *   extraParams?: Record<string, number>;
  * }} args
  */
-export function useUnitOfMeasurementsTableQuery({ t, tApiErrors, notification }) {
+export function useUnitOfMeasurementsTableQuery({ t, tApiErrors, notification, extraParams }) {
   const table = useTenantPaginatedTable({
     queryKey: UNIT_OF_MEASUREMENTS_LIST_QUERY_KEY,
     queryFn: fetchUnitOfMeasurements,
     tableId: "unit-of-measurements",
+    extraParams,
     t,
     tApiErrors,
     notification,
@@ -28,7 +30,8 @@ export function useUnitOfMeasurementsTableQuery({ t, tApiErrors, notification })
   const tableData = useMemo(
     () =>
       rows.map((row) => {
-        const unitGroupDimensionType = getUnitGroupDimensionType(row);
+        const dimensionType = row?.unit_group?.dimension_type;
+        const unitGroupDimensionType = typeof dimensionType === "string" ? dimensionType.trim() : "";
 
         return {
           ...row,

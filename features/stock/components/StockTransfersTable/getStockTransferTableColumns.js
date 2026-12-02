@@ -120,6 +120,7 @@ export function getStockTransferTableColumns(t, actions = {}) {
             key: "view",
             icon: <EyeOutlined />,
             label: t("actionView"),
+            disabled: !onView,
             onClick: () => onView?.(record),
           },
           ...(onPrint && isDocumentPdfPrintable("stock_transfer", record?.status)
@@ -148,6 +149,7 @@ export function getStockTransferTableColumns(t, actions = {}) {
                   key: "receive",
                   icon: <InboxOutlined />,
                   label: t("actionReceiveTransfer"),
+                  disabled: !onReceive,
                   onClick: () => onReceive?.(record),
                 },
               ]
@@ -158,6 +160,7 @@ export function getStockTransferTableColumns(t, actions = {}) {
                   key: "edit",
                   icon: <EditOutlined />,
                   label: t("actionEdit"),
+                  disabled: !onEdit,
                   onClick: () => onEdit?.(record),
                 },
                 ...(canDispatch
@@ -166,6 +169,7 @@ export function getStockTransferTableColumns(t, actions = {}) {
                         key: "dispatch",
                         icon: <SendOutlined />,
                         label: t("actionDispatchTransfer"),
+                        disabled: !onDispatch,
                         onClick: () => onDispatch?.(record),
                       },
                     ]
@@ -175,6 +179,7 @@ export function getStockTransferTableColumns(t, actions = {}) {
                   icon: <DeleteOutlined />,
                   danger: true,
                   label: t("actionDelete"),
+                  disabled: !onDelete,
                   onClick: () => onDelete?.(record),
                 },
               ]
@@ -185,6 +190,7 @@ export function getStockTransferTableColumns(t, actions = {}) {
                   key: "closeOpen",
                   icon: <UndoOutlined />,
                   label: t("actionCloseTransferOpen"),
+                  disabled: !onCloseOpen,
                   onClick: () => onCloseOpen?.(record),
                 },
               ]
@@ -195,6 +201,7 @@ export function getStockTransferTableColumns(t, actions = {}) {
                   key: "cancel",
                   icon: <StopOutlined />,
                   label: t("actionCancelTransfer"),
+                  disabled: !onCancel,
                   onClick: () => onCancel?.(record),
                 },
               ]

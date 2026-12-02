@@ -61,7 +61,7 @@ export function fetchCurrencyRateHistory(currencyId, query = {}) {
  * @returns {Promise<unknown[]>}
  */
 export async function fetchCurrencyPairRates() {
-  const data = await tenantRequest("GET", "currencies/pair-rates");
+  const data = await tenantRequest("GET", "lookups/currency-rates");
   return Array.isArray(data) ? data : [];
 }
 

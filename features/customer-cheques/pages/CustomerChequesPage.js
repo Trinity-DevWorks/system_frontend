@@ -174,6 +174,7 @@ function CustomerChequesView() {
           {
             title: "",
             key: "actions",
+        fixed: "end",
             render: (_, row) =>
               access.canEdit ? (
                 <Space size={4}>

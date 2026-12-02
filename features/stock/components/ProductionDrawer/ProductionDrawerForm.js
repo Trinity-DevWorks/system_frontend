@@ -169,7 +169,7 @@ export default function ProductionDrawerForm({
       ) : null}
 
       <Form.Item name="notes" label={t("prdFieldNotes")}>
-        <Input.TextArea rows={2} maxLength={2000} showCount />
+        <Input.TextArea rows={2} maxLength={2000} showCount={!readOnly} />
       </Form.Item>
     </Form>
   );

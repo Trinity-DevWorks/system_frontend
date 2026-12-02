@@ -72,7 +72,6 @@ import {
   RollbackOutlined,
   FlagOutlined,
   FormOutlined,
-  GiftOutlined,
   HistoryOutlined,
   IdcardOutlined,
   InboxOutlined,
@@ -197,7 +196,6 @@ export const FEATURES = [
   { id: "stockAdjustments", path: "/main/stock/adjustments", section: "inventory", labelKey: "navStockAdjustments", icon: FormOutlined, groupKey: "navGroupDocuments", module: "inventory", permission: "stock" },
   { id: "stockRevaluations", path: "/main/stock/revaluations", section: "inventory", labelKey: "navStockRevaluations", icon: RiseOutlined, groupKey: "navGroupDocuments", module: "inventory", permission: "stock" },
   { id: "stockProductions", path: "/main/stock/productions", section: "inventory", labelKey: "navProductions", icon: ExperimentOutlined, groupKey: "navGroupDocuments", module: "inventory", permission: "stock" },
-  { id: "stockBundleExplosions", path: "/main/stock/bundle-explosions", section: "inventory", labelKey: "navBundleExplosions", icon: GiftOutlined, groupKey: "navGroupDocuments", module: "inventory", permission: "stock" },
   { id: "stockStockCounts", path: "/main/stock/stock-counts", section: "inventory", labelKey: "navStockCounts", icon: CheckSquareOutlined, groupKey: "navGroupDocuments", module: "inventory", permission: "stock" },
   { id: "stockTransfers", path: "/main/stock/transfers", section: "inventory", labelKey: "navStockTransfers", icon: RetweetOutlined, groupKey: "navGroupDocuments", module: "inventory", permission: "stock" },
 

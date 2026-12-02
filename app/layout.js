@@ -1,25 +1,13 @@
-import { Inter, Cairo } from "next/font/google";
+// Fonts ship with the app (no download at build or run time): Inter for English, Cairo for Arabic.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/cairo";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { COLOR_MODE_BOOT_SCRIPT, resolvedColorModeFromCookieStore } from "@/lib/color-mode";
+import { DRAWER_BACK_BOOT_SCRIPT } from "@/lib/drawer/drawerBackBootScript";
 import { SIDEBAR_COLLAPSE_BOOT_SCRIPT } from "@/lib/sidebar-collapse";
 import { cookies } from "next/headers";
 import "./globals.css";
 import Providers from "./providers";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-  fallback: ["system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial"],
-});
-
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  display: "swap",
-  variable: "--font-cairo",
-  weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
-  fallback: ["system-ui", "Tahoma", "Arial"],
-});
 
 export default async function RootLayout({ children }) {
   const jar = await cookies();
@@ -34,9 +22,10 @@ export default async function RootLayout({ children }) {
         <script
           dangerouslySetInnerHTML={{ __html: SIDEBAR_COLLAPSE_BOOT_SCRIPT }}
         />
+        <script dangerouslySetInnerHTML={{ __html: DRAWER_BACK_BOOT_SCRIPT }} />
       </head>
       <body
-        className={`${inter.variable} ${cairo.variable} min-h-full flex flex-col antialiased`}
+        className="min-h-full flex flex-col antialiased"
         suppressHydrationWarning
       >
         <AntdRegistry>

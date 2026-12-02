@@ -28,6 +28,7 @@ import {
   SALES_INVOICE_ITEM_SELECTOR_PARAMS,
 } from "../../api/salesInvoiceSelectors.api";
 import { SiFocusStop } from "./salesInvoiceDrawerKeyboard";
+import BundleComponentsField from "@/features/sales-documents/components/BundleComponentsField";
 import SerialNumbersField from "@/features/stock/components/SerialNumbersField";
 
 /**
@@ -594,6 +595,20 @@ export default function SalesInvoiceLineEditor({
         showDeleteColumn={false}
         getRowMenuItems={getRowMenuItems}
         readOnly={readOnly}
+        renderRowDetail={(line, index) => {
+          const row = /** @type {import("../../utils/salesInvoiceDrawerUtils").SalesInvoiceLineFormRow} */ (line);
+          if (!isPersistedEntityId(row.item_id) || row.track_inventory) return null;
+          return (
+            <BundleComponentsField
+              itemId={row.item_id}
+              value={row.components}
+              baseQuantity={(Number(row.quantity) || 0) * (Number(row.conversion_factor) || 1)}
+              warehouseId={row.warehouse_id ?? headerWarehouseId}
+              readOnly={readOnly || row.delivery_note_line_id != null}
+              onChange={(components) => onPatchLine(index, { components })}
+            />
+          );
+        }}
         renderField={(line, index, columnKey) => {
           const row = /** @type {import("../../utils/salesInvoiceDrawerUtils").SalesInvoiceLineFormRow} */ (line);
           // Lines from an order or a delivery note keep their item and unit.
@@ -781,7 +796,7 @@ export default function SalesInvoiceLineEditor({
                   warehouseOptions={warehouseOptions}
                   readOnly={readOnly}
                   t={t}
-                  onChange={(value) => onPatchLine(index, { warehouse_id: value, lot_id: undefined, serial_numbers: [] })}
+                  onChange={(value) => onPatchLine(index, { warehouse_id: value, lot_id: undefined, serial_numbers: [], components: [] })}
                 />
               </SiFocusStop>
             );

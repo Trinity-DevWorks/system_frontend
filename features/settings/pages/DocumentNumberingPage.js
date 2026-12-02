@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchBranchContext } from "@/lib/api/branchContext";
+import { BRANCH_CONTEXT_QUERY_KEY } from "@/lib/active-branch";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { useResourceAccess } from "@/lib/permissions";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
@@ -21,10 +23,11 @@ const FIELDS = ["prefix", "include_branch", "include_year", "padding", "start_nu
  *
  * @param {Record<string, any>} row
  * @param {number} number
+ * @param {string} branchCode
  */
-function previewNumber(row, number) {
+function previewNumber(row, number, branchCode) {
   const parts = [String(row.prefix ?? "").trim().toUpperCase() || "?"];
-  if (row.include_branch) parts.push("B1");
+  if (row.include_branch) parts.push(branchCode);
   if (row.include_year) parts.push(String(new Date().getFullYear()));
   parts.push(String(Math.max(1, number)).padStart(Math.max(1, Number(row.padding) || 1), "0"));
   return parts.join("-");
@@ -35,6 +38,12 @@ export default function DocumentNumberingPage() {
   const tApiErrors = useTranslations("ApiErrors");
   const { message, notification } = App.useApp();
   const access = useResourceAccess("document_numbering");
+  const branchContext = useQuery({
+    queryKey: BRANCH_CONTEXT_QUERY_KEY,
+    queryFn: fetchBranchContext,
+    staleTime: QUERY_STALE_TIME.catalog,
+  });
+  const branchCode = String(branchContext.data?.active_branch?.shortcut_name ?? branchContext.data?.accessible_branches?.[0]?.shortcut_name ?? "MAIN").toUpperCase();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(/** @type {Record<string, Record<string, any>> | null} */ (null));
   const editing = draft != null;
@@ -135,11 +144,11 @@ export default function DocumentNumberingPage() {
         width: 230,
         render: (_, row) => {
           const current = editing ? { ...row, ...draft?.[row.document_type] } : row;
-          return <Tag>{previewNumber(current, Math.max(Number(row.last_number) + 1, Number(current.start_number) || 1))}</Tag>;
+          return <Tag>{previewNumber(current, Math.max(Number(row.last_number) + 1, Number(current.start_number) || 1), branchCode)}</Tag>;
         },
       },
     ];
-  }, [editing, draft, t]);
+  }, [branchCode, editing, draft, t]);
 
   if (query.isPending) {
     return (

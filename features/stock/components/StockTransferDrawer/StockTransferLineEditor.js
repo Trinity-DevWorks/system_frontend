@@ -147,7 +147,7 @@ export default function StockTransferLineEditor({
     <section className="item-lines-panel">
       <ResourceDrawerPanelHeader
         title={t("transferLinesTitle")}
-        description={t("transferLinesDescription")}
+        description={readOnly ? undefined : t("transferLinesDescription")}
       />
 
       <LinesGrid

@@ -72,6 +72,7 @@ export function getPurchaseOrderTableColumns(t, actions = {}) {
     {
       title: "",
       key: "actions",
+        fixed: "end",
       width: 64,
       render: (_, record) => {
         const status = record?.status;

@@ -18,9 +18,10 @@ import { invalidateTenantListQueries } from "@/lib/tables/tenantListCache";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSendDocumentEmail } from "@/features/document-email/hooks/useSendDocumentEmail";
 import { useResourceAccess } from "@/lib/permissions";
+import { useGlobalDrawer } from "@/lib/drawer/GlobalDrawerContext";
 import DocumentMoreMenu, { documentOutputItems } from "@/shared/components/resource-drawer/DocumentMoreMenu";
 import { useDocumentPdfDownload } from "@/shared/hooks/useDocumentPdfDownload";
-import { downloadDeliveryNotePdf } from "../../api/deliveryNotes.api";
+import { createInvoiceFromDeliveryNote, downloadDeliveryNotePdf } from "../../api/deliveryNotes.api";
 import { App, Button, Form, Space } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -101,6 +102,20 @@ export default function DeliveryNoteDrawer({
   const printAccess = useResourceAccess("delivery_notes");
   const email = useSendDocumentEmail();
   const deliveryNumber = /** @type {string | undefined} */ (/** @type {any} */ (detailQuery.data)?.delivery_number);
+  const invoiceAccess = useResourceAccess("sales_invoices");
+  const { openDrawer } = useGlobalDrawer();
+  const canInvoice =
+    invoiceAccess.canAdd && loadedStatus === "posted" && /** @type {any} */ (detailQuery.data)?.invoicing_status !== "invoiced";
+  const invoiceMutation = useMutation({
+    mutationFn: () => createInvoiceFromDeliveryNote(String(deliveryNoteId)),
+    onSuccess: (invoice) => {
+      invalidateTenantListQueries(queryClient, DELIVERY_NOTES_LIST_QUERY_KEY);
+      if (invoice?.id != null) openDrawer({ featureId: "salesInvoices", id: String(invoice.id), mode: "edit" });
+    },
+    onError: (err) => {
+      notification.error({ title: t("actionError"), description: getLocalizedApiErrorMessage(tApiErrors, err) });
+    },
+  });
   const pdf = useDocumentPdfDownload({ download: downloadDeliveryNotePdf, errorTitle: t("pdfError") });
   const canEmail =
     deliveryNoteId != null && printAccess.canPrint && (loadedStatus === "posted" || loadedStatus === "reversed");
@@ -271,7 +286,8 @@ export default function DeliveryNoteDrawer({
       .catch(() => {});
   }, [form, modal, t, postMutation, applyPayload]);
 
-  const title = mode === "create" ? t("drawerTitleCreate") : mode === "view" ? t("drawerTitleView") : t("drawerTitleEdit");
+  const titleBase = mode === "create" ? t("drawerTitleCreate") : readOnly ? t("drawerTitleView") : t("drawerTitleEdit");
+  const title = deliveryNumber ? `${titleBase} # ${deliveryNumber}` : titleBase;
 
   const showDetailLoading = fetchRemoteDetail && detailQuery.isPending;
 
@@ -318,6 +334,11 @@ export default function DeliveryNoteDrawer({
                     : []
                 }
               />
+            ) : null}
+            {readOnly && canInvoice ? (
+              <Button type="primary" loading={invoiceMutation.isPending} disabled={busy} onClick={() => invoiceMutation.mutate()}>
+                {t("actionCreateInvoice")}
+              </Button>
             ) : null}
             {!readOnly ? (
               <>

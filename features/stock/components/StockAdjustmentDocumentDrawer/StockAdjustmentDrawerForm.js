@@ -71,7 +71,7 @@ export default function StockAdjustmentDrawerForm({
       </Row>
 
       <Form.Item name="notes" label={t("adjFieldNotes")}>
-        <Input.TextArea rows={2} maxLength={2000} showCount />
+        <Input.TextArea rows={2} maxLength={2000} showCount={!readOnly} />
       </Form.Item>
     </Form>
   );

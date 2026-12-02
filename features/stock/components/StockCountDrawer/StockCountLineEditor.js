@@ -7,6 +7,7 @@ import { drawerSelectGetPopup } from "@/shared/components/resource-drawer/drawer
 import { Button, Select } from "antd";
 import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
 import { formatStockQuantity } from "../../utils/formatStockQuantity";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
 import InboundLotFields from "../InboundLotFields";
 import { useStockBalanceOnHand } from "../../queries/useStockBalanceOnHand";
@@ -138,7 +139,7 @@ export default function StockCountLineEditor({
     <section className="item-lines-panel">
       <ResourceDrawerPanelHeader
         title={t("cntLinesTitle")}
-        description={t("cntLinesDescription")}
+        description={readOnly ? undefined : t("cntLinesDescription")}
         actionsClassName="self-end !pt-0"
         actions={
           !readOnly && onLoadBalances ? (

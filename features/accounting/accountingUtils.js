@@ -30,7 +30,11 @@ export const JOURNAL_SOURCE_TYPES = [
   "deferral_recognition",
   "landed_cost",
   "stock_transfer",
-  "bundle_explosion",
+  "stock_transfer_receipt",
+  "customer_cheque",
+  "customer_cheque_bounce",
+  "fixed_asset",
+  "fixed_asset_disposal",
 ];
 
 /**
@@ -67,7 +71,6 @@ export const SOURCE_DOCUMENT_FEATURE = {
   expense_voucher: "expenseVouchers",
   deferral_recognition: "deferralSchedules",
   stock_transfer: "stockTransfers",
-  bundle_explosion: "stockBundleExplosions",
   cash_bank_opening_balance: "cashBankAccounts",
 };
 
