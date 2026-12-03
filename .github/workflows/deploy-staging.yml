@@ -1,8 +1,19 @@
-# Manual deploy scaffolding — no live host wired yet (Option B).
-# Ref: Trinity-DevWorks/Issues#29
-name: Deploy staging (stub)
+# Staging: every push to the `staging` branch runs the full CI, then (only if it passes)
+# builds the frontend image and pushes it to GitHub Container Registry:
+#   ghcr.io/<owner>/system_frontend:staging       (what the staging server runs)
+#   ghcr.io/<owner>/system_frontend:sha-<commit>   (pin / roll back)
+#
+# Next.js bakes NEXT_PUBLIC_* in at build time, so this image is built for one server.
+# Settings come from the GitHub environment "staging" (Settings -> Environments -> staging):
+#   variable STAGING_DOMAIN   e.g. 13-62-92-57.sslip.io  (tenants: <tenant>.<domain>)
+#   variable REVERB_APP_KEY   same value as REVERB_APP_KEY in the server's deploy/.env
+#
+# Going live is manual: on the server run /opt/erp/backend/deploy/scripts/update.sh
+name: Deploy staging
 
 on:
+  push:
+    branches: [staging]
   workflow_dispatch:
 
 concurrency:
@@ -13,44 +24,66 @@ permissions:
   contents: read
 
 jobs:
-  build-image:
-    name: Build frontend image
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    name: Build and push frontend image
+    needs: ci
     runs-on: ubuntu-latest
-    env:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_CENTRAL_API_URL: http://app.localhost:8000/api
-      NEXT_PUBLIC_CENTRAL_DOMAIN: app.localhost
-      NEXT_PUBLIC_TENANT_ROOT_DOMAIN: localhost
-      NEXT_PUBLIC_CENTRAL_API_PORT: "8000"
-      NEXT_PUBLIC_TENANT_API_PORT: "8000"
-      NEXT_PUBLIC_REVERB_APP_KEY: local-reverb-key
-      NEXT_PUBLIC_REVERB_HOST: localhost
-      NEXT_PUBLIC_REVERB_PORT: "8080"
-      NEXT_PUBLIC_REVERB_SCHEME: http
+    environment: staging
+    permissions:
+      contents: read
+      packages: write
     steps:
+      - name: Check settings
+        env:
+          DOMAIN: ${{ vars.STAGING_DOMAIN }}
+          REVERB_KEY: ${{ vars.REVERB_APP_KEY }}
+        run: |
+          if [ -z "$DOMAIN" ] || [ -z "$REVERB_KEY" ]; then
+            echo "::error::Set STAGING_DOMAIN and REVERB_APP_KEY in Settings -> Environments -> staging"
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build image
-        run: |
-          docker build \
-            --build-arg NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" \
-            --build-arg NEXT_PUBLIC_CENTRAL_API_URL="$NEXT_PUBLIC_CENTRAL_API_URL" \
-            --build-arg NEXT_PUBLIC_CENTRAL_DOMAIN="$NEXT_PUBLIC_CENTRAL_DOMAIN" \
-            --build-arg NEXT_PUBLIC_TENANT_ROOT_DOMAIN="$NEXT_PUBLIC_TENANT_ROOT_DOMAIN" \
-            --build-arg NEXT_PUBLIC_CENTRAL_API_PORT="$NEXT_PUBLIC_CENTRAL_API_PORT" \
-            --build-arg NEXT_PUBLIC_TENANT_API_PORT="$NEXT_PUBLIC_TENANT_API_PORT" \
-            --build-arg NEXT_PUBLIC_REVERB_APP_KEY="$NEXT_PUBLIC_REVERB_APP_KEY" \
-            --build-arg NEXT_PUBLIC_REVERB_HOST="$NEXT_PUBLIC_REVERB_HOST" \
-            --build-arg NEXT_PUBLIC_REVERB_PORT="$NEXT_PUBLIC_REVERB_PORT" \
-            --build-arg NEXT_PUBLIC_REVERB_SCHEME="$NEXT_PUBLIC_REVERB_SCHEME" \
-            -t system-frontend:staging \
-            .
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Stub note
-        run: |
-          echo "Frontend image built locally on the runner."
-          echo "No remote deploy target configured yet (Option B)."
+      - name: Image name and tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/system_frontend
+          tags: |
+            type=raw,value=staging
+            type=sha,prefix=sha-
+
+      # Production build: https, no ports; lib/config.js derives https://<tenant>.<domain>/backend/...
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NEXT_PUBLIC_CENTRAL_DOMAIN=${{ vars.STAGING_DOMAIN }}
+            NEXT_PUBLIC_CENTRAL_API_BASE=https://${{ vars.STAGING_DOMAIN }}/backend/api
+            NEXT_PUBLIC_REVERB_APP_KEY=${{ vars.REVERB_APP_KEY }}
+            NEXT_PUBLIC_REVERB_HOST=${{ vars.STAGING_DOMAIN }}
+            NEXT_PUBLIC_REVERB_PORT=443
+            NEXT_PUBLIC_REVERB_SCHEME=https
