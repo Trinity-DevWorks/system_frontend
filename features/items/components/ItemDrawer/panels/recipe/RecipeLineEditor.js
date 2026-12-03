@@ -151,7 +151,7 @@ export function RecipeLineEditor({
         canAddLine={canAddLine}
         onAddLine={addLine}
         addLabel={t("panelAddRow")}
-        deleteAriaLabel={t("panelDeleteConfirm")}
+        deleteAriaLabel={t("panelDeleteRow")}
         onRemoveLine={removeLine}
         renderField={(line, index, columnKey) => {
           const row = /** @type {{ item_id?: string; quantity?: number; uom_id?: number }} */ (line);

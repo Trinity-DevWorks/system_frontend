@@ -1,5 +1,6 @@
 "use client";
 
+import { formatStockQuantity } from "@/features/stock/utils/formatStockQuantity";
 import { fetchLeafCategories } from "@/features/categories/api/categories.api";
 import { fetchWarehouseNames } from "@/features/warehouses/api/warehouses.api";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
@@ -106,7 +107,7 @@ function StockValuationTable() {
       { title: t("itemCode"), dataIndex: "item_code", key: "item_code", width: 140 },
       { title: t("item"), dataIndex: "item_name", key: "item_name" },
       { title: t("warehouse"), dataIndex: "warehouse_name", key: "warehouse_name", width: 180 },
-      { title: t("qty"), dataIndex: "quantity", key: "quantity", width: 120, align: "right" },
+      { title: t("qty"), dataIndex: "quantity", key: "quantity", width: 120, align: "right", render: (value) => formatStockQuantity(value) },
       { title: t("unitCost"), dataIndex: "unit_cost", key: "unit_cost", width: 140, align: "right", render: (value) => money(value, currencySymbol) },
       { title: t("value"), dataIndex: "inventory_value", key: "inventory_value", width: 150, align: "right", render: (value) => money(value, currencySymbol) },
     ],
@@ -176,7 +177,7 @@ function StockValuationTable() {
             <Table.Summary.Row>
               <Table.Summary.Cell index={0} colSpan={2}><strong>{t("totals")}</strong></Table.Summary.Cell>
               <Table.Summary.Cell index={2} align="right"><strong>{totals.lines}</strong></Table.Summary.Cell>
-              <Table.Summary.Cell index={3} align="right"><strong>{totals.quantity}</strong></Table.Summary.Cell>
+              <Table.Summary.Cell index={3} align="right"><strong>{formatStockQuantity(totals.quantity)}</strong></Table.Summary.Cell>
               <Table.Summary.Cell index={4} />
               <Table.Summary.Cell index={5} align="right"><strong>{money(totals.inventory_value, currencySymbol)}</strong></Table.Summary.Cell>
             </Table.Summary.Row>

@@ -20,6 +20,14 @@ export function fetchCustomer(id) {
 }
 
 /**
+ * A document's customer (addresses, defaults, credit limit): readable by anyone who may use sales documents.
+ * @param {string} id
+ */
+export function fetchDocumentCustomer(id) {
+  return tenantRequest("GET", `lookups/customer/${id}`);
+}
+
+/**
  * @param {Record<string, unknown>} body
  * @returns {Promise<unknown>}
  */

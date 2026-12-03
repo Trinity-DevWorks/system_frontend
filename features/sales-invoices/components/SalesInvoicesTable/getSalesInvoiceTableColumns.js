@@ -135,6 +135,7 @@ export function getSalesInvoiceTableColumns(t, actions = {}) {
             key: "view",
             icon: <EyeOutlined />,
             label: t("actionView"),
+            disabled: !onView,
             onClick: () => onView?.(record),
           },
           ...(onPrint && !opening && isDocumentPdfPrintable("sales_invoice", record?.status)
@@ -203,6 +204,7 @@ export function getSalesInvoiceTableColumns(t, actions = {}) {
                   key: "edit",
                   icon: <EditOutlined />,
                   label: t("actionEdit"),
+                  disabled: !onEdit,
                   onClick: () => onEdit?.(record),
                 },
                 {
@@ -210,6 +212,7 @@ export function getSalesInvoiceTableColumns(t, actions = {}) {
                   icon: <DeleteOutlined />,
                   danger: true,
                   label: t("actionDelete"),
+                  disabled: !onDelete,
                   onClick: () => onDelete?.(record),
                 },
               ]

@@ -38,7 +38,7 @@ export function useItemsTableQuery({ t, tApiErrors, notification, hideVariants =
       table.rows.map((row) => ({
         ...row,
         is_active_label: getItemStatusLabel(row?.is_active, t),
-        item_type_label: getItemTypeLabel(row?.item_type),
+        item_type_label: getItemTypeLabel(row?.item_type, t),
       })),
     [table.rows, t],
   );

@@ -16,7 +16,7 @@ import {
   salesInvoiceWarehouseCodeLabel,
 } from "../utils/salesInvoiceDrawerUtils";
 import { fetchItemInvoiceLineSetup } from "@/features/items/index";
-import { fetchCustomer } from "@/features/customers/index";
+import { fetchDocumentCustomer } from "@/features/customers/index";
 import { fetchWarehouseNames } from "@/features/warehouses/index";
 import { fetchCurrencyNames, fetchCurrencyPairRates } from "@/features/currencies/index";
 import { fetchSalesInvoiceItemAvailability } from "../api/salesInvoices.api";
@@ -79,7 +79,7 @@ export function useSalesInvoiceDrawerData({ open, t, customerId = null, invoiceL
   const customerDetailEnabled = open && isPersistedEntityId(customerId);
   const customerDetailQuery = useQuery({
     queryKey: [...CUSTOMERS_LIST_QUERY_KEY, customerId, "full"],
-    queryFn: () => fetchCustomer(/** @type {string} */ (customerId)),
+    queryFn: () => fetchDocumentCustomer(/** @type {string} */ (customerId)),
     enabled: customerDetailEnabled,
     staleTime: QUERY_STALE_TIME.default,
   });

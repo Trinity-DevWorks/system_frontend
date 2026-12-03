@@ -2,6 +2,7 @@
  * Plain helper functions and small constants for the delivery note drawer (no React).
  */
 
+import { bundleComponentsFromApi, bundleComponentsPayload } from "@/features/sales-documents/utils/bundleComponents";
 import dayjs from "dayjs";
 
 export const DELIVERY_NOTE_CREATE_SAVE_INTENT_KEY = "deliveryNoteDrawer:createSaveIntent";
@@ -35,6 +36,7 @@ function snapshot(v) {
       numberOrNull(l?.quantity),
       numberOrNull(l?.lot_id),
       Array.isArray(l?.serial_numbers) ? l.serial_numbers : [],
+      bundleComponentsPayload(l?.components),
       numberOrNull(l?.sales_order_line_id),
     ]),
   ]);
@@ -93,6 +95,9 @@ export function recordToFormValues(r) {
       item_uom_id: l.item_uom_id ?? null,
       lot_id: l.lot_id ?? null,
       serial_numbers: Array.isArray(l.serial_numbers) ? l.serial_numbers.map(String) : [],
+      components: bundleComponentsFromApi(l.components),
+      conversion_factor: numberOrNull(l.conversion_factor),
+      track_inventory: l.item?.track_inventory === true,
       quantity: numberOrNull(l.quantity),
       description: l.description ?? "",
     })),
@@ -125,6 +130,7 @@ export function deliveryNoteFormValuesToPayload(values) {
         item_uom_id: numberOrNull(l.item_uom_id),
         lot_id: numberOrNull(l.lot_id),
         ...(l.track_serials ? { serial_numbers: Array.isArray(l.serial_numbers) ? l.serial_numbers : [] } : {}),
+        ...(bundleComponentsPayload(l.components).length > 0 ? { components: bundleComponentsPayload(l.components) } : {}),
         quantity: numberOrNull(l.quantity),
         description: String(l.description ?? "").trim() || null,
       })),

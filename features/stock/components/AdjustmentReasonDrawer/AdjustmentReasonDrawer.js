@@ -238,15 +238,15 @@ export default function AdjustmentReasonDrawer({
               disabled={!canSubmit || submitting}
               loading={submitting}
               onClick={handleSave}
-              title={`${t("drawerSave")} (Ctrl+Enter)`}
+              title={`${t("adjReasonSave")} (Ctrl+Enter)`}
             >
-              {t("drawerSave")}
+              {t("adjReasonSave")}
             </Button>
           </div>
         )
       }
     >
-      <Form form={form} layout="vertical" disabled={readOnly}>
+      <Form form={form} layout="vertical" requiredMark={readOnly ? false : "optional"} disabled={readOnly}>
         <Form.Item
           name="code"
           label={t("adjReasonFieldCode")}
@@ -281,7 +281,7 @@ export default function AdjustmentReasonDrawer({
           <Switch />
         </Form.Item>
         <Form.Item name="notes" label={t("adjReasonFieldNotes")}>
-          <Input.TextArea rows={3} maxLength={2000} showCount />
+          <Input.TextArea rows={3} maxLength={2000} showCount={!readOnly} />
         </Form.Item>
       </Form>
     </ResourceCrudDrawer>

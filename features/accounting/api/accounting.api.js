@@ -24,7 +24,7 @@ export async function fetchAccountTree() {
  * @param {{ search?: string; type?: string; active?: boolean; postable?: boolean; prefix?: string }} [params]
  */
 export async function fetchAccounts(params = {}) {
-  const data = await tenantRequest("GET", withQuery("accounts", params));
+  const data = await tenantRequest("GET", withQuery("lookups/accounts", params));
   return Array.isArray(data) ? data : [];
 }
 

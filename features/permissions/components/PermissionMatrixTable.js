@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox, Table, Typography } from "antd";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   PERM_FLAGS,
   allRowsCheckState,
@@ -40,15 +40,20 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
     return () => observer.disconnect();
   }, []);
 
+  const resourceName = useCallback(
+    (row) =>
+      t.has?.(`resources.${row.resource_key}`)
+        ? t(`resources.${row.resource_key}`)
+        : String(row.resource_label ?? row.resource_key ?? ""),
+    [t],
+  );
   const filteredRows = useMemo(() => {
     const q = String(search ?? "").trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((row) => {
-      const label = String(row.resource_label ?? "").toLowerCase();
-      const key = String(row.resource_key ?? "").toLowerCase();
-      return label.includes(q) || key.includes(q);
+      return [resourceName(row), row.resource_label, row.resource_key].some((v) => String(v ?? "").toLowerCase().includes(q));
     });
-  }, [rows, search]);
+  }, [resourceName, rows, search]);
 
   const filteredIdSet = useMemo(
     () => new Set(filteredRows.map((r) => Number(r.permission_id))),
@@ -108,15 +113,8 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
       key: "resource",
       fixed: "start",
       width: 260,
-      render: (label, record) => (
-        <div className="min-w-0 py-0.5">
-          <div className="truncate font-medium text-[var(--ant-color-text)]">
-            {String(label ?? record.resource_key ?? "")}
-          </div>
-          <Typography.Text type="secondary" className="text-xs">
-            {String(record.resource_key ?? "")}
-          </Typography.Text>
-        </div>
+      render: (_, record) => (
+        <div className="truncate py-0.5 font-medium text-[var(--ant-color-text)]">{resourceName(record)}</div>
       ),
     },
     {
@@ -150,7 +148,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
             indeterminate={state.indeterminate}
             disabled={readOnly}
             aria-label={t("selectAllRow", {
-              resource: String(record.resource_label ?? record.resource_key ?? ""),
+              resource: resourceName(record),
             })}
             onChange={(e) => setAllForRow(Number(record.permission_id), e.target.checked)}
           />
@@ -183,7 +181,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
             <Checkbox
               checked={Boolean(value)}
               disabled={readOnly}
-              aria-label={`${String(record.resource_label ?? record.resource_key)} — ${t(`action_${flag}`)}`}
+              aria-label={`${resourceName(record)} — ${t(`action_${flag}`)}`}
               onChange={(e) =>
                 setFlag(Number(record.permission_id), flag, e.target.checked)
               }

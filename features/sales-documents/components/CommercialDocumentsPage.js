@@ -282,6 +282,7 @@ function CommercialDocumentsTable({ config }) {
       {
         title: "",
         key: "actions",
+        fixed: "end",
         width: 64,
         render: (_, record) => {
           const status = String(record.status ?? "");
@@ -303,10 +304,10 @@ function CommercialDocumentsTable({ config }) {
             quotationActions && status === "accepted"
               ? { key: "convert", icon: <SwapOutlined />, label: t("actionConvert"), onClick: () => runAction(record, "convert") }
               : null,
-            orderOpen && invoiceAccess.canAdd
+            orderOpen && record?.can_invoice !== false && invoiceAccess.canAdd
               ? { key: "invoice", icon: <FileDoneOutlined />, label: t("actionCreateInvoice"), onClick: () => handleCreateInvoice(record) }
               : null,
-            orderOpen && deliveryAccess.canAdd
+            orderOpen && record?.can_deliver !== false && deliveryAccess.canAdd
               ? { key: "delivery", icon: <CarOutlined />, label: t("actionCreateDeliveryNote"), onClick: () => handleCreateDeliveryNote(record) }
               : null,
             orderOpen && access.canEdit

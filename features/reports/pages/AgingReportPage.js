@@ -32,7 +32,7 @@ function money(value, symbol) {
   return formatTenantMoneyWithSymbol(value, symbol);
 }
 
-const BUCKETS = ["current", "1_30", "31_60", "61_90", "90_plus"];
+const BUCKETS = ["current", "1_30", "31_60", "61_90", "90_plus", "credits"];
 
 /**
  * @param {"customers" | "suppliers"} kind
@@ -113,6 +113,7 @@ function AgingReportTable({ kind }) {
       if (bucket === "1_30") return t("bucket1_30");
       if (bucket === "31_60") return t("bucket31_60");
       if (bucket === "61_90") return t("bucket61_90");
+      if (bucket === "credits") return t("credits");
       return t("bucket90");
     },
     [t],
@@ -150,7 +151,7 @@ function AgingReportTable({ kind }) {
       { title: t("invoiceNumber"), dataIndex: "number", key: "number", width: 160 },
       { title: t("invoiceDate"), dataIndex: "invoice_date", key: "invoice_date", width: 140, render: (value) => formatTenantDate(value) },
       { title: t("dueDate"), dataIndex: "due_on", key: "due_on", width: 140, render: (value) => formatTenantDate(value) },
-      { title: t("current"), dataIndex: "bucket", key: "bucket", width: 120, render: (value) => bucketTitle(String(value ?? "")) },
+      { title: t("period"), dataIndex: "bucket", key: "bucket", width: 120, render: (value) => bucketTitle(String(value ?? "")) },
       { title: t("amount"), dataIndex: "net_to_pay", key: "net_to_pay", align: "right", render: (value) => money(value, currencySymbol) },
     ],
     [bucketTitle, currencySymbol, t],
@@ -209,7 +210,7 @@ function AgingReportTable({ kind }) {
         columns={columns}
         dataSource={rows}
         pagination={false}
-        scroll={{ x: 1100 }}
+        scroll={{ x: 1230 }}
         locale={{ emptyText: t("agingEmpty") }}
         onRow={(row) => ({
           onClick: () => setParams({ [partyKey]: String(row[idKey] ?? "") }),
@@ -223,7 +224,7 @@ function AgingReportTable({ kind }) {
                 <strong>{money(totals[bucket], currencySymbol)}</strong>
               </Table.Summary.Cell>
             ))}
-            <Table.Summary.Cell index={7} align="right"><strong>{money(totals.total, currencySymbol)}</strong></Table.Summary.Cell>
+            <Table.Summary.Cell index={8} align="right"><strong>{money(totals.total, currencySymbol)}</strong></Table.Summary.Cell>
           </Table.Summary.Row>
         ) : null}
       />

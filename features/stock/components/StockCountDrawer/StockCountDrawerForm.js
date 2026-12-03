@@ -52,7 +52,7 @@ export default function StockCountDrawerForm({
       </Row>
 
       <Form.Item name="notes" label={t("cntFieldNotes")}>
-        <Input.TextArea rows={2} maxLength={2000} showCount />
+        <Input.TextArea rows={2} maxLength={2000} showCount={!readOnly} />
       </Form.Item>
     </Form>
   );

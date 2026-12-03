@@ -108,7 +108,7 @@ export default function AuthSplitShell({
               aria-label={t("changeLanguage")}
               title={t("changeLanguage")}
             >
-              <GlobalOutlined style={{ color: token.colorTextSecondary }} />
+              <GlobalOutlined style={{ color: "var(--ant-color-text-secondary)" }} />
             </Button>
           </Dropdown>
           <Dropdown

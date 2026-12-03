@@ -253,7 +253,7 @@ export default function StockRevaluationDocumentDrawer({
   const title =
     mode === "create"
       ? t("srvDrawerTitleCreate")
-      : mode === "view"
+      : readOnly
         ? t("srvDrawerTitleView")
         : t("srvDrawerTitleEdit");
 

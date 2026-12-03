@@ -143,7 +143,6 @@ const OLD_ROUTES = {
   stockAdjustments: "/main/stock/adjustments",
   stockRevaluations: "/main/stock/revaluations",
   stockProductions: "/main/stock/productions",
-  stockBundleExplosions: "/main/stock/bundle-explosions",
   stockStockCounts: "/main/stock/stock-counts",
   stockAdjustmentReasons: "/main/stock/adjustment-reasons",
   customerGroups: "/main/customer-groups",
@@ -394,13 +393,6 @@ const OLD_NAV = [
       {
         "key": "/main/stock/productions",
         "label": "navProductions",
-        "group": "navGroupDocuments",
-        "module": "inventory",
-        "permission": "stock"
-      },
-      {
-        "key": "/main/stock/bundle-explosions",
-        "label": "navBundleExplosions",
         "group": "navGroupDocuments",
         "module": "inventory",
         "permission": "stock"

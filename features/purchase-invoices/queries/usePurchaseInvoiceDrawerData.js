@@ -16,7 +16,7 @@ import {
   purchaseInvoiceCodeLabel,
 } from "../utils/purchaseInvoiceDrawerUtils";
 import { fetchItemInvoiceLineSetup } from "@/features/items/index";
-import { fetchSupplier } from "@/features/suppliers/index";
+import { fetchDocumentSupplier } from "@/features/suppliers/index";
 import { fetchWarehouseNames } from "@/features/warehouses/index";
 import { fetchCurrencyNames, fetchCurrencyPairRates } from "@/features/currencies/index";
 import { useSalesInvoiceItemAvailability } from "@/features/sales-invoices/queries/useSalesInvoiceDrawerData";
@@ -67,7 +67,7 @@ export function usePurchaseInvoiceDrawerData({ open, t, supplierId = null, invoi
   const supplierDetailEnabled = open && isPersistedEntityId(supplierId);
   const supplierDetailQuery = useQuery({
     queryKey: [...SUPPLIERS_LIST_QUERY_KEY, supplierId, "full"],
-    queryFn: () => fetchSupplier(/** @type {string} */ (supplierId)),
+    queryFn: () => fetchDocumentSupplier(/** @type {string} */ (supplierId)),
     enabled: supplierDetailEnabled,
     staleTime: QUERY_STALE_TIME.default,
   });

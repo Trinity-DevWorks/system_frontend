@@ -1,5 +1,6 @@
 "use client";
 
+import { formatStockQuantity } from "@/features/stock/utils/formatStockQuantity";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 
 /**
@@ -118,7 +119,7 @@ export function ItemRecipePanel({ itemId, readOnly, t, tApiErrors, active, baseU
         <ResourceDrawerPanelHeader title={t("tabRecipe")} description={t("tabRecipeDescription")} />
         <div className="item-lines-section-card item-lines-yield-card">
           <Typography.Text>
-            {t("recipeYield")}: {yieldQty ?? "—"}
+            {t("recipeYield")}: {formatStockQuantity(yieldQty)}
             {yieldUom ? ` ${yieldUom}` : ""}
           </Typography.Text>
         </div>

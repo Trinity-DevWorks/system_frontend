@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Alert, Card, Spin, Statistic, Table, Typography } from "antd";
 import { useTranslations } from "next-intl";
 
-const BUCKETS = ["current", "1_30", "31_60", "61_90", "90_plus", "total"];
+const BUCKETS = ["current", "1_30", "31_60", "61_90", "90_plus", "credits", "total"];
 
 /**
  * @param {unknown} value
@@ -70,6 +70,7 @@ export default function OverviewPage() {
     if (bucket === "31_60") return t("bucket31_60");
     if (bucket === "61_90") return t("bucket61_90");
     if (bucket === "90_plus") return t("bucket90");
+    if (bucket === "credits") return t("bucketCredits");
     return t("total");
   };
 

@@ -275,7 +275,7 @@ export default function StockAdjustmentDocumentDrawer({
   const title =
     mode === "create"
       ? t("adjDrawerTitleCreate")
-      : mode === "view"
+      : readOnly
         ? t("adjDrawerTitleView")
         : t("adjDrawerTitleEdit");
 

@@ -289,6 +289,7 @@ export default function CompanySettingsPage() {
           canReopenLock={periodsAccess.canReopen}
           savedLockDate={savedLockDate}
           fiscalYearStartLocked={Boolean(period?.fiscal_year_start_locked)}
+          costingMethodLocked={Boolean(settings?.inventoryCostingMethodLocked)}
           openYearHint={openYearHint}
         />
       </Card>

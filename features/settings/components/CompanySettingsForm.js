@@ -44,6 +44,7 @@ function timezoneOptions() {
  *   canReopenLock?: boolean;
  *   savedLockDate?: string | null;
  *   fiscalYearStartLocked?: boolean;
+ *   costingMethodLocked?: boolean;
  *   openYearHint?: string | null;
  * }} props
  */
@@ -58,6 +59,7 @@ export default function CompanySettingsForm({
   canReopenLock = false,
   savedLockDate = null,
   fiscalYearStartLocked = false,
+  costingMethodLocked = false,
   openYearHint = null,
 }) {
   const locale = useLocale();
@@ -237,10 +239,10 @@ export default function CompanySettingsForm({
       <Form.Item
         name="inventory_costing_method"
         label={t("fieldInventoryCostingMethod")}
-        extra={t("fieldInventoryCostingMethodHelp")}
+        extra={costingMethodLocked ? t("fieldInventoryCostingMethodLocked") : t("fieldInventoryCostingMethodHelp")}
         rules={[{ required: true, message: t("fieldInventoryCostingMethodRequired") }]}
       >
-        <Select options={inventoryCostingMethodOptions(t)} />
+        <Select options={inventoryCostingMethodOptions(t)} disabled={disabled || costingMethodLocked} />
       </Form.Item>
       <Form.Item
         name="allow_negative_stock"
@@ -261,7 +263,7 @@ export default function CompanySettingsForm({
         extra={fiscalYearStartLocked ? t("fieldFiscalYearStartLocked") : t("fieldFiscalYearStartMonthHelp")}
         rules={[{ required: true, message: t("fieldFiscalYearStartMonth") }]}
       >
-        <Select options={fiscalMonths} disabled={fiscalYearStartLocked} />
+        <Select options={fiscalMonths} disabled={disabled || fiscalYearStartLocked} />
       </Form.Item>
       {showPeriodLock ? (
         <Form.Item

@@ -77,6 +77,7 @@ export default function ItemDrawerGeneralForm({
   const scaleItem = Form.useWatch("is_scale_item", form);
   const qrEnabled = Form.useWatch("qr_enabled", form);
   const trackInventory = Form.useWatch("track_inventory", form);
+  const costingMethodLocked = Form.useWatch("costing_method_locked", { form, preserve: true }) === true;
   const trackLots = Form.useWatch("track_lots", form);
   const trackSerials = Form.useWatch("track_serials", form);
   const landedCost = Form.useWatch("is_landed_cost", form);
@@ -390,9 +391,10 @@ export default function ItemDrawerGeneralForm({
                   optionalSuffix={optionalSuffix}
                 />
               }
-              extra={t("fieldCostingMethodHelp")}
+              extra={costingMethodLocked ? t("fieldCostingMethodLocked") : t("fieldCostingMethodHelp")}
             >
               <Select
+                disabled={readOnly || costingMethodLocked}
                 options={inventoryCostingMethodOptions(t, { includeInherit: true })}
                 placeholder={t("costingMethodInherit")}
               />

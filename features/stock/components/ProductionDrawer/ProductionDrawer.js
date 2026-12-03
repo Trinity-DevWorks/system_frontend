@@ -1,5 +1,6 @@
 "use client";
 
+import { formatStockQuantity } from "../../utils/formatStockQuantity";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 import { useResourceAccess } from "@/lib/permissions";
 import ResourceCrudDrawer from "@/shared/components/resource-drawer/ResourceCrudDrawer";
@@ -277,7 +278,7 @@ export default function ProductionDrawer({
   const yieldHint =
     recipeHasIngredients(recipe) && recipe?.yield_quantity != null
       ? t("prdYieldHint", {
-          qty: String(recipe.yield_quantity),
+          qty: formatStockQuantity(recipe.yield_quantity),
           uom: recipeUomLabel(recipe) || "—",
         })
       : null;
@@ -333,7 +334,7 @@ export default function ProductionDrawer({
   const title =
     mode === "create"
       ? t("prdDrawerTitleCreate")
-      : mode === "view"
+      : readOnly
         ? t("prdDrawerTitleView")
         : t("prdDrawerTitleEdit");
 

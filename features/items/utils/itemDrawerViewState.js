@@ -77,6 +77,7 @@ export function getItemDrawerDefaults() {
     track_serials: false,
     warranty_months: null,
     costing_method: "",
+    costing_method_locked: false,
     allow_sale: true,
     allow_purchase: true,
     allow_return: true,

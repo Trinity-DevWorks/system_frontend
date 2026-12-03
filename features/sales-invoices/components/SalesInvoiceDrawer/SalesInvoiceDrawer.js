@@ -828,6 +828,9 @@ export default function SalesInvoiceDrawer({
       const source = prev[index];
       const copy = {
         ...source,
+        // Each unit has its own serials.
+        serial_numbers: [],
+        components: [],
         catalogReloadKey: 0,
       };
       return [...prev.slice(0, index + 1), copy, ...prev.slice(index + 1)];

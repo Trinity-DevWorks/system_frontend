@@ -11,7 +11,7 @@ import { useResourceAccess } from "@/lib/permissions";
 import { useCreateDiscardBaseline } from "@/shared/components/resource-drawer/useCreateDiscardBaseline";
 import { useResourceDrawerCloseFlow } from "@/shared/components/resource-drawer/useResourceDrawerCloseFlow";
 import { useDrawerSubmitShortcut } from "@/shared/components/resource-drawer/useDrawerSubmitShortcut";
-import { customerIsExemptOnDate, previewInvoiceTotals } from "@/features/sales-invoices/utils/salesInvoiceTax";
+import { previewInvoiceTotals, supplierChargesNoVat } from "@/features/sales-invoices/utils/salesInvoiceTax";
 import { closeConfirmOnError } from "@/lib/drawer/closeConfirmOnError";
 import { goodsReceiptFromPoDrawerArgs } from "../../utils/goodsReceiptFromPurchaseOrder";
 import {
@@ -569,7 +569,7 @@ export default function PurchaseOrderDrawer({
   });
 
   // Live totals while editing (same tax rules as the server: item VAT group, supplier exemption on the order date).
-  const supplierExempt = customerIsExemptOnDate(drawerData.supplierDetail, formValuesWatch?.order_date);
+  const supplierExempt = supplierChargesNoVat(drawerData.supplierDetail, formValuesWatch?.order_date);
   const itemsById = useMemo(
     () => new Map(drawerData.itemOptions.map((row) => [String(row.value), row])),
     [drawerData.itemOptions],

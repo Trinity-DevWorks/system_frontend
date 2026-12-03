@@ -1,4 +1,9 @@
-/* Locale typography: Inter for LTR, Cairo for RTL. */
+/* Locale typography: Inter for LTR, Cairo for RTL (bundled from @fontsource-variable, see app/layout.js). */
+
+:root {
+  --font-inter: "Inter Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --font-cairo: "Cairo Variable", Tahoma, Arial;
+}
 
 html {
   --font-locale: var(--font-inter);

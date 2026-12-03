@@ -16,12 +16,14 @@ import {
   useState,
 } from "react";
 
-/** @type {import("react").Context<{ collapsed: boolean; setCollapsed: (next: boolean | ((prev: boolean) => boolean)) => void } | null>} */
+/** @type {import("react").Context<{ mobileOpen: boolean; setMobileOpen: (next: boolean | ((prev: boolean) => boolean)) => void; collapsed: boolean; setCollapsed: (next: boolean | ((prev: boolean) => boolean)) => void } | null>} */
 const SidebarCollapseContext = createContext(null);
 
 export function SidebarCollapseProvider({ children, initialCollapsed = false }) {
   const prefsUserId = useLocalPreferenceUserId();
   const [collapsed, setCollapsedState] = useState(Boolean(initialCollapsed));
+  // On a phone the sidebar is hidden and opens over the page.
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     applyDocumentSidebarCollapsed(collapsed);
@@ -45,7 +47,10 @@ export function SidebarCollapseProvider({ children, initialCollapsed = false }) 
     });
   }, []);
 
-  const value = useMemo(() => ({ collapsed, setCollapsed }), [collapsed, setCollapsed]);
+  const value = useMemo(
+    () => ({ collapsed, setCollapsed, mobileOpen, setMobileOpen }),
+    [collapsed, setCollapsed, mobileOpen],
+  );
 
   return <SidebarCollapseContext.Provider value={value}>{children}</SidebarCollapseContext.Provider>;
 }

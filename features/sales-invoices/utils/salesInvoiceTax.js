@@ -112,6 +112,19 @@ export function customerIsExemptOnDate(customer, documentDate) {
 }
 
 /**
+ * A supplier charges no VAT when it is not VAT registered, or while it is exempt (same rule as the server).
+ * Unknown until the supplier has loaded: then it is not treated as VAT free.
+ *
+ * @param {Record<string, unknown> | null | undefined} supplier
+ * @param {unknown} documentDate
+ */
+export function supplierChargesNoVat(supplier, documentDate) {
+  if (!supplier) return false;
+  if (supplier.is_vat_registered === false) return true;
+  return customerIsExemptOnDate(supplier, documentDate);
+}
+
+/**
  * @param {unknown} value
  * @returns {string | null}
  */

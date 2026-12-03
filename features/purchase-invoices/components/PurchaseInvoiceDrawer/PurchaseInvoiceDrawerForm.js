@@ -347,7 +347,7 @@ export default function PurchaseInvoiceDrawerForm({
                       placeholder={t("warehousePlaceholder")}
                       options={warehouseOptions}
                       loading={warehousesPending}
-                      disabled={warehouseLocked}
+                      disabled={readOnly || warehouseLocked}
                       getPopupContainer={drawerSelectGetPopup}
                     />
                   </Form.Item>

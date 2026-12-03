@@ -78,7 +78,7 @@ export default function DeferralActionDialog({
       if (Array.isArray(warnings) && warnings.length) {
         modal.warning({
           title: t("balanceWarning"),
-          content: warnings.map((w) => w.message).join(" "),
+          content: warnings.map((w) => tApiErrors(`codes.${w.code}`, w.params)).join(" "),
         });
       }
       message.success(t(`${dialog}Success`));

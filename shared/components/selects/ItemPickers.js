@@ -24,7 +24,9 @@ export async function fetchSaleItemOptionsPage({ search, page }) {
       label: [item.item_code, item.name].filter(Boolean).join(" — ") || String(item.id),
       item_code: item.item_code,
       name: item.name,
+      track_inventory: item.track_inventory === true,
       track_lots: item.track_lots === true,
+      track_serials: item.track_serials === true,
     }));
   return { rows, total: Number(result.total) || 0 };
 }
@@ -32,7 +34,7 @@ export async function fetchSaleItemOptionsPage({ search, page }) {
 /**
  * Units of one item (loaded on demand); value is the item_uom id.
  *
- * @param {{ itemId: unknown; value?: unknown; onChange?: (v: unknown) => void; disabled?: boolean; placeholder?: string }} props
+ * @param {{ itemId: unknown; value?: unknown; onChange?: (v: unknown, conversionFactor?: number) => void; disabled?: boolean; placeholder?: string }} props
  */
 export function ItemUomSelect({ itemId, value, onChange, disabled, placeholder }) {
   const enabled = itemId != null && itemId !== "";
@@ -46,14 +48,14 @@ export function ItemUomSelect({ itemId, value, onChange, disabled, placeholder }
     const uoms = Array.isArray(query.data?.item_uoms) ? query.data.item_uoms : [];
     return uoms.map((u) => {
       const row = /** @type {Record<string, any>} */ (u);
-      return { value: Number(row.id), label: row.uom?.name ?? row.uom?.code ?? String(row.id) };
+      return { value: Number(row.id), factor: Number(row.conversion_factor) || 1, label: row.uom?.name ?? row.uom?.code ?? String(row.id) };
     });
   }, [query.data]);
 
   return (
     <Select
       value={value ?? undefined}
-      onChange={onChange}
+      onChange={(next, option) => onChange?.(next, /** @type {any} */ (option)?.factor)}
       disabled={disabled || !enabled}
       loading={query.isFetching}
       options={options}
@@ -67,12 +69,12 @@ export function ItemUomSelect({ itemId, value, onChange, disabled, placeholder }
  * Default sale unit (and its catalog price) for a freshly picked item.
  *
  * @param {string} itemId
- * @returns {Promise<{ item_uom_id: number; selling_price: number | null } | null>}
+ * @returns {Promise<{ item_uom_id: number; selling_price: number | null; conversion_factor: number } | null>}
  */
 export async function defaultSaleUom(itemId) {
   const setup = await fetchItemInvoiceLineSetup(itemId);
   const uoms = Array.isArray(setup?.item_uoms) ? setup.item_uoms : [];
   const pick = uoms.find((u) => u.is_default_sale) ?? uoms.find((u) => u.is_base) ?? uoms[0];
   if (!pick) return null;
-  return { item_uom_id: Number(pick.id), selling_price: pick.selling_price != null ? Number(pick.selling_price) : null };
+  return { item_uom_id: Number(pick.id), selling_price: pick.selling_price != null ? Number(pick.selling_price) : null, conversion_factor: Number(pick.conversion_factor) || 1 };
 }
