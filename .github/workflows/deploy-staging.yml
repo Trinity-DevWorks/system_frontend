@@ -8,7 +8,8 @@
 #   variable STAGING_DOMAIN   e.g. 13-62-92-57.sslip.io  (tenants: <tenant>.<domain>)
 #   variable REVERB_APP_KEY   same value as REVERB_APP_KEY in the server's deploy/.env
 #
-# Going live is manual: on the server run /opt/erp/backend/deploy/scripts/update.sh
+# Then the deploy job SSHes into the server, which runs deploy/scripts/update.sh
+# (backup -> download images -> restart). See system_backend deploy/README.md.
 name: Deploy staging
 
 on:
@@ -48,13 +49,13 @@ jobs:
           fi
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -62,7 +63,7 @@ jobs:
 
       - name: Image name and tags
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository_owner }}/system_frontend
           tags: |
@@ -71,7 +72,7 @@ jobs:
 
       # Production build: https, no ports; lib/config.js derives https://<tenant>.<domain>/backend/...
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64
@@ -87,3 +88,33 @@ jobs:
             NEXT_PUBLIC_REVERB_HOST=${{ vars.STAGING_DOMAIN }}
             NEXT_PUBLIC_REVERB_PORT=443
             NEXT_PUBLIC_REVERB_SCHEME=https
+
+  # Same idea as the old binbot pipeline (SSH into the server after the image is pushed),
+  # but the key can only run deploy/scripts/deploy-hook.sh (forced command on the server),
+  # the server's host key is pinned, and update.sh takes a backup before restarting.
+  deploy:
+    name: Deploy to staging server
+    needs: image
+    runs-on: ubuntu-latest
+    environment: staging
+    # One deploy at a time in this repo (never cancel a running update).
+    # Backend + frontend at the same moment: update.sh on the server makes the second wait.
+    concurrency:
+      group: staging-server
+      cancel-in-progress: false
+    steps:
+      - name: Run update on the server
+        env:
+          HOST: ${{ vars.STAGING_HOST }}
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Set variable STAGING_HOST and secrets STAGING_SSH_KEY, STAGING_SSH_KNOWN_HOSTS in Settings -> Environments -> staging"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o ServerAliveInterval=30 ubuntu@"$HOST" deploy
