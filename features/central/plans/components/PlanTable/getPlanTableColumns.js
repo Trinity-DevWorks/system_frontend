@@ -59,7 +59,7 @@ export function getPlanTableColumns(t, actions = {}) {
     {
       title: t("colLimits"),
       key: "limits",
-      width: 260,
+      width: 300,
       render: (_v, record) => (
         <Space size={4} wrap>
           <Tooltip title={t("fieldMaxUsers")}>
@@ -74,16 +74,15 @@ export function getPlanTableColumns(t, actions = {}) {
           <Tooltip title={t("fieldMaxStorage")}>
             <Tag className="!m-0">{t("limitStorageShort", { value: limitText(record.max_storage_mb) })}</Tag>
           </Tooltip>
+          <Tooltip title={t("fieldMaxEmailsPerMonth")}>
+            <Tag className="!m-0">
+              {record.email_enabled === false
+                ? t("limitEmailsOff")
+                : t("limitEmailsShort", { value: limitText(record.max_emails_per_month) })}
+            </Tag>
+          </Tooltip>
         </Space>
       ),
-    },
-    {
-      title: t("colModules"),
-      dataIndex: "modules",
-      key: "modules",
-      width: 100,
-      align: "center",
-      render: (value) => (Array.isArray(value) ? value.length : "—"),
     },
     {
       title: t("colTenants"),

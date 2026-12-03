@@ -202,7 +202,14 @@ export default function TenantDrawer({ open, mode, tenantId, onClose, onCreated,
         key: "modules",
         label: t("tabModules"),
         panelDescription: t("tabModulesDescription"),
-        children: <TenantModulesTab tenantId={tenantId} t={t} tApiErrors={tApiErrors} />,
+        children: (
+          <TenantModulesTab
+            tenantId={tenantId}
+            canEdit={modulesAccess.canEdit && !readOnly}
+            t={t}
+            tApiErrors={tApiErrors}
+          />
+        ),
       });
     }
     items.push({
@@ -233,6 +240,7 @@ export default function TenantDrawer({ open, mode, tenantId, onClose, onCreated,
     record,
     readOnly,
     modulesAccess.canView,
+    modulesAccess.canEdit,
     usersAccess.canView,
     usersAccess.canEdit,
     subscriptionMutation,

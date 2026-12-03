@@ -6,7 +6,13 @@ export const CENTRAL_PLAN_CREATE_SAVE_INTENT_KEY = "centralPlanDrawer:createSave
 export const CENTRAL_PLAN_CREATE_SAVE_INTENT_EVENT = "centralPlanDrawer:createSaveIntent:change";
 
 /** Limit fields, `null` = unlimited (backend `Plan::LIMITS`). */
-export const PLAN_LIMIT_FIELDS = Object.freeze(["max_users", "max_branches", "max_warehouses", "max_storage_mb"]);
+export const PLAN_LIMIT_FIELDS = Object.freeze([
+  "max_users",
+  "max_branches",
+  "max_warehouses",
+  "max_storage_mb",
+  "max_emails_per_month",
+]);
 
 export const BILLING_CYCLES = Object.freeze(["monthly", "yearly"]);
 
@@ -20,7 +26,8 @@ export const CENTRAL_PLAN_DEFAULTS = Object.freeze({
   max_branches: null,
   max_warehouses: null,
   max_storage_mb: null,
-  modules: ["core"],
+  email_enabled: true,
+  max_emails_per_month: null,
   is_active: true,
   sort_order: 0,
 });
@@ -35,12 +42,6 @@ function limitOrNull(value) {
   if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? Math.trunc(n) : null;
-}
-
-/** @param {unknown} codes */
-function sortedModules(codes) {
-  const list = Array.isArray(codes) ? codes.map(String) : [];
-  return [...new Set([...list, "core"])].sort();
 }
 
 /** @param {Record<string, unknown>} values */
@@ -58,7 +59,8 @@ export function planFormValuesToPayload(values) {
     max_branches: limitOrNull(values.max_branches),
     max_warehouses: limitOrNull(values.max_warehouses),
     max_storage_mb: limitOrNull(values.max_storage_mb),
-    modules: sortedModules(values.modules),
+    email_enabled: values.email_enabled !== false,
+    max_emails_per_month: values.email_enabled === false ? null : limitOrNull(values.max_emails_per_month),
     is_active: Boolean(values.is_active),
     sort_order: Number(values.sort_order ?? 0) || 0,
   };
@@ -76,7 +78,8 @@ export function planRecordToFormValues(record) {
     max_branches: record.max_branches ?? null,
     max_warehouses: record.max_warehouses ?? null,
     max_storage_mb: record.max_storage_mb ?? null,
-    modules: sortedModules(record.modules),
+    email_enabled: record.email_enabled !== false,
+    max_emails_per_month: record.max_emails_per_month ?? null,
     is_active: record.is_active !== false,
     sort_order: Number(record.sort_order ?? 0),
   };
@@ -105,7 +108,8 @@ export function toCentralPlanCacheRow(row) {
     max_branches: row.max_branches ?? null,
     max_warehouses: row.max_warehouses ?? null,
     max_storage_mb: row.max_storage_mb ?? null,
-    modules: Array.isArray(row.modules) ? row.modules : null,
+    email_enabled: row.email_enabled !== false,
+    max_emails_per_month: row.max_emails_per_month ?? null,
     is_active: row.is_active,
     sort_order: row.sort_order ?? 0,
     tenants_count: row.tenants_count ?? null,

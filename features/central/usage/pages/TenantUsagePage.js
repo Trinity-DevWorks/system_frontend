@@ -127,7 +127,7 @@ function TenantUsageTable() {
           ),
         }}
         stickyHeader
-        scrollX={1450}
+        scrollX={1590}
         enableColumnDrag
         pagination={pagination}
       />

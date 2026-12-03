@@ -53,16 +53,25 @@ export function deleteCentralTenant(id, confirmation) {
 }
 
 /**
- * Assigned module codes (read-only: they follow the plan) plus the full catalog (`available`).
+ * The tenant's modules and switched-off pages (`selection`), `warnings`, `price_summary`, and the catalog (`available`).
  * @param {string} id
- * @returns {Promise<{ tenant_id: string; modules: string[]; available: Record<string, unknown>[] }>}
+ * @returns {Promise<{ tenant_id: string; modules: string[]; selection: { code: string, disabled_resources: string[] }[]; warnings: Record<string, string[]>; price_summary: Record<string, any>; available: Record<string, unknown>[] }>}
  */
 export function fetchCentralTenantModules(id) {
   return centralRequest("GET", `tenants/${encodeURIComponent(id)}/modules`);
 }
 
 /**
- * Change plan and / or subscription dates; the tenant's modules follow the plan.
+ * Replace the tenant's modules and switched-off pages.
+ * @param {string} id
+ * @param {{ code: string, disabled_resources: string[] }[]} modules
+ */
+export function updateCentralTenantModules(id, modules) {
+  return centralRequest("PUT", `tenants/${encodeURIComponent(id)}/modules`, { modules });
+}
+
+/**
+ * Change plan and / or subscription dates (modules stay as they are).
  *
  * @param {string} id
  * @param {{ plan_id: number, subscription_starts_at: string | null, subscription_ends_at: string | null, trial_ends_at: string | null }} body

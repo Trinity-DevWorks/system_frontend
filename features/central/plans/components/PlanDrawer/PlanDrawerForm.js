@@ -1,17 +1,12 @@
 "use client";
 
-import { fetchCentralModules } from "@/features/central/modules/api/modules.api";
-import { CENTRAL_MODULES_QUERY_KEY } from "@/features/central/modules/queries/modulesQueryKeys";
-import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
-import { useQuery } from "@tanstack/react-query";
-import { Alert, Checkbox, Divider, Form, Input, InputNumber, Select, Spin, Switch, Tag, Typography } from "antd";
+import { Divider, Form, Input, InputNumber, Select, Switch, Typography } from "antd";
 import { BILLING_CYCLES } from "../../utils/planDrawerUtils";
-import { REPORTS_MODULE } from "@/features/registry";
-
-/** Modules whose data the business reports show. */
-const REPORT_DATA_MODULES = ["sales", "purchasing", "inventory"];
 
 /**
+ * A plan (e.g. Basic / Pro / Pro+) sets limits and a base price only. Modules are chosen per tenant
+ * (tenant drawer → Modules) and priced per module (Modules page).
+ *
  * @param {{
  *   form: import("antd").FormInstance;
  *   readOnly: boolean;
@@ -19,19 +14,7 @@ const REPORT_DATA_MODULES = ["sales", "purchasing", "inventory"];
  * }} props
  */
 export default function PlanDrawerForm({ form, readOnly, t }) {
-  const modulesQuery = useQuery({
-    queryKey: CENTRAL_MODULES_QUERY_KEY,
-    queryFn: fetchCentralModules,
-    staleTime: QUERY_STALE_TIME.default,
-  });
-  const catalog = Array.isArray(modulesQuery.data) ? modulesQuery.data : [];
-
-  // Business reports also need the module whose data they show (see features/registry.js).
-  const modules = Form.useWatch("modules", form);
-  const reportsWithoutData =
-    Array.isArray(modules) &&
-    modules.includes(REPORTS_MODULE) &&
-    !REPORT_DATA_MODULES.some((code) => modules.includes(code));
+  const emailEnabled = Form.useWatch("email_enabled", form);
 
   const limitItem = (name, label) => (
     <Form.Item name={name} label={label} rules={[{ type: "integer", min: 0, message: t("fieldLimitInvalid") }]}>
@@ -93,36 +76,14 @@ export default function PlanDrawerForm({ form, readOnly, t }) {
       </div>
 
       <Divider titlePlacement="start" className="!mt-1">
-        {t("sectionModules")}
+        {t("sectionEmail")}
       </Divider>
-      <Typography.Paragraph type="secondary" className="!-mt-2 text-xs">
-        {t("modulesHint")}
-      </Typography.Paragraph>
-      {modulesQuery.isPending ? (
-        <Spin size="small" />
-      ) : (
-        <Form.Item name="modules" className="!mb-4">
-          <Checkbox.Group className="!flex !flex-col gap-2">
-            {catalog.map((m) => {
-              const code = String(m.code);
-              const isCore = Boolean(m.is_core) || code === "core";
-              return (
-                <Checkbox key={code} value={code} disabled={isCore}>
-                  <span>{String(m.name ?? code)}</span>
-                  {isCore ? (
-                    <Tag className="ms-2" variant="outlined">
-                      {t("coreTag")}
-                    </Tag>
-                  ) : null}
-                </Checkbox>
-              );
-            })}
-          </Checkbox.Group>
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        <Form.Item name="email_enabled" label={t("fieldEmailEnabled")} valuePropName="checked" extra={t("fieldEmailEnabledHint")}>
+          <Switch />
         </Form.Item>
-      )}
-      {reportsWithoutData ? (
-        <Alert className="!mb-4" type="warning" showIcon title={t("reportsWithoutDataWarning")} />
-      ) : null}
+        {emailEnabled !== false ? limitItem("max_emails_per_month", t("fieldMaxEmailsPerMonth")) : null}
+      </div>
 
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Form.Item name="is_active" label={t("fieldStatus")} valuePropName="checked" extra={t("fieldStatusHint")}>

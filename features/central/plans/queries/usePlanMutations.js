@@ -13,7 +13,6 @@ import {
 } from "@/lib/tables/tenantListCache";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CENTRAL_TENANTS_LIST_QUERY_KEY } from "@/features/central/tenants/queries/tenantsQueryKeys";
-import { CENTRAL_MODULES_QUERY_KEY } from "@/features/central/modules/queries/modulesQueryKeys";
 import { CENTRAL_OVERVIEW_QUERY_KEY } from "@/features/central/overview/queries/overviewQueryKeys";
 import { createCentralPlan, updateCentralPlan } from "../api/plans.api";
 import {
@@ -47,11 +46,10 @@ export function useCentralPlanDrawerMutations({
   const queryClient = useQueryClient();
   const listKey = CENTRAL_PLANS_LIST_QUERY_KEY;
 
-  // A plan's modules are its tenants' modules: refresh what shows them.
+  // Tenants show their plan's name, limits and price: refresh what shows them.
   const invalidateDependents = () => {
-    // Whole prefix: tenant list, detail and modules entries.
+    // Whole prefix: tenant list, detail and modules entries (price summary).
     queryClient.invalidateQueries({ queryKey: CENTRAL_TENANTS_LIST_QUERY_KEY });
-    queryClient.invalidateQueries({ queryKey: CENTRAL_MODULES_QUERY_KEY });
     queryClient.invalidateQueries({ queryKey: CENTRAL_OVERVIEW_QUERY_KEY });
   };
 

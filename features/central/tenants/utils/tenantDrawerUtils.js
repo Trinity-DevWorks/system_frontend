@@ -19,6 +19,8 @@ export const TENANT_CREATE_DEFAULTS = Object.freeze({
   email: "",
   password: "",
   password_confirmation: "",
+  // Modules and pages chosen for the tenant (the plan only sets limits).
+  modules: [{ code: "core", disabled_resources: [] }],
   plan_id: undefined,
   subscription_starts_at: undefined,
   subscription_ends_at: undefined,
@@ -79,6 +81,12 @@ export function tenantCreateValuesToPayload(values) {
     email: String(values.email ?? "").trim(),
     password: String(values.password ?? ""),
     password_confirmation: String(values.password_confirmation ?? ""),
+    modules: Array.isArray(values.modules)
+      ? values.modules.map((m) => ({
+          code: String(m.code),
+          disabled_resources: Array.isArray(m.disabled_resources) ? m.disabled_resources : [],
+        }))
+      : [{ code: CORE_MODULE_CODE, disabled_resources: [] }],
     ...subscriptionValuesToPayload(values),
   };
 }
@@ -91,7 +99,9 @@ export function isTenantCreateDirty(form) {
   return (
     ["name", "domain", "email", "password", "password_confirmation"].some(
       (key) => String(v[key] ?? "").trim() !== "",
-    ) || v.plan_id != null
+    ) ||
+    v.plan_id != null ||
+    (Array.isArray(v.modules) && v.modules.length > 1)
   );
 }
 

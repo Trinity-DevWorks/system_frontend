@@ -114,6 +114,13 @@ export function getUsageTableColumns(t, tTenants, actions = {}) {
       render: (_v, r) => <UsageCell used={r.usage?.storage_mb} max={r.limits?.storage_mb} unit={` ${t("mb")}`} t={t} />,
     },
     {
+      title: t("colEmailsMonth"),
+      key: "emails",
+      width: 140,
+      sorter: (a, b) => usageNum(a, "emails_per_month") - usageNum(b, "emails_per_month"),
+      render: (_v, r) => <UsageCell used={r.usage?.emails_per_month} max={r.limits?.emails_per_month} t={t} />,
+    },
+    {
       title: t("colInvoicesMonth"),
       key: "invoices",
       width: 130,

@@ -1,11 +1,19 @@
 "use client";
 
-import { Divider, Form, Input } from "antd";
+import { useCentralPlanOptions } from "@/features/central/plans/components/PlanSelect";
+import ModulePagePicker from "@/features/central/modules/components/ModulePagePicker";
+import { fetchCentralModules } from "@/features/central/modules/api/modules.api";
+import { CENTRAL_MODULES_QUERY_KEY } from "@/features/central/modules/queries/modulesQueryKeys";
+import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { useQuery } from "@tanstack/react-query";
+import { Divider, Form, Input, Typography } from "antd";
+import { useMemo } from "react";
+import { sortModuleCatalog } from "../../utils/tenantDrawerUtils";
 import TenantSubscriptionFields from "./TenantSubscriptionFields";
 
 /**
- * Provision form: workspace name, domain (e.g. `acme.localhost`), owner credentials, and the plan
- * (which decides the tenant's modules) with its subscription period.
+ * Provision form: workspace name, domain (e.g. `acme.localhost`), owner credentials, the modules and
+ * pages the tenant gets, then the plan (Basic / Pro / …: limits only) with its subscription period.
  *
  * @param {{
  *   form: import("antd").FormInstance;
@@ -13,6 +21,19 @@ import TenantSubscriptionFields from "./TenantSubscriptionFields";
  * }} props
  */
 export default function TenantCreateForm({ form, t }) {
+  const modulesQuery = useQuery({
+    queryKey: CENTRAL_MODULES_QUERY_KEY,
+    queryFn: fetchCentralModules,
+    staleTime: QUERY_STALE_TIME.default,
+  });
+  const catalog = useMemo(
+    () => sortModuleCatalog(Array.isArray(modulesQuery.data) ? modulesQuery.data : []),
+    [modulesQuery.data],
+  );
+  const { plans } = useCentralPlanOptions();
+  const planId = Form.useWatch("plan_id", form);
+  const plan = useMemo(() => plans.find((p) => Number(p.id) === Number(planId)) ?? null, [plans, planId]);
+
   return (
     <Form form={form} layout="vertical" requiredMark="optional">
       <Form.Item
@@ -73,6 +94,14 @@ export default function TenantCreateForm({ form, t }) {
         ]}
       >
         <Input.Password autoComplete="new-password" />
+      </Form.Item>
+
+      <Divider titlePlacement="start">{t("sectionModules")}</Divider>
+      <Typography.Paragraph type="secondary" className="!-mt-2 text-xs">
+        {t("sectionModulesHint")}
+      </Typography.Paragraph>
+      <Form.Item name="modules" className="!mb-4">
+        <ModulePagePicker catalog={catalog} loading={modulesQuery.isPending} plan={plan} />
       </Form.Item>
 
       <Divider titlePlacement="start">{t("sectionSubscription")}</Divider>

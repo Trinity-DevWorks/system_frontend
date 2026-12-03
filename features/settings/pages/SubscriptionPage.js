@@ -14,6 +14,7 @@ const USAGE_ROWS = [
   ["branches", "usageBranches"],
   ["warehouses", "usageWarehouses"],
   ["storage_mb", "usageStorage"],
+  ["emails_per_month", "usageEmails"],
 ];
 
 /** @param {unknown} value */
@@ -23,7 +24,8 @@ const toNumber = (value) => {
 };
 
 /**
- * Read-only view of the tenant's plan, subscription period and usage against the plan limits.
+ * Read-only view of the tenant's plan, subscription period, usage against the plan limits, and the
+ * modules it pays for (plan price + module prices).
  */
 export default function SubscriptionPage() {
   const t = useTranslations("Subscription");
@@ -57,6 +59,8 @@ export default function SubscriptionPage() {
   const info = /** @type {Record<string, any>} */ (data);
   const plan = info.plan && typeof info.plan === "object" ? info.plan : null;
   const limits = info.limits ?? {};
+  const summary = info.price_summary && typeof info.price_summary === "object" ? info.price_summary : null;
+  const money = (amount, currency) => `${formatTenantMoney(toNumber(amount))} ${currency ?? ""}`;
   const usage = info.usage ?? {};
 
   const today = dayjs().startOf("day");
@@ -120,9 +124,49 @@ export default function SubscriptionPage() {
         </Descriptions>
       </Card>
 
+      {summary ? (
+        <Card title={t("modulesTitle")}>
+          <div className="flex flex-col gap-2">
+            {summary.plan ? (
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span>{t("planLine", { name: summary.plan.name })}</span>
+                <Typography.Text type="secondary">{money(summary.plan.price, summary.plan.currency)}</Typography.Text>
+              </div>
+            ) : null}
+            {(summary.modules ?? []).map((m) => (
+              <div key={m.code} className="flex items-center justify-between gap-2 text-sm">
+                <span>
+                  {m.name}
+                  {Number(m.disabled_pages) > 0 ? (
+                    <Typography.Text type="secondary" className="ms-2 text-xs">
+                      {t("pagesOff", { count: Number(m.disabled_pages) })}
+                    </Typography.Text>
+                  ) : null}
+                </span>
+                <Typography.Text type="secondary">
+                  {Number(m.price) > 0 ? money(m.price, m.currency) : t("included")}
+                </Typography.Text>
+              </div>
+            ))}
+            <div className="mt-1 flex items-center justify-between gap-2 border-t border-[var(--ant-color-border-secondary)] pt-2 text-sm font-medium">
+              <span>{t(`totalPer_${summary.billing_cycle === "yearly" ? "yearly" : "monthly"}`)}</span>
+              <span>{(summary.totals ?? []).map((x) => money(x.amount, x.currency)).join(" + ")}</span>
+            </div>
+          </div>
+        </Card>
+      ) : null}
+
       <Card title={t("usage")}>
         <div className="flex flex-col gap-4">
           {USAGE_ROWS.map(([key, labelKey]) => {
+            if (key === "emails_per_month" && info.email_enabled === false) {
+              return (
+                <div key={key} className="flex items-center justify-between gap-2 text-sm">
+                  <span>{t(labelKey)}</span>
+                  <Typography.Text type="secondary">{t("emailNotIncluded")}</Typography.Text>
+                </div>
+              );
+            }
             const used = toNumber(usage[key]);
             const max = limits[key];
             const unlimited = max === null || max === undefined;

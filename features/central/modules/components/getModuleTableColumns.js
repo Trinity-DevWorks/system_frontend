@@ -1,12 +1,15 @@
-import { Tag, Typography } from "antd";
+import { formatTenantMoney } from "@/lib/tenant-format";
+import { EditOutlined } from "@ant-design/icons";
+import { Button, Tag, Tooltip, Typography } from "antd";
 
 const normalizeText = (value) => (typeof value === "string" ? value.trim() : "");
 
 /**
- * @param {(key: string) => string} t `useTranslations("CentralModules")`
+ * @param {(key: string, values?: Record<string, unknown>) => string} t `useTranslations("CentralModules")`
+ * @param {{ onEditPrice?: (record: Record<string, any>) => void }} [actions]
  * @returns {import("antd").TableProps["columns"]}
  */
-export function getModuleTableColumns(t) {
+export function getModuleTableColumns(t, actions = {}) {
   return [
     {
       title: t("colCode"),
@@ -52,6 +55,31 @@ export function getModuleTableColumns(t) {
         ),
     },
     {
+      title: t("colPages"),
+      key: "pages",
+      width: 90,
+      align: "center",
+      render: (_v, r) => (Array.isArray(r.pages) ? r.pages.length : "\u2014"),
+    },
+    {
+      title: t("colMonthlyPrice"),
+      dataIndex: "monthly_price",
+      key: "monthly_price",
+      width: 140,
+      align: "end",
+      sorter: (a, b) => Number(a.monthly_price ?? 0) - Number(b.monthly_price ?? 0),
+      render: (v, r) => `${formatTenantMoney(Number(v ?? 0))} ${r.currency ?? ""}`,
+    },
+    {
+      title: t("colYearlyPrice"),
+      dataIndex: "yearly_price",
+      key: "yearly_price",
+      width: 140,
+      align: "end",
+      sorter: (a, b) => Number(a.yearly_price ?? 0) - Number(b.yearly_price ?? 0),
+      render: (v, r) => `${formatTenantMoney(Number(v ?? 0))} ${r.currency ?? ""}`,
+    },
+    {
       title: t("colTenants"),
       dataIndex: "tenants_count",
       key: "tenants_count",
@@ -69,5 +97,27 @@ export function getModuleTableColumns(t) {
       defaultSortOrder: "ascend",
       sorter: (a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0),
     },
+    ...(actions.onEditPrice
+      ? [
+          {
+            title: t("colActions"),
+            key: "actions",
+            fixed: "end",
+            width: 72,
+            align: "center",
+            render: (_v, r) => (
+              <Tooltip title={t("editPrice")}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<EditOutlined />}
+                  aria-label={t("editPrice")}
+                  onClick={() => actions.onEditPrice?.(r)}
+                />
+              </Tooltip>
+            ),
+          },
+        ]
+      : []),
   ];
 }
