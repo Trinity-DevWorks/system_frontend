@@ -1,6 +1,7 @@
 "use client";
 
 import { getLocaleFromPathname, withLocalePrefix } from "@/lib/locale-path";
+import { useFallbackPollInterval } from "@/lib/realtime-connection";
 import { formatTenantDateTime } from "@/lib/tenant-format";
 import { useQuery } from "@tanstack/react-query";
 import { Alert } from "antd";
@@ -12,8 +13,8 @@ import {
   maintenanceMessage,
 } from "../api/maintenanceStatus.api";
 
-/** Check every 2 minutes; scheduled windows are planned ahead, so this is enough. */
-const POLL_MS = 120_000;
+/** Polled only while the realtime socket is down (otherwise central pushes changes). */
+const FALLBACK_POLL_MS = 120_000;
 
 /**
  * Tenant shell banner: "Maintenance starts at … — save your work" while a window is scheduled.
@@ -23,10 +24,11 @@ export default function MaintenanceBanner() {
   const t = useTranslations("Maintenance");
   const locale = useLocale();
 
+  const pollInterval = useFallbackPollInterval(FALLBACK_POLL_MS);
   const { data } = useQuery({
     queryKey: TENANT_MAINTENANCE_STATUS_QUERY_KEY,
     queryFn: fetchTenantMaintenanceStatus,
-    refetchInterval: POLL_MS,
+    refetchInterval: pollInterval,
     refetchOnWindowFocus: true,
   });
 

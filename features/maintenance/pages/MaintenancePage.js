@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
+import { useFallbackPollInterval } from "@/lib/realtime-connection";
 import { formatTenantDateTime } from "@/lib/tenant-format";
+import PlatformRealtimeListener from "@/shell/PlatformRealtimeListener";
 import { ToolOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Result, Spin, Typography } from "antd";
@@ -13,8 +15,11 @@ import {
   maintenanceMessage,
 } from "../api/maintenanceStatus.api";
 
-/** Check again every 30 seconds; the page leaves on its own when maintenance is over. */
-const POLL_MS = 30_000;
+/**
+ * While the realtime socket is down, check every 30 seconds; when connected, central pushes the end
+ * of maintenance and the page leaves on its own.
+ */
+const FALLBACK_POLL_MS = 30_000;
 
 /**
  * Shown on a tenant host while central maintenance mode is active (every API call answers
@@ -25,10 +30,11 @@ export default function MaintenancePage() {
   const locale = useLocale();
   const router = useRouter();
 
+  const pollInterval = useFallbackPollInterval(FALLBACK_POLL_MS);
   const query = useQuery({
     queryKey: TENANT_MAINTENANCE_STATUS_QUERY_KEY,
     queryFn: fetchTenantMaintenanceStatus,
-    refetchInterval: POLL_MS,
+    refetchInterval: pollInterval,
     refetchOnWindowFocus: true,
   });
   const status = query.data;
@@ -51,6 +57,7 @@ export default function MaintenancePage() {
 
   return (
     <div className="flex min-h-full flex-col items-center justify-center p-6">
+      <PlatformRealtimeListener withAnnouncements={false} />
       <Result
         icon={<ToolOutlined className="!text-[var(--ant-color-warning)]" />}
         title={t("title")}

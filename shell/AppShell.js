@@ -27,6 +27,7 @@ import AppShellMainContent from "@/shell/AppShellMainContent";
 import { AnnouncementBanners } from "@/features/announcements";
 import { MaintenanceBanner } from "@/features/maintenance";
 import NotificationRealtimeProvider from "@/shell/NotificationRealtimeProvider";
+import PlatformRealtimeListener from "@/shell/PlatformRealtimeListener";
 import { SidebarCollapseProvider } from "@/shell/SidebarCollapseContext";
 import AppSidebar from "@/shell/sidebar/AppSidebar";
 import { ROUTES } from "@/features/registry";
@@ -232,6 +233,7 @@ export default function AppShell({ children, initialCollapsed = false }) {
                 className="m-0 flex min-h-0 flex-1 flex-col overflow-hidden p-3"
                 style={{ background: colorBgLayout }}
               >
+                <PlatformRealtimeListener />
                 <MaintenanceBanner />
                 <AnnouncementBanners />
                 <AppShellMainContent>{children}</AppShellMainContent>

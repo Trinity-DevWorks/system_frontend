@@ -5915,9 +5915,8 @@
     "notCollected": "Not collected yet",
     "refreshRow": "Recalculate this tenant",
     "refreshAll": "Recalculate now",
-    "refreshDone": "{count, plural, one {Usage recalculated for # tenant.} other {Usage recalculated for # tenants.}}",
-    "refreshPartial": "{count, plural, one {# tenant could not be recalculated.} other {# tenants could not be recalculated.}}",
-    "colEmailsMonth": "Emails this month"
+    "colEmailsMonth": "Emails this month",
+    "refreshQueued": "{count, plural, one {Recalculating # tenant in the background. The table updates as it finishes.} other {Recalculating # tenants in the background. The table updates as they finish.}}"
   },
   "CentralUsers": {
     "actionEdit": "Edit",

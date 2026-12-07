@@ -1,6 +1,7 @@
 "use client";
 
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { useFallbackPollInterval } from "@/lib/realtime-connection";
 
 /**
  * Header notification inbox popover.
@@ -28,7 +29,8 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
-const POLL_MS = 5 * 60_000;
+/** Polled only while the realtime socket is down (notifications are pushed on the user's channel). */
+const FALLBACK_POLL_MS = 5 * 60_000;
 const PANEL_WIDTH = 400;
 const LIST_MAX_HEIGHT = 360;
 
@@ -56,10 +58,11 @@ function NotificationBellInner() {
   const [open, setOpen] = useState(false);
   const { markReadMutation, markAllMutation } = useNotificationReadMutations();
 
+  const pollInterval = useFallbackPollInterval(FALLBACK_POLL_MS);
   const unreadQuery = useQuery({
     queryKey: NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY,
     queryFn: fetchUnreadNotificationCount,
-    refetchInterval: POLL_MS,
+    refetchInterval: pollInterval,
     staleTime: QUERY_STALE_TIME.inbox,
   });
 
@@ -70,7 +73,7 @@ function NotificationBellInner() {
         per_page: 12,
         unread: true,
       }),
-    refetchInterval: POLL_MS,
+    refetchInterval: pollInterval,
     staleTime: QUERY_STALE_TIME.inbox,
     enabled: open,
   });

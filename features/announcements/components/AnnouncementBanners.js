@@ -1,5 +1,6 @@
 "use client";
 
+import { useFallbackPollInterval } from "@/lib/realtime-connection";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -9,8 +10,8 @@ import {
 } from "../api/announcements.api";
 import AnnouncementAlert from "./AnnouncementAlert";
 
-/** Check every 5 minutes; announcements are not urgent. */
-const POLL_MS = 5 * 60_000;
+/** Polled only while the realtime socket is down (otherwise central pushes changes). */
+const FALLBACK_POLL_MS = 5 * 60_000;
 
 /** At most this many banners at once (newest first); the rest stay in "What's new". */
 const MAX_BANNERS = 3;
@@ -23,10 +24,11 @@ export default function AnnouncementBanners() {
   const queryClient = useQueryClient();
   const reported = useRef(new Set());
 
+  const pollInterval = useFallbackPollInterval(FALLBACK_POLL_MS);
   const { data } = useQuery({
     queryKey: TENANT_ANNOUNCEMENTS_QUERY_KEY,
     queryFn: fetchTenantAnnouncements,
-    refetchInterval: POLL_MS,
+    refetchInterval: pollInterval,
     refetchOnWindowFocus: true,
   });
 

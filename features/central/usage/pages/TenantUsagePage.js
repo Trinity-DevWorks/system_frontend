@@ -36,16 +36,14 @@ function TenantUsageTable() {
 
   const refreshAll = useMutation({
     mutationFn: refreshAllTenantUsage,
+    // Queued on the server (one job per tenant): reload a few times while the workers count.
     onSuccess: (data) => {
-      const failed = Array.isArray(data?.failed) ? data.failed : [];
-      if (failed.length) {
-        notification.warning({ title: t("refreshPartial", { count: failed.length }), description: failed.join(", ") });
-      } else {
-        message.success(t("refreshDone", { count: Number(data?.refreshed ?? 0) }));
+      message.success(t("refreshQueued", { count: Number(data?.queued ?? 0) }));
+      for (const delay of [3_000, 10_000, 30_000]) {
+        window.setTimeout(() => invalidateTenantListQueries(queryClient, CENTRAL_TENANT_USAGE_QUERY_KEY), delay);
       }
     },
     onError: (err) => message.error(getLocalizedApiErrorMessage(tApiErrors, err)),
-    onSettled: () => invalidateTenantListQueries(queryClient, CENTRAL_TENANT_USAGE_QUERY_KEY),
   });
 
   const refreshOne = useMutation({
