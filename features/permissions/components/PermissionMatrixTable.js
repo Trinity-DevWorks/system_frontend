@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox, Table, Typography } from "antd";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   PERM_FLAGS,
   allRowsCheckState,
@@ -19,9 +19,27 @@ import {
  *   search: string;
  *   onChange: (next: Array<Record<string, unknown>>) => void;
  *   t: (key: string, values?: Record<string, unknown>) => string;
- * }} props
+ *   flags?: readonly import("../utils/permissionsMatrixUtils").PermFlag[];
+ * }} props `flags` defaults to every tenant flag; central passes the subset its catalog stores.
  */
-export default function PermissionMatrixTable({ rows, readOnly, search, onChange, t }) {
+export default function PermissionMatrixTable({ rows, readOnly, search, onChange, t, flags = PERM_FLAGS }) {
+  // The body height must fit the box the page gives the table (alerts above it change that), so measure it.
+  const boxRef = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const [bodyHeight, setBodyHeight] = useState(/** @type {number | null} */ (null));
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return undefined;
+    const measure = () => {
+      const header = box.querySelector(".ant-table-header");
+      const headerHeight = header instanceof HTMLElement ? header.offsetHeight : 0;
+      setBodyHeight(Math.max(120, box.clientHeight - headerHeight));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
   const resourceName = useCallback(
     (row) =>
       t.has?.(`resources.${row.resource_key}`)
@@ -137,7 +155,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
         );
       },
     },
-    ...PERM_FLAGS.map((flag) => {
+    ...flags.map((flag) => {
       const state = columnCheckState(filteredRows, flag);
       return {
         title: (
@@ -178,16 +196,18 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
   ];
 
   return (
-    <Table
-      size="middle"
-      rowKey={(r) => String(r.permission_id)}
-      columns={columns}
-      dataSource={filteredRows}
-      pagination={false}
-      sticky
-      scroll={{ x: 1100, y: "calc(100dvh - 14rem)" }}
-      locale={{ emptyText: t("emptyMatrix") }}
-      className="permissions-matrix-table min-w-0"
-    />
+    <div ref={boxRef} className="h-full min-h-0 min-w-0">
+      <Table
+        size="middle"
+        rowKey={(r) => String(r.permission_id)}
+        columns={columns}
+        dataSource={filteredRows}
+        pagination={false}
+        sticky
+        scroll={{ x: 1100, y: bodyHeight ?? "calc(100dvh - 14rem)" }}
+        locale={{ emptyText: t("emptyMatrix") }}
+        className="permissions-matrix-table min-w-0"
+      />
+    </div>
   );
 }

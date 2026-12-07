@@ -1,11 +1,12 @@
 "use client";
 
 import { OVERVIEW_QUERY_KEY, fetchOverview } from "@/features/reports/api/reports.api";
-import { ROUTES } from "@/features/registry";
+import { REPORTS_MODULE, ROUTES } from "@/features/registry";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { useCompanySettings } from "@/lib/company-settings";
 import { useResourceAccess } from "@/lib/permissions";
+import { useTenantModules } from "@/lib/tenant-modules";
 import { formatTenantDate, formatTenantMoneyWithSymbol } from "@/lib/tenant-format";
 import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -46,6 +47,7 @@ export default function OverviewPage() {
   const { settings } = useCompanySettings();
   const symbol = settings.primaryCurrencySymbol;
   const reports = useResourceAccess("business_reports");
+  const { hasModule } = useTenantModules();
   const query = useQuery({
     queryKey: OVERVIEW_QUERY_KEY,
     queryFn: fetchOverview,
@@ -59,7 +61,8 @@ export default function OverviewPage() {
   const inventory = data?.inventory ?? null;
   const aging = data?.aging ?? null;
   const empty = data && !sales && !purchases && !inventory && !aging;
-  const canOpenReports = reports.canView;
+  // The tiles stay; their links need the Reports module too (the report pages are gated by it).
+  const canOpenReports = reports.canView && hasModule(REPORTS_MODULE);
 
   const bucketTitle = (/** @type {string} */ bucket) => {
     if (bucket === "current") return t("current");

@@ -19,7 +19,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import dayjs from "@/lib/dayjs";
 
@@ -40,6 +40,37 @@ const dayjsLocales = {
 };
 
 const ThemeModeContext = createContext(null);
+
+const colorModeListeners = new Set();
+
+function notifyColorModeChange() {
+  colorModeListeners.forEach((listener) => listener());
+}
+
+function subscribeColorMode(listener) {
+  colorModeListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    colorModeListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+const PREFERS_DARK_QUERY = "(prefers-color-scheme: dark)";
+
+function subscribePrefersDark(listener) {
+  const media = window.matchMedia(PREFERS_DARK_QUERY);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+
+function getPrefersDark() {
+  return window.matchMedia(PREFERS_DARK_QUERY).matches;
+}
+
+function subscribeNoop() {
+  return () => {};
+}
 
 /**
  * @param {"system" | "light" | "dark"} mode
@@ -70,59 +101,53 @@ export default function AntdAppProvider({
   const direction = isRtlLocale(locale) ? "rtl" : "ltr";
   const antdLocale = antdLocales[locale] ?? enUS;
 
-  const [colorMode, setColorModeState] = useState(() => {
-    if (typeof window === "undefined") return initialColorMode;
-    return loadColorMode();
-  });
-  const [systemPrefersDark, setSystemPrefersDark] = useState(() => {
-    if (typeof window === "undefined") {
-      return initialResolvedColorMode === COLOR_MODE_DARK;
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  // Server snapshots come from cookie-derived props so the hydration render
+  // matches the SSR HTML; React then re-renders with the browser values
+  // (localStorage / matchMedia) right after hydration.
+  const colorMode = useSyncExternalStore(
+    subscribeColorMode,
+    loadColorMode,
+    () => initialColorMode,
+  );
+  const systemPrefersDark = useSyncExternalStore(
+    subscribePrefersDark,
+    getPrefersDark,
+    () => initialResolvedColorMode === COLOR_MODE_DARK,
+  );
+  const hydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     dayjs.locale(dayjsLocales[locale] ?? "en");
   }, [locale]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => {
-      setSystemPrefersDark(media.matches);
-    };
-    media.addEventListener("change", sync);
-    return () => {
-      media.removeEventListener("change", sync);
-    };
-  }, []);
-
   const resolvedColorMode = resolveColorMode(colorMode, systemPrefersDark);
 
   useEffect(() => {
+    if (!hydrated) return;
     applyAppThemeToDocument(resolvedColorMode === COLOR_MODE_DARK);
     saveColorMode(colorMode, resolvedColorMode);
-  }, [colorMode, resolvedColorMode]);
+  }, [hydrated, colorMode, resolvedColorMode]);
 
   const setColorMode = useCallback(
     (mode) => {
       const value = parseIncomingMode(mode);
-      const resolved = resolveColorMode(value, systemPrefersDark);
-      saveColorMode(value, resolved);
-      setColorModeState(value);
+      saveColorMode(value, resolveColorMode(value, systemPrefersDark));
+      notifyColorModeChange();
     },
     [systemPrefersDark],
   );
 
   const toggleColorMode = useCallback(() => {
-    setColorModeState((prev) => {
-      const currentResolved = resolveColorMode(prev, systemPrefersDark);
-      const next =
-        currentResolved === COLOR_MODE_DARK ? COLOR_MODE_LIGHT : COLOR_MODE_DARK;
-      saveColorMode(next, next);
-      return next;
-    });
-  }, [systemPrefersDark]);
+    const currentResolved = resolveColorMode(colorMode, systemPrefersDark);
+    const next =
+      currentResolved === COLOR_MODE_DARK ? COLOR_MODE_LIGHT : COLOR_MODE_DARK;
+    saveColorMode(next, next);
+    notifyColorModeChange();
+  }, [colorMode, systemPrefersDark]);
 
   const themeConfig = useMemo(
     () => getAntdThemeConfig(resolvedColorMode === COLOR_MODE_DARK),

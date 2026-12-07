@@ -118,120 +118,122 @@ export default function PrintSettingsPage() {
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-4">
-      <Typography.Title level={4} className="!mb-0">
-        {t("title")}
-      </Typography.Title>
-      <Typography.Text type="secondary">{t("subtitle")}</Typography.Text>
-      {query.isError ? <Alert type="error" showIcon title={getLocalizedApiErrorMessage(tApiErrors, query.error)} /> : null}
-      {query.isPending ? (
-        <div className="flex min-h-40 items-center justify-center">
-          <Spin />
-        </div>
-      ) : (
-        <>
-          <Card className="max-w-3xl" title={t("defaultsTitle")}>
-            <Form form={form} layout="vertical" disabled={readOnly} onFinish={(values) => saveDefault.mutate(values)}>
-              <PrintFields t={t} papers={PAGE_PAPERS} />
-              {readOnly ? null : (
-                <Button type="primary" htmlType="submit" loading={saveDefault.isPending}>
-                  {t("save")}
-                </Button>
-              )}
-            </Form>
-          </Card>
+      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-3">
+        <Typography.Title level={4} className="!mb-0">
+          {t("title")}
+        </Typography.Title>
+        <Typography.Text type="secondary">{t("subtitle")}</Typography.Text>
+        {query.isError ? <Alert type="error" showIcon title={getLocalizedApiErrorMessage(tApiErrors, query.error)} /> : null}
+        {query.isPending ? (
+          <div className="flex min-h-40 items-center justify-center">
+            <Spin />
+          </div>
+        ) : (
+          <>
+            <Card className="max-w-3xl" title={t("defaultsTitle")}>
+              <Form form={form} layout="vertical" disabled={readOnly} onFinish={(values) => saveDefault.mutate(values)}>
+                <PrintFields t={t} papers={PAGE_PAPERS} />
+                {readOnly ? null : (
+                  <Button type="primary" htmlType="submit" loading={saveDefault.isPending}>
+                    {t("save")}
+                  </Button>
+                )}
+              </Form>
+            </Card>
 
-          <Card
-            className="max-w-3xl"
-            title={
-              <span className="inline-flex items-center gap-1.5">
-                {t("overridesTitle")}
-                <Tooltip title={t("overridesHelp")}>
-                  <QuestionCircleOutlined className="text-xs opacity-60" />
-                </Tooltip>
-              </span>
-            }
-            extra={
-              readOnly ? null : (
-                <Button icon={<PlusOutlined />} disabled={freeTypes.length === 0} onClick={() => openType(null)}>
-                  {t("addOverride")}
-                </Button>
-              )
-            }
-          >
-            <Table
-              size="small"
-              rowKey="document_type"
-              pagination={false}
-              dataSource={overrides}
-              locale={{ emptyText: t("noOverrides") }}
-              columns={[
-                { title: t("documentType"), dataIndex: "document_type", render: (v) => typeLabel(v) },
-                { title: t("paper"), dataIndex: "paper", width: 170, render: (v) => t(`paper_${v}`) },
-                {
-                  title: t("footer_text"),
-                  dataIndex: "footer_text",
-                  ellipsis: true,
-                  render: (v) => v || <Typography.Text type="secondary">—</Typography.Text>,
-                },
-                {
-                  key: "actions",
-                  width: 90,
-                  align: "end",
-                  render: (_, row) =>
-                    readOnly ? null : (
-                      <span className="inline-flex gap-1">
-                        <Button size="small" type="text" icon={<EditOutlined />} aria-label={t("edit")} onClick={() => openType(row)} />
-                        <Button
-                          size="small"
-                          type="text"
-                          danger
-                          icon={<DeleteOutlined />}
-                          aria-label={t("remove")}
-                          onClick={() => confirmRemove(row.document_type)}
-                        />
-                      </span>
-                    ),
-                },
-              ]}
-            />
-          </Card>
-        </>
-      )}
+            <Card
+              className="max-w-3xl"
+              title={
+                <span className="inline-flex items-center gap-1.5">
+                  {t("overridesTitle")}
+                  <Tooltip title={t("overridesHelp")}>
+                    <QuestionCircleOutlined className="text-xs opacity-60" />
+                  </Tooltip>
+                </span>
+              }
+              extra={
+                readOnly ? null : (
+                  <Button icon={<PlusOutlined />} disabled={freeTypes.length === 0} onClick={() => openType(null)}>
+                    {t("addOverride")}
+                  </Button>
+                )
+              }
+            >
+              <Table
+                size="small"
+                rowKey="document_type"
+                pagination={false}
+                dataSource={overrides}
+                locale={{ emptyText: t("noOverrides") }}
+                columns={[
+                  { title: t("documentType"), dataIndex: "document_type", render: (v) => typeLabel(v) },
+                  { title: t("paper"), dataIndex: "paper", width: 170, render: (v) => t(`paper_${v}`) },
+                  {
+                    title: t("footer_text"),
+                    dataIndex: "footer_text",
+                    ellipsis: true,
+                    render: (v) => v || <Typography.Text type="secondary">—</Typography.Text>,
+                  },
+                  {
+                    key: "actions",
+                    width: 90,
+                    align: "end",
+                    render: (_, row) =>
+                      readOnly ? null : (
+                        <span className="inline-flex gap-1">
+                          <Button size="small" type="text" icon={<EditOutlined />} aria-label={t("edit")} onClick={() => openType(row)} />
+                          <Button
+                            size="small"
+                            type="text"
+                            danger
+                            icon={<DeleteOutlined />}
+                            aria-label={t("remove")}
+                            onClick={() => confirmRemove(row.document_type)}
+                          />
+                        </span>
+                      ),
+                  },
+                ]}
+              />
+            </Card>
+          </>
+        )}
 
-      <Modal
-        open={editing !== null}
-        title={editing?.type ? typeLabel(editing.type) : t("addOverride")}
-        okText={t("save")}
-        confirmLoading={saveType.isPending}
-        width={640}
-        destroyOnHidden
-        onCancel={() => setEditing(null)}
-        onOk={() => typeForm.submit()}
-      >
-        <Form
-          form={typeForm}
-          layout="vertical"
-          onValuesChange={(changed, all) => {
-            // A type without a receipt layout can't keep a roll paper.
-            if ("document_type" in changed && ROLL_PAPERS.includes(all.paper) && !hasReceipt(changed.document_type)) {
-              typeForm.setFieldValue("paper", "a4");
-            }
-          }}
-          onFinish={(values) => {
-            const { document_type: type, ...rest } = values;
-            saveType.mutate({ type, values: rest });
-          }}
+        <Modal
+          open={editing !== null}
+          title={editing?.type ? typeLabel(editing.type) : t("addOverride")}
+          okText={t("save")}
+          confirmLoading={saveType.isPending}
+          width={640}
+          destroyOnHidden
+          onCancel={() => setEditing(null)}
+          onOk={() => typeForm.submit()}
         >
-          <Form.Item name="document_type" label={t("documentType")} rules={[{ required: true }]}>
-            <Select
-              showSearch={{ optionFilterProp: "label" }}
-              disabled={Boolean(editing?.type)}
-              options={(editing?.type ? documentTypes : freeTypes).map((d) => ({ value: d.value, label: typeLabel(d.value) }))}
-            />
-          </Form.Item>
-          <PrintFields t={t} papers={typePapers} />
-        </Form>
-      </Modal>
+          <Form
+            form={typeForm}
+            layout="vertical"
+            onValuesChange={(changed, all) => {
+              // A type without a receipt layout can't keep a roll paper.
+              if ("document_type" in changed && ROLL_PAPERS.includes(all.paper) && !hasReceipt(changed.document_type)) {
+                typeForm.setFieldValue("paper", "a4");
+              }
+            }}
+            onFinish={(values) => {
+              const { document_type: type, ...rest } = values;
+              saveType.mutate({ type, values: rest });
+            }}
+          >
+            <Form.Item name="document_type" label={t("documentType")} rules={[{ required: true }]}>
+              <Select
+                showSearch={{ optionFilterProp: "label" }}
+                disabled={Boolean(editing?.type)}
+                options={(editing?.type ? documentTypes : freeTypes).map((d) => ({ value: d.value, label: typeLabel(d.value) }))}
+              />
+            </Form.Item>
+            <PrintFields t={t} papers={typePapers} />
+          </Form>
+        </Modal>
+      </div>
     </div>
   );
 }

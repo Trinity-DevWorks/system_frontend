@@ -1,12 +1,11 @@
 "use client";
 
 import {
-  CORE_MODULE,
   moduleForPath,
   permissionResourceForPath,
 } from "@/features/registry";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { useTenantModules } from "@/lib/tenant-modules";
+import { hasAllModules, requiredModuleCodes, useTenantModules } from "@/lib/tenant-modules";
 import { matrixAllows, usePermissions } from "@/lib/permissions";
 import { App } from "antd";
 import { useTranslations } from "next-intl";
@@ -35,12 +34,12 @@ export default function ModuleRouteGuard({ children }) {
     }
 
     const requiredModule = moduleForPath(pathname);
-    if (requiredModule && requiredModule !== CORE_MODULE) {
+    if (requiredModuleCodes(requiredModule).length) {
       const entitled = modulesError
         ? false
         : moduleSet == null
           ? true
-          : moduleSet.has(requiredModule);
+          : hasAllModules(moduleSet, requiredModule);
 
       if (!entitled) {
         if (warnedPath.current !== pathname) {

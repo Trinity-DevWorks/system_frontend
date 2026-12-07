@@ -45,6 +45,7 @@ import {
   ClusterOutlined,
   ControlOutlined,
   CreditCardOutlined,
+  CrownOutlined,
   DashboardOutlined,
   DatabaseOutlined,
   DeploymentUnitOutlined,
@@ -100,6 +101,9 @@ import {
 /** Always available; never gated away by entitlements. */
 export const CORE_MODULE = "core";
 
+/** Business reports also need the module whose data they show (e.g. sales). */
+export const REPORTS_MODULE = "reports";
+
 /**
  * Rail entries, in the order they appear in the sidebar.
  *
@@ -116,7 +120,7 @@ export const CORE_MODULE = "core";
  *   placement?: "footer";
  *   matchPath?: string;
  *   routeKey?: string;
- *   module?: string;
+ *   module?: string | string[];
  *   permission?: string;
  * }} NavSection
  * @type {ReadonlyArray<NavSection>}
@@ -158,7 +162,7 @@ export const NAV_SECTIONS = [
  *   labelKey?: string;          Shell translation key; omit for pages outside the sidebar
  *   icon?: import("react").ComponentType;
  *   groupKey?: string;          sub-heading inside the section panel
- *   module?: string;            tenant entitlement code (config/modules.php)
+ *   module?: string | string[]; tenant entitlement code(s) (config/modules.php); a list must all be entitled
  *   permission?: string;        RBAC resource_key (config/rbac.php)
  *   gateNav?: boolean;          false = route guard enforces `permission`, sidebar does not
  *   nav?: boolean;              false = routable but never listed in the sidebar
@@ -246,25 +250,25 @@ export const FEATURES = [
   { id: "accountLedger", path: "/main/accounting/account-ledger", section: "accounting", groupKey: "navGroupFinancialReports", labelKey: "navAccountLedger", icon: ProfileOutlined, module: "accounting", permission: "accounting_reports" },
   { id: "vatReport", path: "/main/accounting/vat-report", section: "accounting", groupKey: "navGroupFinancialReports", labelKey: "navVatReport", icon: PercentageOutlined, module: "accounting", permission: "accounting_reports" },
 
-  { id: "salesByPeriod", path: "/main/reports/sales-by-period", section: "reports", groupKey: "navGroupSales", labelKey: "navSalesByPeriod", icon: LineChartOutlined, module: "sales", permission: "business_reports" },
-  { id: "salesAnalysis", path: "/main/reports/sales-analysis", section: "reports", groupKey: "navGroupSales", labelKey: "navSalesAnalysis", icon: BarChartOutlined, module: "sales", permission: "business_reports" },
-  { id: "salesProfitability", path: "/main/reports/sales-profitability", section: "reports", groupKey: "navGroupSales", labelKey: "navSalesProfitability", icon: RiseOutlined, module: "sales", permission: "business_reports" },
-  { id: "belowCost", path: "/main/reports/below-cost", section: "reports", groupKey: "navGroupSales", labelKey: "navBelowCost", icon: FallOutlined, module: "inventory", permission: "business_reports" },
-  { id: "customerAging", path: "/main/reports/customer-aging", section: "reports", groupKey: "navGroupSales", labelKey: "navCustomerAging", icon: ClockCircleOutlined, module: "sales", permission: "business_reports" },
-  { id: "purchasesByPeriod", path: "/main/reports/purchases-by-period", section: "reports", groupKey: "navGroupPurchases", labelKey: "navPurchasesByPeriod", icon: FundOutlined, module: "purchasing", permission: "business_reports" },
-  { id: "purchasePriceHistory", path: "/main/reports/purchase-price-history", section: "reports", groupKey: "navGroupPurchases", labelKey: "navPurchasePriceHistory", icon: DollarCircleOutlined, module: "purchasing", permission: "business_reports" },
-  { id: "supplierAging", path: "/main/reports/supplier-aging", section: "reports", groupKey: "navGroupPurchases", labelKey: "navSupplierAging", icon: HourglassOutlined, module: "purchasing", permission: "business_reports" },
-  { id: "stockValuation", path: "/main/reports/stock-valuation", section: "reports", groupKey: "navGroupInventory", labelKey: "navStockValuation", icon: GoldOutlined, module: "inventory", permission: "business_reports" },
-  { id: "itemMovement", path: "/main/reports/item-movement", section: "reports", groupKey: "navGroupInventory", labelKey: "navItemMovement", icon: SwapOutlined, module: "inventory", permission: "business_reports" },
-  { id: "negativeStock", path: "/main/reports/negative-stock", section: "reports", groupKey: "navGroupInventory", labelKey: "navNegativeStock", icon: AlertOutlined, module: "inventory", permission: "business_reports" },
-  { id: "deadStock", path: "/main/reports/dead-stock", section: "reports", groupKey: "navGroupInventory", labelKey: "navDeadStock", icon: ClockCircleOutlined, module: "inventory", permission: "business_reports" },
-  { id: "lotExpiry", path: "/main/reports/lot-expiry", section: "reports", groupKey: "navGroupInventory", labelKey: "navLotExpiry", icon: AlertOutlined, module: "inventory", permission: "business_reports" },
-  { id: "serialsInStock", path: "/main/reports/serials-in-stock", section: "reports", groupKey: "navGroupInventory", labelKey: "navSerialsInStock", icon: BarcodeOutlined, module: "inventory", permission: "business_reports" },
-  { id: "serialsSold", path: "/main/reports/serials-sold", section: "reports", groupKey: "navGroupInventory", labelKey: "navSerialsSold", icon: ShoppingCartOutlined, module: "inventory", permission: "business_reports" },
-  { id: "warrantyExpiring", path: "/main/reports/warranty-expiring", section: "reports", groupKey: "navGroupInventory", labelKey: "navWarrantyExpiring", icon: SafetyCertificateOutlined, module: "inventory", permission: "business_reports" },
-  { id: "wasteReport", path: "/main/reports/waste", section: "reports", groupKey: "navGroupInventory", labelKey: "navWaste", icon: DeleteOutlined, module: "inventory", permission: "business_reports" },
-  { id: "priceHistoryReport", path: "/main/reports/price-history", section: "reports", groupKey: "navGroupPrices", labelKey: "navPriceHistory", icon: AreaChartOutlined, module: "inventory", permission: "business_reports" },
-  { id: "priceChangesReport", path: "/main/reports/price-changes", section: "reports", groupKey: "navGroupPrices", labelKey: "navPriceChangesReport", icon: SlidersOutlined, module: "inventory", permission: "business_reports" },
+  { id: "salesByPeriod", path: "/main/reports/sales-by-period", section: "reports", groupKey: "navGroupSales", labelKey: "navSalesByPeriod", icon: LineChartOutlined, module: [REPORTS_MODULE, "sales"], permission: "business_reports" },
+  { id: "salesAnalysis", path: "/main/reports/sales-analysis", section: "reports", groupKey: "navGroupSales", labelKey: "navSalesAnalysis", icon: BarChartOutlined, module: [REPORTS_MODULE, "sales"], permission: "business_reports" },
+  { id: "salesProfitability", path: "/main/reports/sales-profitability", section: "reports", groupKey: "navGroupSales", labelKey: "navSalesProfitability", icon: RiseOutlined, module: [REPORTS_MODULE, "sales"], permission: "business_reports" },
+  { id: "belowCost", path: "/main/reports/below-cost", section: "reports", groupKey: "navGroupSales", labelKey: "navBelowCost", icon: FallOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "customerAging", path: "/main/reports/customer-aging", section: "reports", groupKey: "navGroupSales", labelKey: "navCustomerAging", icon: ClockCircleOutlined, module: [REPORTS_MODULE, "sales"], permission: "business_reports" },
+  { id: "purchasesByPeriod", path: "/main/reports/purchases-by-period", section: "reports", groupKey: "navGroupPurchases", labelKey: "navPurchasesByPeriod", icon: FundOutlined, module: [REPORTS_MODULE, "purchasing"], permission: "business_reports" },
+  { id: "purchasePriceHistory", path: "/main/reports/purchase-price-history", section: "reports", groupKey: "navGroupPurchases", labelKey: "navPurchasePriceHistory", icon: DollarCircleOutlined, module: [REPORTS_MODULE, "purchasing"], permission: "business_reports" },
+  { id: "supplierAging", path: "/main/reports/supplier-aging", section: "reports", groupKey: "navGroupPurchases", labelKey: "navSupplierAging", icon: HourglassOutlined, module: [REPORTS_MODULE, "purchasing"], permission: "business_reports" },
+  { id: "stockValuation", path: "/main/reports/stock-valuation", section: "reports", groupKey: "navGroupInventory", labelKey: "navStockValuation", icon: GoldOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "itemMovement", path: "/main/reports/item-movement", section: "reports", groupKey: "navGroupInventory", labelKey: "navItemMovement", icon: SwapOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "negativeStock", path: "/main/reports/negative-stock", section: "reports", groupKey: "navGroupInventory", labelKey: "navNegativeStock", icon: AlertOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "deadStock", path: "/main/reports/dead-stock", section: "reports", groupKey: "navGroupInventory", labelKey: "navDeadStock", icon: ClockCircleOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "lotExpiry", path: "/main/reports/lot-expiry", section: "reports", groupKey: "navGroupInventory", labelKey: "navLotExpiry", icon: AlertOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "serialsInStock", path: "/main/reports/serials-in-stock", section: "reports", groupKey: "navGroupInventory", labelKey: "navSerialsInStock", icon: BarcodeOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "serialsSold", path: "/main/reports/serials-sold", section: "reports", groupKey: "navGroupInventory", labelKey: "navSerialsSold", icon: ShoppingCartOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "warrantyExpiring", path: "/main/reports/warranty-expiring", section: "reports", groupKey: "navGroupInventory", labelKey: "navWarrantyExpiring", icon: SafetyCertificateOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "wasteReport", path: "/main/reports/waste", section: "reports", groupKey: "navGroupInventory", labelKey: "navWaste", icon: DeleteOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "priceHistoryReport", path: "/main/reports/price-history", section: "reports", groupKey: "navGroupPrices", labelKey: "navPriceHistory", icon: AreaChartOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
+  { id: "priceChangesReport", path: "/main/reports/price-changes", section: "reports", groupKey: "navGroupPrices", labelKey: "navPriceChangesReport", icon: SlidersOutlined, module: [REPORTS_MODULE, "inventory"], permission: "business_reports" },
 
   { id: "branches", path: "/main/branches", section: "administration", labelKey: "navBranches", icon: ApartmentOutlined, module: CORE_MODULE, permission: "branches" },
   { id: "users", path: "/main/users", section: "administration", labelKey: "navUsers", icon: TeamOutlined, module: CORE_MODULE, permission: "users" },
@@ -277,6 +281,7 @@ export const FEATURES = [
   { id: "settingsDocumentNumbering", path: "/main/settings/document-numbering", section: "settings", labelKey: "navDocumentNumbering", icon: NumberOutlined, groupKey: "settingsCompanyGroup", module: CORE_MODULE, permission: "document_numbering" },
   { id: "settingsPrint", path: "/main/settings/print-settings", section: "settings", labelKey: "navPrintSettings", icon: PrinterOutlined, groupKey: "settingsCompanyGroup", module: CORE_MODULE, permission: "print_settings" },
   { id: "settingsEmail", path: "/main/settings/email", section: "settings", labelKey: "navEmailSettings", icon: MailOutlined, groupKey: "settingsCompanyGroup", module: CORE_MODULE, permission: "email_settings" },
+  { id: "settingsSubscription", path: "/main/settings/subscription", section: "settings", labelKey: "navSubscription", icon: CrownOutlined, groupKey: "settingsCompanyGroup", module: CORE_MODULE, permission: "subscription" },
   { id: "scaleBarcodeFormats", path: "/main/settings/scale-barcodes", section: "settings", labelKey: "navScaleBarcodes", icon: BarcodeOutlined, groupKey: "settingsInventoryGroup", module: "inventory", permission: "scale_barcode_formats" },
   { id: "scaleExportTemplates", path: "/main/settings/scale-export-templates", section: "settings", labelKey: "navScaleExportTemplates", icon: FileTextOutlined, groupKey: "settingsInventoryGroup", module: "inventory", permission: "scale_barcode_formats" },
   { id: "scaleLabelTemplates", path: "/main/settings/scale-label-templates", section: "settings", labelKey: "navScaleLabelTemplates", icon: TagOutlined, groupKey: "settingsInventoryGroup", module: "inventory", permission: "scale_barcode_formats" },

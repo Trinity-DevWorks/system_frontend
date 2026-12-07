@@ -18,12 +18,16 @@ import { clearQueryCacheOnAuthChange } from "@/lib/clear-query-cache-on-auth";
 import { useTenantModules } from "@/lib/tenant-modules";
 import { usePermissions } from "@/lib/permissions";
 import { useCompanySettings } from "@/lib/company-settings";
+import { usePlatformBranding } from "@/lib/platform-branding";
 import { hasUiLocaleOverride } from "@/lib/ui-locale-preference";
 import { useQueryClient } from "@tanstack/react-query";
 import { App, Layout, theme as antdTheme } from "antd";
 import AppHeader from "@/shell/header/AppHeader";
 import AppShellMainContent from "@/shell/AppShellMainContent";
+import { AnnouncementBanners } from "@/features/announcements";
+import { MaintenanceBanner } from "@/features/maintenance";
 import NotificationRealtimeProvider from "@/shell/NotificationRealtimeProvider";
+import PlatformRealtimeListener from "@/shell/PlatformRealtimeListener";
 import { SidebarCollapseProvider } from "@/shell/SidebarCollapseContext";
 import AppSidebar from "@/shell/sidebar/AppSidebar";
 import { ROUTES } from "@/features/registry";
@@ -54,14 +58,15 @@ export default function AppShell({ children, initialCollapsed = false }) {
   const { can: canPermission } = usePermissions();
   const { settings, isReady: settingsReady } = useCompanySettings();
   const { profile } = useCompanyProfile();
+  const { name: platformName } = usePlatformBranding();
 
   const workspaceBrand = useMemo(() => {
     const name =
       typeof profile.company_name === "string"
         ? profile.company_name.trim()
         : "";
-    return name || t("brand");
-  }, [profile.company_name, t]);
+    return name || platformName;
+  }, [profile.company_name, platformName]);
 
   /** Apply tenant preferred_language once when user has not overridden UI locale. */
   useEffect(() => {
@@ -228,6 +233,9 @@ export default function AppShell({ children, initialCollapsed = false }) {
                 className="m-0 flex min-h-0 flex-1 flex-col overflow-hidden p-3"
                 style={{ background: colorBgLayout }}
               >
+                <PlatformRealtimeListener />
+                <MaintenanceBanner />
+                <AnnouncementBanners />
                 <AppShellMainContent>{children}</AppShellMainContent>
                 <Suspense fallback={null}>
                   <GlobalDrawerHost />

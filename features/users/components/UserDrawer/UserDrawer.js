@@ -9,7 +9,11 @@ import { useResourceDrawerCloseFlow } from "@/shared/components/resource-drawer/
 import { useResourceDrawerDetailSync } from "@/shared/components/resource-drawer/useResourceDrawerDetailSync";
 import { usePersistedSaveIntent } from "@/lib/drawer/persistedSaveIntent";
 import { fetchTenantUser } from "../../api/tenantUsers.api";
-import { App, Form } from "antd";
+import { App, Divider, Form } from "antd";
+import { tenantRequest } from "@/lib/axios";
+import { userSessionsApi } from "@/lib/api/sessions";
+import { useResourceAccess } from "@/lib/permissions";
+import SessionsCard from "@/shared/components/sessions/SessionsCard";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -22,7 +26,7 @@ import {
 } from "../../utils/userDrawerUtils";
 import UserDrawerForm from "./UserDrawerForm";
 import { useUserDrawerMutations } from "../../queries/useUserMutations";
-import { USERS_LIST_QUERY_KEY } from "../../queries/tenantUsersQueryKeys";
+import { USERS_LIST_QUERY_KEY, userSessionsQueryKey } from "../../queries/tenantUsersQueryKeys";
 import { BRANCHES_LIST_QUERY_KEY } from "@/features/branches";
 import { ROLES_LIST_QUERY_KEY } from "@/features/roles";
 import { AUTH_ME_QUERY_KEY } from "@/lib/auth-me";
@@ -53,6 +57,8 @@ export default function UserDrawer({ open, mode, userId, onClose, onCreated, edi
   }
 
   const readOnly = mode === "view";
+  const usersAccess = useResourceAccess("users");
+  const sessionsApi = useMemo(() => (userId != null ? userSessionsApi(tenantRequest, userId) : null), [userId]);
   const clearPendingAvatar = useCallback(() => setPendingAvatarFile(null), []);
 
   const defaults = useMemo(
@@ -307,6 +313,18 @@ export default function UserDrawer({ open, mode, userId, onClose, onCreated, edi
         onOpenBranchCreate={readOnly ? undefined : (rowIndex) => openLookupCreate("branches", ["branch_assignments", rowIndex, "branch_id"], BRANCHES_LIST_QUERY_KEY)}
         onOpenRoleCreate={readOnly ? undefined : (rowIndex) => openLookupCreate("roles", ["branch_assignments", rowIndex, "role_id"], ROLES_LIST_QUERY_KEY)}
       />
+      {mode !== "create" && userId != null ? (
+        <>
+          <Divider className="!my-4" />
+          <SessionsCard
+            embedded
+            enabled={open}
+            queryKey={userSessionsQueryKey(userId)}
+            {...sessionsApi}
+            canManage={usersAccess.canEdit}
+          />
+        </>
+      ) : null}
     </ResourceCrudDrawer>
   );
 }

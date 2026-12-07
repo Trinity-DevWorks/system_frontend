@@ -5,15 +5,16 @@
  *
  * What: On Laravel notification broadcast, invalidate React Query notification keys.
  * Used for: Main app shell (tenant workspace only).
- * Solves: Instant bell/inbox updates; polling remains as a fallback.
+ * Solves: Instant bell/inbox updates; the bell polls only while the socket is down.
  */
 
 import { useAuthMe } from "@/lib/auth-me";
 import { disconnectEcho, getEcho, isReverbConfigured } from "@/lib/echo";
+import { useRealtimeResync } from "@/lib/realtime-connection";
 import { resolveHostMode } from "@/lib/runtime-mode";
 import { getSessionToken } from "@/lib/session";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { invalidateNotificationInboxQueries } from "@/features/notifications/queries/notificationQueryCache";
 
 /**
@@ -22,6 +23,9 @@ import { invalidateNotificationInboxQueries } from "@/features/notifications/que
 export default function NotificationRealtimeProvider({ children = null }) {
   const queryClient = useQueryClient();
   const { me, isReady } = useAuthMe();
+
+  // Notifications sent while the socket was down: re-sync once when it reconnects.
+  useRealtimeResync(useCallback(() => invalidateNotificationInboxQueries(queryClient), [queryClient]));
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
