@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /*
  * Payment method drawer helpers (no React).
  */
@@ -25,8 +26,8 @@ export function isCreateDirtyVsDefaults(form, defaults) {
   if (String(v.name ?? "").trim() !== String(defaults.name ?? "").trim()) return true;
   if (String(v.type ?? "") !== String(defaults.type ?? "cash")) return true;
   if (String(v.provider ?? "").trim() !== String(defaults.provider ?? "").trim()) return true;
-  const vCur = v.currency_id == null || v.currency_id === "" ? null : Number(v.currency_id);
-  const dCur = defaults.currency_id == null || defaults.currency_id === "" ? null : Number(defaults.currency_id);
+  const vCur = v.currency_id == null || v.currency_id === "" ? null : toId(v.currency_id);
+  const dCur = defaults.currency_id == null || defaults.currency_id === "" ? null : toId(defaults.currency_id);
   if (vCur !== dCur) return true;
   if (Boolean(v.requires_reference) !== Boolean(defaults.requires_reference)) return true;
   if (Boolean(v.supports_change) !== Boolean(defaults.supports_change)) return true;
@@ -47,8 +48,8 @@ export function isEditDirtyVsLoaded(form, row) {
   if (String(v.name ?? "").trim() !== String(row.name ?? "").trim()) return true;
   if (String(v.type ?? "") !== String(row.type ?? "")) return true;
   if (String(v.provider ?? "").trim() !== String(row.provider ?? "").trim()) return true;
-  const vCur = v.currency_id == null || v.currency_id === "" ? null : Number(v.currency_id);
-  const rCur = row.currency_id == null ? null : Number(row.currency_id);
+  const vCur = v.currency_id == null || v.currency_id === "" ? null : toId(v.currency_id);
+  const rCur = row.currency_id == null ? null : toId(row.currency_id);
   if (vCur !== rCur) return true;
   if (Boolean(v.requires_reference) !== Boolean(row.requires_reference)) return true;
   if (Boolean(v.supports_change) !== Boolean(row.supports_change)) return true;

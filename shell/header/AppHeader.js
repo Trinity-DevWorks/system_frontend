@@ -22,6 +22,7 @@ import { SHELL_CHROME_HEIGHT_PX, SHELL_PHONE_QUERY } from "@/shell/shell-metrics
 import { useSidebarCollapse } from "@/shell/SidebarCollapseContext";
 import AppBreadcrumb from "@/shell/header/AppBreadcrumb";
 import BranchSwitcher from "@/shell/header/BranchSwitcher";
+import { LicenceHeaderChip } from "@/features/licence";
 import HeaderProfileAvatar from "@/shell/header/HeaderProfileAvatar";
 import HeaderProfileMenuIdentity from "@/shell/header/HeaderProfileMenuIdentity";
 import NotificationBell from "@/shell/header/NotificationBell";
@@ -212,6 +213,7 @@ export default function AppHeader({
         actions
       ) : (
         <>
+          <LicenceHeaderChip />
           <BranchSwitcher companyName={companyName} />
           <WhatsNewButton />
           <NotificationBell />

@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Divider, Form, Input, Select, Space, Switch, Typography } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toId } from "@/shared/utils/id";
 
 const QUERY_KEY = /** @type {const} */ (["tenant", "fixed-asset-categories"]);
 const SAVE_INTENT_KEY = "assetCategoryDrawer:createSaveIntent";
@@ -26,7 +27,7 @@ const SAVE_INTENT_EVENT = "assetCategoryDrawer:createSaveIntent:change";
 function accountOptions(rows) {
   return (Array.isArray(rows) ? rows : [])
     .filter((row) => row && row.is_group !== true)
-    .map((row) => ({ value: Number(row.id), label: [row.code, row.name].filter(Boolean).join(" — ") }));
+    .map((row) => ({ value: toId(row.id), label: [row.code, row.name].filter(Boolean).join(" — ") }));
 }
 
 /** @param {Record<string, any>} record */
@@ -150,7 +151,7 @@ export default function AssetCategoryDrawer({ open, mode, categoryId, tableSeedR
       if (d) {
         const patch = {};
         for (const key of ["accumulated_account_id", "expense_account_id", "disposal_loss_account_id", "disposal_gain_account_id"]) {
-          if (d[key]?.id != null && !form.isFieldTouched(key) && form.getFieldValue(key) == null) patch[key] = Number(d[key].id);
+          if (d[key]?.id != null && !form.isFieldTouched(key) && form.getFieldValue(key) == null) patch[key] = toId(d[key].id);
         }
         if (Object.keys(patch).length) form.setFieldsValue(patch);
       }
@@ -205,7 +206,7 @@ export default function AssetCategoryDrawer({ open, mode, categoryId, tableSeedR
         if (d) {
           const patch = {};
           for (const key of ["accumulated_account_id", "expense_account_id", "disposal_loss_account_id", "disposal_gain_account_id"]) {
-            if (d[key]?.id != null) patch[key] = Number(d[key].id);
+            if (d[key]?.id != null) patch[key] = toId(d[key].id);
           }
           form.setFieldsValue(patch);
         }

@@ -1,6 +1,7 @@
 "use client";
 
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { isId, toId } from "@/shared/utils/id";
 
 /**
  * Replenishment tab — per-warehouse min/max and reorder rules.
@@ -77,7 +78,7 @@ export function useItemReplenishmentPanel({
   const rows = useMemo(() => [...(data ?? [])], [data]);
 
   const usedWarehouseIds = useMemo(
-    () => new Set(rows.map((r) => Number(r.warehouse_id ?? r.warehouse?.id)).filter((id) => id > 0)),
+    () => new Set(rows.map((r) => toId(r.warehouse_id ?? r.warehouse?.id)).filter((id) => isId(id))),
     [rows],
   );
 
@@ -91,7 +92,7 @@ export function useItemReplenishmentPanel({
   const warehouseOptions = useMemo(
     () =>
       (warehousesQuery.data ?? [])
-        .filter((w) => w.is_active !== false && !usedWarehouseIds.has(Number(w.id)))
+        .filter((w) => w.is_active !== false && !usedWarehouseIds.has(toId(w.id)))
         .map((w) => {
           const code = typeof w.shortcut_name === "string" ? w.shortcut_name.trim() : "";
           const name = typeof w.name === "string" ? w.name : "";
@@ -160,7 +161,7 @@ export function useItemReplenishmentPanel({
 
   const startEditRow = useCallback((row) => {
     if (readOnly || inlineEdit) return;
-    setInlineEdit({ key: Number(row.id), values: rowToReplenishmentInlineValues(row) });
+    setInlineEdit({ key: toId(row.id), values: rowToReplenishmentInlineValues(row) });
   }, [readOnly, inlineEdit]);
 
   const patchDraft = useCallback((patch) => {

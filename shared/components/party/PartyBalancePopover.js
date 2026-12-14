@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Form, Popover, Spin, Typography } from "antd";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Small info icon next to a customer/supplier field. Clicking it opens a floating card with the
@@ -37,7 +38,7 @@ export default function PartyBalancePopover({ party, partyId, currencyId = null,
 
   const currencies = Array.isArray(query.data?.currencies) ? query.data.currencies : [];
   // The document's currency first.
-  const rows = [...currencies].sort((a, b) => Number(Number(b.currency_id) === Number(currencyId)) - Number(Number(a.currency_id) === Number(currencyId)));
+  const rows = [...currencies].sort((a, b) => Number(toId(b.currency_id) === toId(currencyId)) - Number(toId(a.currency_id) === toId(currencyId)));
 
   const content = (
     <div className="min-w-[240px] max-w-[320px]">

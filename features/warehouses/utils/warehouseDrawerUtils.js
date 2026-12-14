@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /*
  * Plain helper functions and small constants for the warehouse drawer (no React).
  * Payload mapping, dirty checks, sort order, and create-save intent storage keys.
@@ -184,7 +185,7 @@ export function warehouseFormValuesToPayload(values) {
   const type = asType(values.type);
   const branchId =
     type === "branch" && values.branch_id != null && values.branch_id !== ""
-      ? Number(values.branch_id)
+      ? toId(values.branch_id)
       : null;
   const trimOrNull = (value) => {
     const s = String(value ?? "").trim();

@@ -537,6 +537,31 @@ html[data-shell-sidebar-collapsed] .shell-nav.is-peeking .shell-panel {
   font-weight: 600;
 }
 
+.shell-licence-chip.is-warning {
+  border-color: var(--ant-color-warning-border);
+  background: var(--ant-color-warning-bg);
+}
+
+.shell-licence-chip.is-warning .shell-context-chip-icon,
+.shell-licence-chip.is-warning .shell-context-chip-branch {
+  color: var(--ant-color-warning-text);
+}
+
+.shell-licence-chip.is-error {
+  border-color: var(--ant-color-error-border);
+  background: var(--ant-color-error-bg);
+}
+
+.shell-licence-chip.is-error .shell-context-chip-icon,
+.shell-licence-chip.is-error .shell-context-chip-branch {
+  color: var(--ant-color-error-text);
+}
+
+.shell-licence-chip.is-warning:hover,
+.shell-licence-chip.is-error:hover {
+  border-color: currentColor;
+}
+
 .shell-profile-popup {
   width: 14rem;
   overflow: hidden;

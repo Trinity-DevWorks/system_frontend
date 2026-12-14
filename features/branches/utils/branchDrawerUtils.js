@@ -4,6 +4,7 @@
  */
 
 import dayjs from "dayjs";
+import { toId } from "@/shared/utils/id";
 
 /** @typedef {"keep" | "new" | "close"} BranchCreateSaveIntent */
 
@@ -141,7 +142,7 @@ export function branchFormValuesToPayload(values) {
     is_active: Boolean(values.is_active),
     is_default: Boolean(values.is_default),
     return_default: values.return_default === "waste" ? "waste" : "restock",
-    ...(values.price_list_id !== undefined ? { price_list_id: values.price_list_id == null ? null : Number(values.price_list_id) } : {}),
+    ...(values.price_list_id !== undefined ? { price_list_id: values.price_list_id == null ? null : toId(values.price_list_id) } : {}),
   };
 }
 

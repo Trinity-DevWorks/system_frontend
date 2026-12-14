@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /*
  * Payments taken when a sales invoice is posted (split payment), as form rows.
  * A row may be in another currency than the invoice (e.g. a USD invoice paid partly in LBP),
@@ -40,12 +41,12 @@ export function salesInvoicePaymentsPayload(rows, invoiceCurrencyId = null) {
   return rows.filter(isFilledRow).map((r) => {
     if (isCreditRow(r)) return { kind: "credit", amount: Number(r.amount) };
     const currencyId = numberOrNull(r.currency_id);
-    const sameCurrency = currencyId == null || (invoiceCurrencyId != null && currencyId === Number(invoiceCurrencyId));
+    const sameCurrency = currencyId == null || (invoiceCurrencyId != null && currencyId === toId(invoiceCurrencyId));
     const changeCurrencyId = numberOrNull(r.change_currency_id);
-    const foreignChange = changeCurrencyId != null && changeCurrencyId !== (currencyId ?? Number(invoiceCurrencyId));
+    const foreignChange = changeCurrencyId != null && changeCurrencyId !== (currencyId ?? toId(invoiceCurrencyId));
     return {
       kind: "payment",
-      payment_method_id: Number(r.payment_method_id),
+      payment_method_id: toId(r.payment_method_id),
       cash_bank_account_id: numberOrNull(r.cash_bank_account_id),
       currency_id: currencyId,
       exchange_rate: sameCurrency ? null : numberOrNull(r.exchange_rate),

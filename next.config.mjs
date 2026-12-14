@@ -4,6 +4,9 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.js");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Build folder; NEXT_DIST_DIR lets a second build (e.g. a local-install test build) live beside
+  // the dev server's `.next` without touching it.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Enables smaller Docker images (`Dockerfile` copies `.next/standalone`).
   output: "standalone",
   experimental: {

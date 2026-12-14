@@ -17,6 +17,7 @@ import { useCallback, useMemo, useState } from "react";
 import { SERIAL_STATUSES, SERIAL_STATUS_COLORS, fetchSerials } from "../api/serials.api";
 import { STOCK_SERIALS_QUERY_KEY } from "../components/SerialNumberDrawer/SerialNumberDrawer";
 import { stockFilterFieldRowClassName, useStockTableFilters } from "../components/StockTableFilters/StockTableFilters";
+import { toId } from "@/shared/utils/id";
 
 function SerialNumbersTable() {
   const t = useTranslations("SerialNumbers");
@@ -58,7 +59,7 @@ function SerialNumbersTable() {
   const warehouseOptions = useMemo(
     () =>
       (warehousesQuery.data ?? []).map((w) => ({
-        value: Number(w.id),
+        value: toId(w.id),
         label: w.shortcut_name ? `${w.shortcut_name} — ${w.name}` : String(w.name ?? w.id),
       })),
     [warehousesQuery.data],

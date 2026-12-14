@@ -24,6 +24,7 @@ import {
   requiredFieldsValid,
   toUserCacheRow,
 } from "../../utils/userDrawerUtils";
+import { toId, isId } from "@/shared/utils/id";
 import UserDrawerForm from "./UserDrawerForm";
 import { useUserDrawerMutations } from "../../queries/useUserMutations";
 import { USERS_LIST_QUERY_KEY, userSessionsQueryKey } from "../../queries/tenantUsersQueryKeys";
@@ -82,16 +83,16 @@ export default function UserDrawer({ open, mode, userId, onClose, onCreated, edi
       phone: typeof r.phone === "string" ? r.phone : "",
       branch_assignments: Array.isArray(r.branch_assignments)
         ? r.branch_assignments.map((row) => ({
-            branch_id: Number(row?.branch_id),
-            role_id: Number(row?.role_id),
+            branch_id: toId(row?.branch_id),
+            role_id: toId(row?.role_id),
           }))
         : Array.isArray(r.branches)
           ? r.branches
               .map((branch) => ({
-                branch_id: Number(branch?.id),
-                role_id: Number(branch?.role_id ?? branch?.role?.id),
+                branch_id: toId(branch?.id),
+                role_id: toId(branch?.role_id ?? branch?.role?.id),
               }))
-              .filter((row) => !Number.isNaN(row.branch_id) && !Number.isNaN(row.role_id))
+              .filter((row) => !!isId(row.branch_id) && !!isId(row.role_id))
           : [],
       is_active: Boolean(r.is_active),
       password: "",

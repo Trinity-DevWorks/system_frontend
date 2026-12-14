@@ -25,6 +25,7 @@ import {
   requiredFieldsValid,
   toWarehouseCacheRow,
 } from "../../utils/warehouseDrawerUtils";
+import { toId, isId } from "@/shared/utils/id";
 import { WAREHOUSES_LIST_QUERY_KEY } from "../../queries/warehousesQueryKeys";
 
 const WAREHOUSE_DETAIL_QUERY_PREFIX = /** @type {const} */ (WAREHOUSES_LIST_QUERY_KEY);
@@ -76,7 +77,7 @@ export default function WarehouseDrawer({
     return branches
       .filter((b) => b?.id != null && b?.is_active !== false)
       .map((b) => ({
-        value: Number(b.id),
+        value: toId(b.id),
         label: typeof b.name === "string" && b.name.trim() ? b.name : String(b.id),
       }));
   }, [branchesQuery.data]);
@@ -93,18 +94,18 @@ export default function WarehouseDrawer({
         : [];
     const isBranchType = typeWatch === "branch";
     const branchId =
-      branchIdWatch == null || branchIdWatch === "" ? null : Number(branchIdWatch);
+      branchIdWatch == null || branchIdWatch === "" ? null : toId(branchIdWatch);
 
     return users
       .filter((u) => {
         if (!u || typeof u !== "object" || /** @type {{ id?: unknown }} */ (u).id == null) return false;
         if (!isBranchType) return true;
-        if (branchId == null || Number.isNaN(branchId)) return false;
+        if (branchId == null || !isId(branchId)) return false;
         const row = /** @type {{ branch_ids?: unknown; branches?: unknown }} */ (u);
         const ids = Array.isArray(row.branch_ids)
-          ? row.branch_ids.map(Number)
+          ? row.branch_ids.map(toId)
           : Array.isArray(row.branches)
-            ? row.branches.map((b) => Number(/** @type {{ id?: unknown }} */ (b)?.id)).filter((id) => !Number.isNaN(id))
+            ? row.branches.map((b) => toId(/** @type {{ id?: unknown }} */ (b)?.id)).filter((id) => !!isId(id))
             : [];
         return ids.includes(branchId);
       })
@@ -143,7 +144,7 @@ export default function WarehouseDrawer({
       name: r.name,
       shortcut_name: r.shortcut_name,
       type: r.type ?? "central",
-      branch_id: r.branch_id == null ? undefined : Number(r.branch_id),
+      branch_id: r.branch_id == null ? undefined : toId(r.branch_id),
       address: r.address ?? "",
       description: r.description ?? "",
       manager_id: r.manager_id == null ? undefined : String(r.manager_id),

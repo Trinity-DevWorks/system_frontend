@@ -2,6 +2,7 @@ import { dayjsDatePattern, formatTenantDate } from "@/lib/tenant-format";
 import { formatStockQuantity } from "../../utils/formatStockQuantity";
 import { DatePicker, Typography } from "antd";
 import dayjs from "dayjs";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {unknown} value
@@ -98,7 +99,7 @@ export function getInventoryLotTableColumns(t, actions = {}) {
               placeholder={t("lotExpiryPlaceholder")}
               format={dayjsDatePattern()}
               value={expiryPickerValue(record?.expiry_date)}
-              disabled={savingId != null && Number(savingId) === Number(record?.id)}
+              disabled={savingId != null && toId(savingId) === toId(record?.id)}
               onChange={(date) => {
                 const next = date ? date.format("YYYY-MM-DD") : null;
                 const current =

@@ -3,6 +3,7 @@
  */
 
 import dayjs from "dayjs";
+import { toId, isId } from "@/shared/utils/id";
 
 export const SALESMAN_COMMISSION_TYPES = ["none", "percent", "fixed"];
 
@@ -20,16 +21,16 @@ export const SALESMAN_CREATE_SAVE_INTENT_EVENT = "salesmanDrawer:createSaveInten
  */
 export function resolveDefaultCreateBranchId(branches, activeBranchId) {
   if (!Array.isArray(branches) || branches.length === 0) return undefined;
-  const activeId = activeBranchId == null || activeBranchId === "" ? null : Number(activeBranchId);
+  const activeId = activeBranchId == null || activeBranchId === "" ? null : toId(activeBranchId);
   const active =
-    activeId != null && Number.isFinite(activeId)
-      ? branches.find((b) => b && typeof b === "object" && Number(b.id) === activeId)
+    activeId != null && isId(activeId)
+      ? branches.find((b) => b && typeof b === "object" && toId(b.id) === activeId)
       : null;
-  if (active?.id != null) return Number(active.id);
+  if (active?.id != null) return toId(active.id);
 
   const activeBranches = branches.filter((b) => b && typeof b === "object" && b.is_active !== false);
   const defaultBranch = activeBranches.find((b) => b.is_default === true) ?? activeBranches[0] ?? null;
-  if (defaultBranch?.id != null) return Number(defaultBranch.id);
+  if (defaultBranch?.id != null) return toId(defaultBranch.id);
   return undefined;
 }
 
@@ -39,7 +40,7 @@ export function resolveDefaultCreateBranchId(branches, activeBranchId) {
  */
 export function requiredFieldsValid(firstName, lastName, branchId) {
   if (!String(firstName ?? "").trim() || !String(lastName ?? "").trim()) return false;
-  if (branchId == null || branchId === "" || Number.isNaN(Number(branchId))) return false;
+  if (branchId == null || branchId === "" || !isId(branchId)) return false;
   return true;
 }
 
@@ -250,7 +251,7 @@ export function salesmanFormValuesToPayload(values) {
     commission_value: commissionValue == null ? null : String(commissionValue),
     target_amount: target,
     hire_date: hireDate,
-    branch_id: values.branch_id == null || values.branch_id === "" ? null : Number(values.branch_id),
+    branch_id: values.branch_id == null || values.branch_id === "" ? null : toId(values.branch_id),
     warehouse_id: w == null || w === "" ? null : Number(w),
     user_id: u == null || u === "" ? null : String(u),
     is_active: Boolean(values.is_active),

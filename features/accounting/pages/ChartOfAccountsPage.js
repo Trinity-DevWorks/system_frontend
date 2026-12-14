@@ -17,6 +17,7 @@ import { accountDisplayName } from "../accountingUtils";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { deleteAccount, fetchAccountTree } from "../api/accounting.api";
 import { ACCOUNTS_QUERY_KEY, ACCOUNT_TREE_QUERY_KEY } from "../queries/accountingQueryKeys";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Keep nodes that match, plus the ancestors leading to them.
@@ -123,7 +124,7 @@ function ChartOfAccountsTable() {
         okText: t("actionDelete"),
         okButtonProps: { danger: true },
         cancelText: t("drawerCancel"),
-        onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(Number(record.id))),
+        onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(toId(record.id))),
       });
     },
     [deleteMutation, locale, modal, t],

@@ -12,6 +12,7 @@ import {
   fetchRolePermissions,
   updateRolePermissions,
 } from "@/features/roles/index";
+import { toId, isId } from "@/shared/utils/id";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -92,7 +93,7 @@ export default function PermissionsPage() {
   });
 
   const selectedRole = useMemo(
-    () => roles.find((r) => Number(r?.id) === Number(activeRoleId)) ?? null,
+    () => roles.find((r) => toId(r?.id) === toId(activeRoleId)) ?? null,
     [roles, activeRoleId],
   );
 
@@ -139,8 +140,8 @@ export default function PermissionsPage() {
 
   const requestRoleChange = useCallback(
     (nextId) => {
-      const id = Number(nextId);
-      if (!Number.isFinite(id) || id === activeRoleId) return;
+      const id = toId(nextId);
+      if (!isId(id) || id === activeRoleId) return;
 
       if (!isDirty) {
         commitRoleChange(id);
@@ -180,7 +181,7 @@ export default function PermissionsPage() {
   const roleOptions = useMemo(
     () =>
       roles.map((r) => {
-        const id = Number(r.id);
+        const id = toId(r.id);
         const name = String(r.name ?? id);
         const inactive = r.is_active === false;
         const owner = isOwnerRoleName(name);

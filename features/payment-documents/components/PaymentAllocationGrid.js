@@ -6,6 +6,7 @@ import { formatTenantDate, formatTenantMoneyWithSymbol } from "@/lib/tenant-form
 import { DeleteOutlined } from "@ant-design/icons";
 import { Button, Table, Typography } from "antd";
 import { moneyUnits, unitsToAmount } from "../paymentDocumentUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @typedef {{
@@ -59,7 +60,7 @@ export default function PaymentAllocationGrid({
 }) {
   /** Currency symbol (or code when it has none) for amounts in that currency. */
   const markFor = (currencyId, fallbackCode = "") => {
-    const currency = currencies.find((c) => Number(c.id) === Number(currencyId));
+    const currency = currencies.find((c) => toId(c.id) === toId(currencyId));
     return String(currency?.symbol || currency?.code || fallbackCode || "").trim();
   };
   const receiptMark = markFor(receiptCurrencyId);
@@ -71,12 +72,12 @@ export default function PaymentAllocationGrid({
         difference: Number.isFinite(stored) ? stored : 0,
       };
     }
-    const same = Number(row.currencyId) === Number(receiptCurrencyId);
+    const same = toId(row.currencyId) === toId(receiptCurrencyId);
     const invoiceRate = same
       ? receiptRate
       : rateFromPrimary(pairRates, primaryCurrencyId, row.currencyId);
     const converted = paymentAppliedToInvoice(row.amount, receiptRate, invoiceRate, same, priceDecimals);
-    const invoiceCurrency = currencies.find((currency) => Number(currency.id) === Number(row.currencyId));
+    const invoiceCurrency = currencies.find((currency) => toId(currency.id) === toId(row.currencyId));
     return settlePayment(converted, row.netToPay, invoiceCurrency?.[differenceField], priceDecimals);
   };
 

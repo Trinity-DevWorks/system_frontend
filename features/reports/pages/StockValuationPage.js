@@ -17,6 +17,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import { REPORTS_QUERY_KEY, downloadStockValuation, fetchStockValuation } from "../api/reports.api";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {unknown} value
@@ -116,10 +117,10 @@ function StockValuationTable() {
 
   const warehouseOptions = (Array.isArray(warehouses.data) ? warehouses.data : [])
     .filter((row) => row?.is_active !== false)
-    .map((row) => ({ value: Number(row.id), label: String(row.name ?? row.id) }))
+    .map((row) => ({ value: toId(row.id), label: String(row.name ?? row.id) }))
     .filter((option) => Number.isFinite(option.value));
   const categoryOptions = (Array.isArray(categories.data) ? categories.data : [])
-    .map((row) => ({ value: Number(row.id), label: String(row.name ?? row.id) }))
+    .map((row) => ({ value: toId(row.id), label: String(row.name ?? row.id) }))
     .filter((option) => Number.isFinite(option.value));
   const totals = report?.totals;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Stock transfer drawer — draft header/lines, save, dispatch, receive, leftover close, cancel, delete.
@@ -389,7 +390,7 @@ export default function StockTransferDrawer({
       (reasonsQuery.data?.rows ?? [])
         .filter((row) => row && typeof row === "object" && row.is_active !== false)
         .map((row) => ({
-          value: Number(row.id),
+          value: toId(row.id),
           label: String(row.name ?? row.code ?? row.id),
         }))
         .filter((row) => Number.isFinite(row.value)),

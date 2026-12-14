@@ -26,6 +26,7 @@ import {
   mapCntLinesFromApi,
   mapCntRecordToForm,
 } from "../../utils/stockCountDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { useStockCountDrawerData } from "../../queries/useStockCountDrawerData";
 import { useStockCountDrawerMutations } from "../../queries/useStockCountDrawerMutations";
 
@@ -92,7 +93,7 @@ export default function StockCountDrawer({
       setLoadedStatus(typeof record.status === "string" ? record.status : null);
       setLoadedNumber(typeof record.cnt_number === "string" ? record.cnt_number : null);
       form.setFieldsValue(mapCntRecordToForm(record));
-      warehouseIdRef.current = record.warehouse_id != null ? Number(record.warehouse_id) : undefined;
+      warehouseIdRef.current = record.warehouse_id != null ? toId(record.warehouse_id) : undefined;
     },
     [form],
   );
@@ -107,7 +108,7 @@ export default function StockCountDrawer({
     setLoadedNumber(null);
     loadedDetailVersionRef.current = 0;
     warehouseIdRef.current =
-      defaults.warehouse_id != null ? Number(defaults.warehouse_id) : undefined;
+      defaults.warehouse_id != null ? toId(defaults.warehouse_id) : undefined;
   }, [form, defaults]);
 
   useLayoutEffect(() => {
@@ -132,7 +133,7 @@ export default function StockCountDrawer({
 
   useEffect(() => {
     if (!open || readOnly) return;
-    const next = watchedWarehouseId != null ? Number(watchedWarehouseId) : undefined;
+    const next = watchedWarehouseId != null ? toId(watchedWarehouseId) : undefined;
     const prev = warehouseIdRef.current;
     warehouseIdRef.current = next;
     if (prev == null || next == null || Number(prev) === Number(next)) return;
@@ -324,7 +325,7 @@ export default function StockCountDrawer({
       <StockCountLineEditor
         lines={lines.length > 0 ? lines : [getEmptyCntLine()]}
         readOnly={readOnly || submitting}
-        warehouseId={watchedWarehouseId != null ? Number(watchedWarehouseId) : undefined}
+        warehouseId={watchedWarehouseId != null ? toId(watchedWarehouseId) : undefined}
         itemOptions={drawerData.itemOptions}
         itemsPending={drawerData.itemsPending}
         canLoadBalances={canSubmitRequired}

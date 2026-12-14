@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /*
  * Lots and serials picked for a bundle's components (one row per component lot).
  */
@@ -16,7 +17,7 @@ export function bundleComponentsFromApi(components) {
   return (Array.isArray(components) ? components : []).map((c) => ({
     item_id: String(c.item_id),
     name: c.name ?? "",
-    lot_id: c.lot_id != null ? Number(c.lot_id) : null,
+    lot_id: c.lot_id != null ? toId(c.lot_id) : null,
     lot_number: c.lot_number ?? null,
     quantity: Number(c.quantity) || 0,
     serial_numbers: Array.isArray(c.serial_numbers) ? c.serial_numbers.map(String) : [],

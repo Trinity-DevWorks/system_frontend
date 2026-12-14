@@ -5,6 +5,7 @@
 import dayjs from "dayjs";
 import { normalizeEntityId } from "@/lib/entityId";
 import { assignNewLotExpiry } from "./stockLotUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @typedef {{
@@ -64,7 +65,7 @@ export function getEmptyCntLine() {
  */
 export function mapCntRecordToForm(record) {
   return {
-    warehouse_id: record.warehouse_id != null ? Number(record.warehouse_id) : undefined,
+    warehouse_id: record.warehouse_id != null ? toId(record.warehouse_id) : undefined,
     count_date: record.count_date ?? undefined,
     notes: record.notes ?? "",
   };
@@ -81,7 +82,7 @@ export function mapCntLinesFromApi(lines) {
     theoretical_quantity: line.theoretical_quantity != null ? Number(line.theoretical_quantity) : undefined,
     counted_quantity: line.counted_quantity != null ? Number(line.counted_quantity) : undefined,
     unit_cost: line.unit_cost != null ? Number(line.unit_cost) : undefined,
-    lot_id: line.lot_id != null ? Number(line.lot_id) : undefined,
+    lot_id: line.lot_id != null ? toId(line.lot_id) : undefined,
     lot_number: typeof line.lot?.lot_number === "string" ? line.lot.lot_number : "",
     expiry_date: typeof line.lot?.expiry_date === "string" ? line.lot.expiry_date : "",
     track_lots: Boolean(line.item?.track_lots),
@@ -163,7 +164,7 @@ function toCntLinePayload(line) {
   if (isCntSurplusLine(line) && line.unit_cost != null && line.unit_cost !== "") {
     row.unit_cost = Number(line.unit_cost);
   }
-  if (line.lot_id != null) row.lot_id = Number(line.lot_id);
+  if (line.lot_id != null) row.lot_id = toId(line.lot_id);
   const lotNumber = String(line.lot_number ?? "").trim();
   if (lotNumber && line.lot_id == null && canCntCreateLot(line)) {
     row.lot_number = lotNumber;

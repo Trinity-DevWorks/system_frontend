@@ -11,6 +11,7 @@ import {
   fetchOnlineExchangeRates,
   updateCurrency,
 } from "../../api/currencies.api";
+import { toId } from "@/shared/utils/id";
 import { SwapOutlined } from "@ant-design/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Modal, Select, Space, Spin, Typography } from "antd";
@@ -86,7 +87,7 @@ export default function CurrencyExchangeRatesModal({
           ? currencies
           : [];
     return rows.map((c) => ({
-      value: Number(c.id),
+      value: toId(c.id),
       label: String(c.code ?? c.name ?? c.id),
     }));
   }, [currencyNames, currencies]);
@@ -102,9 +103,9 @@ export default function CurrencyExchangeRatesModal({
     const list = (Array.isArray(pairsRaw) ? pairsRaw : []).map(
       (row, index) => ({
         key: exchangePairKey(row, index, seen),
-        from_currency_id: Number(row.from_currency_id),
+        from_currency_id: toId(row.from_currency_id),
         from_code: String(row.from_code ?? row.from_currency_id ?? ""),
-        to_currency_id: Number(row.to_currency_id),
+        to_currency_id: toId(row.to_currency_id),
         to_code: String(row.to_code ?? row.to_currency_id ?? ""),
         rate: Number(row.rate),
       }),
@@ -120,10 +121,10 @@ export default function CurrencyExchangeRatesModal({
     if (!newFromId || !newToId) return false;
     return pairs.some(
       (p) =>
-        (Number(p.from_currency_id) === Number(newFromId) &&
-          Number(p.to_currency_id) === Number(newToId)) ||
-        (Number(p.from_currency_id) === Number(newToId) &&
-          Number(p.to_currency_id) === Number(newFromId)),
+        (toId(p.from_currency_id) === toId(newFromId) &&
+          toId(p.to_currency_id) === toId(newToId)) ||
+        (toId(p.from_currency_id) === toId(newToId) &&
+          toId(p.to_currency_id) === toId(newFromId)),
     );
   }, [pairs, newFromId, newToId]);
 
@@ -135,8 +136,8 @@ export default function CurrencyExchangeRatesModal({
         rate,
       }),
     onSuccess: (_data, { fromId, toId, rate }) => {
-      const from = Number(fromId);
-      const to = Number(toId);
+      const from = toId(fromId);
+      const to = toId(toId);
       const nextRate = Number(rate);
       const fromOpt = currencyOptions.find((o) => Number(o.value) === from);
       const toOpt = currencyOptions.find((o) => Number(o.value) === to);
@@ -145,8 +146,8 @@ export default function CurrencyExchangeRatesModal({
           const list = Array.isArray(old) ? [...old] : [];
           const idx = list.findIndex(
             (p) =>
-              Number(p.from_currency_id) === from &&
-              Number(p.to_currency_id) === to,
+              toId(p.from_currency_id) === from &&
+              toId(p.to_currency_id) === to,
           );
           const row = {
             ...(idx >= 0 ? list[idx] : {}),
@@ -173,8 +174,8 @@ export default function CurrencyExchangeRatesModal({
   });
 
   const addPair = () => {
-    const fromId = Number(newFromId);
-    const toId = Number(newToId);
+    const fromId = toId(newFromId);
+    const toId = toId(newToId);
     const rate = Number(newRate);
     if (
       !fromId ||
@@ -200,9 +201,9 @@ export default function CurrencyExchangeRatesModal({
 
   const fetchFromOnline = async () => {
     const from = currencyOptions.find(
-      (o) => Number(o.value) === Number(newFromId),
+      (o) => Number(o.value) === toId(newFromId),
     );
-    const to = currencyOptions.find((o) => Number(o.value) === Number(newToId));
+    const to = currencyOptions.find((o) => Number(o.value) === toId(newToId));
     if (!from || !to) {
       message.error(t("exchangeRateInvalid"));
       return;
@@ -243,7 +244,7 @@ export default function CurrencyExchangeRatesModal({
    * @param {number} value
    */
   const handleFromChange = (value) => {
-    if (newToId != null && Number(value) === Number(newToId)) {
+    if (newToId != null && Number(value) === toId(newToId)) {
       setNewToId(newFromId);
     }
     setNewFromId(value);
@@ -254,7 +255,7 @@ export default function CurrencyExchangeRatesModal({
    * @param {number} value
    */
   const handleToChange = (value) => {
-    if (newFromId != null && Number(value) === Number(newFromId)) {
+    if (newFromId != null && Number(value) === toId(newFromId)) {
       setNewFromId(newToId);
     }
     setNewToId(value);
@@ -273,8 +274,8 @@ export default function CurrencyExchangeRatesModal({
     }
     saveMutation.mutate(
       {
-        fromId: Number(row.from_currency_id),
-        toId: Number(row.to_currency_id),
+        fromId: toId(row.from_currency_id),
+        toId: toId(row.to_currency_id),
         rate,
       },
       {
@@ -339,7 +340,7 @@ export default function CurrencyExchangeRatesModal({
           icon={<SwapOutlined />}
           onClick={swapNewPair}
           disabled={
-            !newFromId || !newToId || Number(newFromId) === Number(newToId)
+            !newFromId || !newToId || toId(newFromId) === toId(newToId)
           }
           aria-label={t("pairSwap")}
           title={t("pairSwap")}
@@ -365,7 +366,7 @@ export default function CurrencyExchangeRatesModal({
           onClick={fetchFromOnline}
           loading={fetchingOnline}
           disabled={
-            !newFromId || !newToId || Number(newFromId) === Number(newToId)
+            !newFromId || !newToId || toId(newFromId) === toId(newToId)
           }
         >
           {t("fetchOnline")}

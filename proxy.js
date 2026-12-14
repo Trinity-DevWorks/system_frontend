@@ -199,7 +199,10 @@ export default async function proxy(request) {
   }
 
   let tenantLookupResult;
-  if (tenantFromHost) {
+  if (hostMode.isLocalInstall) {
+    // Local install: the tenant is fixed by ERP_LOCAL_TENANT; there is no central API to ask.
+    tenantLookupResult = true;
+  } else if (tenantFromHost) {
     tenantLookupResult = await resolveTenantExistence(
       tenantFromHost,
       centralApiBase,

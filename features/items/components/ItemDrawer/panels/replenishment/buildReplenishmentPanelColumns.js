@@ -6,6 +6,7 @@ import { CheckOutlined, CloseOutlined, DeleteOutlined, EditOutlined } from "@ant
 import { Button, Checkbox, InputNumber, Select, Space, Tag } from "antd";
 import { PANEL_ACTIONS_CELL_STYLE } from "../shared/panelTableStyles";
 import { REPLENISHMENT_DRAFT_ROW_ID } from "./replenishmentPanelConstants";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {Record<string, unknown>} ctx
@@ -214,7 +215,7 @@ export function buildReplenishmentPanelColumns(ctx) {
                 modal.confirm({
                   title: t("replenishmentDeleteConfirm"),
                   okType: "danger",
-                  onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(Number(r.id))),
+                  onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(toId(r.id))),
                 })
               }
             />

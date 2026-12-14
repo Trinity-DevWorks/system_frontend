@@ -20,6 +20,7 @@ import {
   useSalesInvoiceItemAvailability,
   useSalesInvoiceLineUomOptions,
 } from "../../queries/useSalesInvoiceDrawerData";
+import { toId } from "@/shared/utils/id";
 import { ITEMS_LIST_QUERY_KEY, lookupItemByBarcode } from "@/features/items";
 import { rememberRecentSelectorOption } from "@/lib/recentSelectorOptions";
 import {
@@ -149,7 +150,7 @@ function SalesInvoiceLineWarehouseField({
     }
     const byId = new Map();
     for (const row of rows) {
-      const id = Number(row.warehouse_id);
+      const id = toId(row.warehouse_id);
       const code =
         salesInvoiceWarehouseCodeLabel(row.warehouse) ||
         String(row.warehouse?.name ?? id);
@@ -159,13 +160,13 @@ function SalesInvoiceLineWarehouseField({
         searchText: `${row.warehouse?.shortcut_name ?? ""} ${row.warehouse?.name ?? ""}`,
       });
     }
-    if (headerWarehouseId != null && !byId.has(Number(headerWarehouseId))) {
-      const header = warehouseOptions.find((w) => Number(w.value) === Number(headerWarehouseId));
-      if (header) byId.set(Number(headerWarehouseId), header);
+    if (headerWarehouseId != null && !byId.has(toId(headerWarehouseId))) {
+      const header = warehouseOptions.find((w) => Number(w.value) === toId(headerWarehouseId));
+      if (header) byId.set(toId(headerWarehouseId), header);
     }
-    if (warehouseId != null && !byId.has(Number(warehouseId))) {
-      const current = warehouseOptions.find((w) => Number(w.value) === Number(warehouseId));
-      if (current) byId.set(Number(warehouseId), current);
+    if (warehouseId != null && !byId.has(toId(warehouseId))) {
+      const current = warehouseOptions.find((w) => Number(w.value) === toId(warehouseId));
+      if (current) byId.set(toId(warehouseId), current);
     }
     return [...byId.values()];
   }, [trackInventory, rows, warehouseOptions, headerWarehouseId, warehouseId]);
@@ -206,7 +207,7 @@ function SalesInvoiceLineLotField({ itemId, warehouseId, value, trackLots, readO
   });
 
   const options = useMemo(() => {
-    const warehouse = rows.find((row) => Number(row.warehouse_id) === Number(warehouseId));
+    const warehouse = rows.find((row) => toId(row.warehouse_id) === toId(warehouseId));
     return (warehouse?.lots ?? []).map((lot) => ({
       value: lot.id,
       label: lot.expiry_date ? `${lot.lot_number} (${lot.expiry_date})` : String(lot.lot_number ?? lot.id),

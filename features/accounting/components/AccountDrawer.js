@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { createAccount, deleteAccount, fetchAccount, fetchAccounts, updateAccount } from "../api/accounting.api";
 import { ACCOUNT_TYPE_VALUES, NORMAL_BALANCE_VALUES, accountLabel } from "../accountingUtils";
 import { ACCOUNTS_QUERY_KEY, ACCOUNT_DETAIL_QUERY_PREFIX } from "../queries/accountingQueryKeys";
+import { toId } from "@/shared/utils/id";
 
 const EMPTY = {
   parent_id: undefined,
@@ -52,14 +53,14 @@ function toPayload(values) {
 /** @param {Record<string, unknown>} record */
 function toFormValues(record) {
   return {
-    parent_id: record.parent_id == null ? undefined : Number(record.parent_id),
+    parent_id: record.parent_id == null ? undefined : toId(record.parent_id),
     code: String(record.code ?? ""),
     name: String(record.name ?? ""),
     name_ar: String(record.name_ar ?? ""),
     is_group: Boolean(record.is_group),
     type: record.type ?? undefined,
     normal_balance: record.normal_balance ?? undefined,
-    currency_id: record.currency_id == null ? undefined : Number(record.currency_id),
+    currency_id: record.currency_id == null ? undefined : toId(record.currency_id),
     is_active: Boolean(record.is_active),
     description: String(record.description ?? ""),
   };
@@ -113,14 +114,14 @@ export default function AccountDrawer({ open, mode, accountId, tableSeedRecord =
   const parentOptions = useMemo(
     () =>
       (allAccountsQuery.data ?? [])
-        .filter((account) => account.is_group && Number(account.id) !== Number(accountId))
-        .map((account) => ({ value: Number(account.id), label: accountLabel(account, locale) })),
+        .filter((account) => account.is_group && toId(account.id) !== toId(accountId))
+        .map((account) => ({ value: toId(account.id), label: accountLabel(account, locale) })),
     [accountId, allAccountsQuery.data, locale],
   );
   const currencyOptions = useMemo(
     () =>
       (currenciesQuery.data ?? []).map((currency) => ({
-        value: Number(currency.id),
+        value: toId(currency.id),
         label: [currency.code, currency.name].filter(Boolean).join(" — "),
       })),
     [currenciesQuery.data],
@@ -141,7 +142,7 @@ export default function AccountDrawer({ open, mode, accountId, tableSeedRecord =
         ...EMPTY,
         ...(parent
           ? {
-              parent_id: Number(parent.id),
+              parent_id: toId(parent.id),
               code: String(parent.code ?? ""),
               type: parent.type ?? undefined,
               normal_balance: parent.normal_balance ?? undefined,

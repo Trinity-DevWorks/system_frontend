@@ -5,6 +5,7 @@ import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
 import { dayjsDatePattern } from "@/lib/tenant-format";
 import { Form, Input, Select, Switch, DatePicker, Typography } from "antd";
 import { useEffect } from "react";
+import { toId } from "@/shared/utils/id";
 
 const { TextArea } = Input;
 
@@ -50,7 +51,7 @@ export default function SalesmanDrawerForm({
     if (sentinel != null && String(warehouseId) === sentinel) return;
     const stillAllowed = warehouseOptions.some((opt) => {
       if (sentinel != null && String(opt.value) === sentinel) return false;
-      return Number(opt.value) === Number(warehouseId);
+      return Number(opt.value) === toId(warehouseId);
     });
     if (!stillAllowed) {
       form.setFieldValue("warehouse_id", undefined);

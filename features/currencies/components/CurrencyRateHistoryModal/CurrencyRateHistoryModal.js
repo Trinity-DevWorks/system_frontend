@@ -6,6 +6,7 @@ import {
   formatTenantDate,
   formatTenantNumber,
 } from "@/lib/tenant-format";
+import { toId, isId } from "@/shared/utils/id";
 import { useQuery } from "@tanstack/react-query";
 import { DatePicker, Modal, Select, Spin, Table, Typography } from "antd";
 import { useTranslations } from "next-intl";
@@ -21,7 +22,7 @@ import { CURRENCIES_LIST_QUERY_KEY } from "../../queries/currenciesQueryKeys";
  */
 export default function CurrencyRateHistoryModal({ open, currency, onClose }) {
   const t = useTranslations("Currencies");
-  const currencyId = currency?.id != null ? Number(currency.id) : null;
+  const currencyId = currency?.id != null ? toId(currency.id) : null;
   const [dateRange, setDateRange] = useState(null);
   const [selectedToId, setSelectedToId] = useState("");
   const datePickerFormat = dayjsDatePattern();
@@ -36,7 +37,7 @@ export default function CurrencyRateHistoryModal({ open, currency, onClose }) {
         ...(fromStr ? { from: fromStr } : {}),
         ...(toStr ? { to: toStr } : {}),
       }),
-    enabled: open && currencyId != null && Number.isFinite(currencyId),
+    enabled: open && currencyId != null && isId(currencyId),
   });
 
   const pairs = useMemo(() => {

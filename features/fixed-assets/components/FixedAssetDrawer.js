@@ -6,6 +6,7 @@ import {
   fetchFixedAsset,
   updateFixedAsset,
 } from "@/features/fixed-assets/api/fixedAssets.api";
+import { toId } from "@/shared/utils/id";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { useCompanySettings } from "@/lib/company-settings";
 import { useResourceAccess } from "@/lib/permissions";
@@ -171,10 +172,10 @@ export default function FixedAssetDrawer({ open, mode, assetId, onClose, onCreat
   });
   const busy = save.isPending;
 
-  const categoryOptions = (categories.data?.rows ?? []).map((row) => ({ value: Number(row.id), label: `${row.code} — ${row.name}`, disabled: row.is_active === false }));
+  const categoryOptions = (categories.data?.rows ?? []).map((row) => ({ value: toId(row.id), label: `${row.code} — ${row.name}`, disabled: row.is_active === false }));
   // Show the asset's own category while the option list is still loading (avoids a bare id in the field).
-  if (asset?.category && asset.category_id != null && !categoryOptions.some((o) => o.value === Number(asset.category_id))) {
-    categoryOptions.push({ value: Number(asset.category_id), label: [asset.category.code, asset.category.name].filter(Boolean).join(" — "), disabled: true });
+  if (asset?.category && asset.category_id != null && !categoryOptions.some((o) => o.value === toId(asset.category_id))) {
+    categoryOptions.push({ value: toId(asset.category_id), label: [asset.category.code, asset.category.name].filter(Boolean).join(" — "), disabled: true });
   }
 
   const detailsTab = (

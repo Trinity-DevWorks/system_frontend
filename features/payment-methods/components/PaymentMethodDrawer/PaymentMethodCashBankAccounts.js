@@ -7,6 +7,7 @@ import ResourceDrawerFieldLabel from "@/shared/components/resource-drawer/Resour
 import { useQuery } from "@tanstack/react-query";
 import { Form, Select } from "antd";
 import { useMemo } from "react";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Cash boxes / bank accounts this method uses (Cash -> Cash USD, Cash LBP, ...). On a sale the invoice
@@ -25,7 +26,7 @@ export default function PaymentMethodCashBankAccounts({ readOnly, t }) {
       (Array.isArray(accountsQuery.data) ? accountsQuery.data : [])
         .filter((a) => a && a.is_active !== false)
         .map((a) => ({
-          value: Number(a.id),
+          value: toId(a.id),
           label: `${a.code} — ${a.name} · ${a.currency_code ?? ""} · ${a.branch_name ?? t("fieldSharedAccount")}`,
         })),
     [accountsQuery.data, t],

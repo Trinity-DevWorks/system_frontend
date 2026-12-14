@@ -5,6 +5,7 @@
 import dayjs from "dayjs";
 import { normalizeEntityId } from "@/lib/entityId";
 import { formatItemOptionLabel } from "@/features/items/utils/formatItemLabel";
+import { toId } from "@/shared/utils/id";
 
 /** Select value when the line uses the item's base UOM (API omits item_uom_id). */
 export const PO_BASE_UOM = "__po_base_uom__";
@@ -58,7 +59,7 @@ export function mapPurchaseOrderRecordToForm(record) {
   return {
     supplier_id: record.supplier_id,
     warehouse_id: record.warehouse_id,
-    currency_id: record.currency_id != null ? Number(record.currency_id) : undefined,
+    currency_id: record.currency_id != null ? toId(record.currency_id) : undefined,
     exchange_rate: record.exchange_rate != null ? Number(record.exchange_rate) : 1,
     order_date: record.order_date ? dayjs(String(record.order_date)) : dayjs(),
     expected_date: record.expected_date ? dayjs(String(record.expected_date)) : undefined,
@@ -76,7 +77,7 @@ export function mapPurchaseOrderLinesFromApi(lines) {
     item_label: line.item && typeof line.item === "object" ? formatItemOptionLabel(line.item) : "",
     vat_percentage: line.item?.vat_group?.percentage != null ? Number(line.item.vat_group.percentage) : undefined,
     quantity: line.quantity != null ? Number(line.quantity) : undefined,
-    item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : PO_BASE_UOM,
+    item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : PO_BASE_UOM,
     unit_price: line.unit_price != null ? Number(line.unit_price) : undefined,
     discount_percent:
       line.discount_percent != null && Number(line.discount_percent) > 0 ? Number(line.discount_percent) : undefined,
@@ -99,7 +100,7 @@ export function getValidPurchaseOrderLines(lines) {
         quantity: Number(line.quantity),
       };
       if (line.item_uom_id != null && line.item_uom_id !== PO_BASE_UOM) {
-        row.item_uom_id = Number(line.item_uom_id);
+        row.item_uom_id = toId(line.item_uom_id);
       }
       if (line.unit_price != null && Number(line.unit_price) >= 0) {
         row.unit_price = Number(line.unit_price);

@@ -49,6 +49,7 @@ import {
   suggestedDueOn,
   withPurchaseInvoiceLineMismatchFlags,
 } from "../../utils/purchaseInvoiceDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import {
   supplierChargesNoVat as supplierIsExemptOnDate,
   previewInvoiceTotals,
@@ -378,7 +379,7 @@ export default function PurchaseInvoiceDrawer({
   const sourceLinePricing = useCallback(() => {
     const headerCurrencyId = form.getFieldValue("currency_id");
     const primaryId = drawerData.primaryCurrencyId;
-    const isPrimary = headerCurrencyId == null || primaryId == null || Number(headerCurrencyId) === Number(primaryId);
+    const isPrimary = headerCurrencyId == null || primaryId == null || toId(headerCurrencyId) === toId(primaryId);
     return {
       rate: isPrimary ? 1 : positiveRate(form.getFieldValue("exchange_rate")),
       priceDecimals: settings.priceDecimalPlaces,
@@ -392,7 +393,7 @@ export default function PurchaseInvoiceDrawer({
         const grn = /** @type {Record<string, unknown>} */ (await fetchGoodsReceipt(String(grnId)));
         poApplyRef.current = null;
         form.setFieldsValue({
-          warehouse_id: grn.warehouse_id != null ? Number(grn.warehouse_id) : form.getFieldValue("warehouse_id"),
+          warehouse_id: grn.warehouse_id != null ? toId(grn.warehouse_id) : form.getFieldValue("warehouse_id"),
           purchase_order_id: undefined,
         });
         setLines(seedLinesFromGoodsReceipt(grn, sourceLinePricing()));
@@ -466,12 +467,12 @@ export default function PurchaseInvoiceDrawer({
         const order = /** @type {Record<string, unknown>} */ (await fetchPurchaseOrder(String(poId)));
         grnApplyRef.current = null;
         // The invoice takes the order's currency; the rate is the current one for that currency.
-        const orderCurrencyId = order.currency_id != null ? Number(order.currency_id) : null;
+        const orderCurrencyId = order.currency_id != null ? toId(order.currency_id) : null;
         const primaryId = drawerData.primaryCurrencyId;
         const currencyPatch =
           orderCurrencyId == null
             ? {}
-            : primaryId != null && orderCurrencyId === Number(primaryId)
+            : primaryId != null && orderCurrencyId === toId(primaryId)
               ? { currency_id: orderCurrencyId, exchange_rate: 1 }
               : {
                   currency_id: orderCurrencyId,
@@ -479,7 +480,7 @@ export default function PurchaseInvoiceDrawer({
                 };
         form.setFieldsValue({
           warehouse_id:
-            order.warehouse_id != null ? Number(order.warehouse_id) : form.getFieldValue("warehouse_id"),
+            order.warehouse_id != null ? toId(order.warehouse_id) : form.getFieldValue("warehouse_id"),
           goods_receipt_id: undefined,
           ...currencyPatch,
         });
@@ -548,7 +549,7 @@ export default function PurchaseInvoiceDrawer({
   const exchangeRateLocked =
     currencyId == null ||
     drawerData.primaryCurrencyId == null ||
-    Number(currencyId) === Number(drawerData.primaryCurrencyId);
+    toId(currencyId) === toId(drawerData.primaryCurrencyId);
 
   const headerRate = exchangeRateLocked ? 1 : positiveRate(formValuesWatch?.exchange_rate);
   const primaryCode = drawerData.currencyCode(drawerData.primaryCurrencyId);
@@ -608,7 +609,7 @@ export default function PurchaseInvoiceDrawer({
 
   const paymentTermDueDays = useMemo(() => {
     const termId = formValuesWatch?.payment_terms_id;
-    const term = drawerData.paymentTermOptions.find((row) => Number(row.value) === Number(termId));
+    const term = drawerData.paymentTermOptions.find((row) => Number(row.value) === toId(termId));
     return term?.due_days ?? 0;
   }, [drawerData.paymentTermOptions, formValuesWatch?.payment_terms_id]);
 
@@ -931,7 +932,7 @@ export default function PurchaseInvoiceDrawer({
       if ("currency_id" in changed) {
         const nextId = changed.currency_id;
         const primaryId = drawerData.primaryCurrencyId;
-        if (nextId == null || primaryId == null || Number(nextId) === Number(primaryId)) {
+        if (nextId == null || primaryId == null || toId(nextId) === toId(primaryId)) {
           form.setFieldsValue({ exchange_rate: 1 });
           return;
         }

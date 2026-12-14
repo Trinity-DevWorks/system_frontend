@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 export const BRAND_CREATE_SAVE_INTENT_KEY = "brandDrawer:createSaveIntent";
 export const BRAND_CREATE_SAVE_INTENT_EVENT = "brandDrawer:createSaveIntent:change";
 
@@ -106,13 +107,13 @@ export function buildParentBrandOptions(brands, excludeBrandId) {
     .filter((row) => {
       const id = row?.id;
       if (id == null) return false;
-      if (excludeBrandId != null && Number(id) === Number(excludeBrandId)) return false;
+      if (excludeBrandId != null && toId(id) === toId(excludeBrandId)) return false;
       return true;
     })
     .map((row) => {
       const code = String(row?.code ?? "").trim();
       const name = String(row?.name ?? "").trim();
       const label = code && name ? `${name} (${code})` : name || code || String(row.id);
-      return { value: Number(row.id), label };
+      return { value: toId(row.id), label };
     });
 }

@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button, Form, Input, Select, Space, Switch } from "antd";
 import { useEffect, useMemo } from "react";
 import { USER_LOOKUP_ADD_BRANCH, USER_LOOKUP_ADD_ROLE } from "../../utils/userDrawerUtils";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -48,7 +49,7 @@ export default function UserDrawerForm({
     const base = (Array.isArray(rolesQuery.data) ? rolesQuery.data : [])
       .filter((r) => r && typeof r === "object" && r.is_active !== false)
       .map((r) => ({
-        value: Number(r.id),
+        value: toId(r.id),
         label: typeof r.name === "string" ? r.name : String(r.id),
       }));
     if (readOnly || !onOpenRoleCreate) return base;
@@ -60,7 +61,7 @@ export default function UserDrawerForm({
       (Array.isArray(branchesQuery.data) ? branchesQuery.data : [])
         .filter((b) => b && typeof b === "object" && b.is_active !== false)
         .map((b) => ({
-          value: Number(b.id),
+          value: toId(b.id),
           label: typeof b.name === "string" ? b.name : String(b.id),
         })),
     [branchesQuery.data],
@@ -81,7 +82,7 @@ export default function UserDrawerForm({
 
     if (defaultBranch?.id != null) {
       form.setFieldValue("branch_assignments", [
-        { branch_id: Number(defaultBranch.id), role_id: undefined },
+        { branch_id: toId(defaultBranch.id), role_id: undefined },
       ]);
     }
   }, [open, mode, readOnly, branchesQuery.data, form]);
@@ -150,8 +151,8 @@ export default function UserDrawerForm({
             <p className="mb-3 text-sm text-black/55 dark:text-white/55">{t("fieldBranchAssignmentsHint")}</p>
             {fields.map(({ key, name, ...restField }) => {
               const selectedBranchIds = (form.getFieldValue("branch_assignments") ?? [])
-                .map((row, index) => (index === name ? null : Number(row?.branch_id)))
-                .filter((id) => id != null && !Number.isNaN(id));
+                .map((row, index) => (index === name ? null : toId(row?.branch_id)))
+                .filter((id) => id != null && !!isId(id));
 
               const branchOptions = [
                 ...(readOnly || !onOpenBranchCreate

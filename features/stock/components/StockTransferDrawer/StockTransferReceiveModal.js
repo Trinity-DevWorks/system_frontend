@@ -6,6 +6,7 @@ import { Button, Input, Modal, Table } from "antd";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import SerialNumbersField from "../SerialNumbersField";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {unknown} value
@@ -108,7 +109,7 @@ function StockTransferReceiveModalBody({
 
   const payloadLines = openLines
     .map((line) => {
-      const id = Number(line.id);
+      const id = toId(line.id);
       const qty = toQty(qtyById[String(line.id)]);
       if (!id || qty <= 0) return null;
       const notes = (notesById[String(line.id)] ?? "").trim();

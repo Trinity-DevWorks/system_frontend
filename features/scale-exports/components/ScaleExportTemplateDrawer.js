@@ -28,6 +28,7 @@ import {
   previewScaleExportDraft,
   updateScaleExportTemplate,
 } from "../api/scaleExports.api";
+import { toId } from "@/shared/utils/id";
 import { DELIMITERS, ENCODINGS, EXPORT_FIELDS, EXTENSIONS, LINE_ENDINGS, PRESETS, QUOTES, toFormValues, toPayload } from "../utils/exportTemplate";
 
 const SAVE_INTENT_KEY = "scaleExportTemplateDrawer:createSaveIntent";
@@ -162,7 +163,7 @@ export default function ScaleExportTemplateDrawer({ open, mode, templateId, tabl
     setPreview(null);
   };
 
-  const options = (data) => (Array.isArray(data) ? data : []).map((r) => ({ value: Number(r.id), label: r.name }));
+  const options = (data) => (Array.isArray(data) ? data : []).map((r) => ({ value: toId(r.id), label: r.name }));
   const opt = (list, prefix) => list.map((v) => ({ value: v, label: t(`${prefix}_${v === "," ? "comma" : v === ";" ? "semicolon" : v === "|" ? "pipe" : v}`) }));
   const title = creating ? t("add") : readOnly ? (detail.data?.name ?? t("title")) : `${t("edit")} ${detail.data?.name ?? ""}`;
 

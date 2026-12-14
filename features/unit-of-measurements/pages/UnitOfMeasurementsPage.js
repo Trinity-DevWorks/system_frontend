@@ -12,6 +12,7 @@ import {
   getUnitOfMeasurementDimensionTypeLabel,
   getUnitOfMeasurementTableColumns,
 } from "../components/UnitOfMeasurementTable/getUnitOfMeasurementTableColumns";
+import { toId } from "@/shared/utils/id";
 import { useQuery } from "@tanstack/react-query";
 import { App, Spin } from "antd";
 import { useTranslations } from "next-intl";
@@ -31,7 +32,7 @@ function UnitOfMeasurementsTable() {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedUnitGroupId, setSelectedUnitGroupId] = useState();
   const extraParams = useMemo(
-    () => (selectedUnitGroupId ? { unit_group_id: Number(selectedUnitGroupId) } : {}),
+    () => (selectedUnitGroupId ? { unit_group_id: toId(selectedUnitGroupId) } : {}),
     [selectedUnitGroupId],
   );
   const { tableData, isPending, isFetching, refetch, pagination, onSearchChange } = useUnitOfMeasurementsTableQuery({

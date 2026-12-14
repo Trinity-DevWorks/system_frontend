@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 export const REPLENISHMENT_DRAFT_ROW_ID = "__replenishment_draft__";
 
 /** @typedef {{
@@ -31,7 +32,7 @@ export function defaultReplenishmentInlineValues() {
  */
 export function rowToReplenishmentInlineValues(row) {
   return {
-    warehouse_id: Number(row.warehouse_id ?? row.warehouse?.id) || undefined,
+    warehouse_id: toId(row.warehouse_id ?? row.warehouse?.id) || undefined,
     safety_stock_qty: Number(row.safety_stock_qty ?? 0),
     reorder_point_qty:
       row.reorder_point_qty != null ? Number(row.reorder_point_qty) : undefined,

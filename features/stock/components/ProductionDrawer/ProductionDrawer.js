@@ -32,6 +32,7 @@ import {
   recipeUomLabel,
   scaleRecipeToLines,
 } from "../../utils/productionDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { useProductionDrawerData, useProductionRecipe } from "../../queries/useProductionDrawerData";
 import { useProductionDrawerMutations } from "../../queries/useProductionDrawerMutations";
 
@@ -397,7 +398,7 @@ export default function ProductionDrawer({
       <ProductionLineEditor
         lines={lines}
         readOnly={readOnly || submitting}
-        warehouseId={watchedWarehouseId != null ? Number(watchedWarehouseId) : undefined}
+        warehouseId={watchedWarehouseId != null ? toId(watchedWarehouseId) : undefined}
         onPatchLine={patchLine}
         t={t}
       />

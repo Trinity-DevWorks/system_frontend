@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { normalizeEntityId } from "@/lib/entityId";
 import { PO_BASE_UOM } from "./purchaseOrderDrawerUtils";
 import { assignNewLotExpiry } from "./stockLotUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @typedef {{
@@ -57,7 +58,7 @@ export function getEmptyOsLine() {
  */
 export function mapOsRecordToForm(record) {
   return {
-    warehouse_id: record.warehouse_id != null ? Number(record.warehouse_id) : undefined,
+    warehouse_id: record.warehouse_id != null ? toId(record.warehouse_id) : undefined,
     opening_date: record.opening_date ?? undefined,
     notes: record.notes ?? "",
   };
@@ -72,9 +73,9 @@ export function mapOsLinesFromApi(lines) {
     item_id: normalizeEntityId(line.item_id) ?? undefined,
     item_label: typeof line.item?.name === "string" ? line.item.name : "",
     quantity: line.quantity != null ? Number(line.quantity) : undefined,
-    item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : PO_BASE_UOM,
+    item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : PO_BASE_UOM,
     unit_cost: line.unit_cost != null ? Number(line.unit_cost) : undefined,
-    lot_id: line.lot_id != null ? Number(line.lot_id) : undefined,
+    lot_id: line.lot_id != null ? toId(line.lot_id) : undefined,
     lot_number: typeof line.lot?.lot_number === "string" ? line.lot.lot_number : "",
     expiry_date: typeof line.lot?.expiry_date === "string" ? line.lot.expiry_date : "",
     track_lots: Boolean(line.item?.track_lots),
@@ -121,10 +122,10 @@ function toOsLinePayload(line) {
     quantity: Number(line.quantity),
   };
   if (line.item_uom_id != null && line.item_uom_id !== PO_BASE_UOM) {
-    row.item_uom_id = Number(line.item_uom_id);
+    row.item_uom_id = toId(line.item_uom_id);
   }
   if (line.unit_cost != null && line.unit_cost !== "") row.unit_cost = Number(line.unit_cost);
-  if (line.lot_id != null) row.lot_id = Number(line.lot_id);
+  if (line.lot_id != null) row.lot_id = toId(line.lot_id);
   const lotNumber = String(line.lot_number ?? "").trim();
   if (lotNumber && line.lot_id == null) row.lot_number = lotNumber;
   assignNewLotExpiry(row, line);

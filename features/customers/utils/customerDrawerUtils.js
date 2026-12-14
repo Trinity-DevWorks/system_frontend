@@ -5,6 +5,7 @@
 import dayjs from "dayjs";
 import { tenantMoneyFixed } from "@/lib/tenant-format";
 import { openingDocumentsFingerprint, openingDocumentsToPayload } from "@/features/party-opening/openingDocumentsUtils";
+import { toId, isId } from "@/shared/utils/id";
 
 /** @typedef {"keep" | "new" | "close"} CustomerCreateSaveIntent */
 
@@ -50,8 +51,8 @@ export function mergeCreditAndOpeningRows(creditRows, openingRows) {
     if (!raw || typeof raw !== "object") continue;
     const r = /** @type {Record<string, unknown>} */ (raw);
     if (r.currency_id == null || r.currency_id === "") continue;
-    const id = Number(r.currency_id);
-    if (!Number.isFinite(id)) continue;
+    const id = toId(r.currency_id);
+    if (!isId(id)) continue;
     const credit = r.credit_limit == null || r.credit_limit === "" ? 0 : Number(r.credit_limit);
     map.set(id, {
       currency_id: id,
@@ -64,8 +65,8 @@ export function mergeCreditAndOpeningRows(creditRows, openingRows) {
     if (!raw || typeof raw !== "object") continue;
     const r = /** @type {Record<string, unknown>} */ (raw);
     if (r.currency_id == null || r.currency_id === "") continue;
-    const id = Number(r.currency_id);
-    if (!Number.isFinite(id)) continue;
+    const id = toId(r.currency_id);
+    if (!isId(id)) continue;
     const opening = r.opening_balance == null || r.opening_balance === "" ? 0 : Number(r.opening_balance);
     const existing = map.get(id) ?? { currency_id: id, credit_limit: 0, opening_balance: 0 };
     existing.opening_balance = Number.isFinite(opening) ? opening : 0;
@@ -103,7 +104,7 @@ export function currencyBalancesFingerprint(rows) {
   if (!Array.isArray(rows)) return "";
   return [...rows]
     .filter((r) => r && r.currency_id != null && r.currency_id !== "" && Number(r.credit_limit ?? 0) !== 0)
-    .map((r) => `${Number(r.currency_id)}:${tenantMoneyFixed(Number(r.credit_limit ?? 0))}`)
+    .map((r) => `${toId(r.currency_id)}:${tenantMoneyFixed(Number(r.credit_limit ?? 0))}`)
     .sort()
     .join("|");
 }
@@ -262,8 +263,8 @@ function mapMergedBalanceToPayload(row) {
   if (!row || typeof row !== "object") return null;
   const r = /** @type {Record<string, unknown>} */ (row);
   if (r.currency_id == null || r.currency_id === "") return null;
-  const currencyId = Number(r.currency_id);
-  if (!Number.isFinite(currencyId)) return null;
+  const currencyId = toId(r.currency_id);
+  if (!isId(currencyId)) return null;
   const creditRaw = r.credit_limit;
   const credit = creditRaw == null || creditRaw === "" ? 0 : Number(creditRaw);
   return {
@@ -319,8 +320,8 @@ function mapAddressesToPayload(rows) {
       is_default: Boolean(r.is_default),
     };
     if (r.id != null && r.id !== "") {
-      const id = Number(r.id);
-      if (Number.isFinite(id) && id > 0) row.id = id;
+      const id = toId(r.id);
+      if (isId(id)) row.id = id;
     }
     out.push(row);
   }
@@ -355,7 +356,7 @@ export function customerFormValuesToPayload(values, mode) {
     email: emailRaw === "" ? null : emailRaw,
     phone: phoneRaw === "" ? null : phoneRaw,
     customer_group_id: optionalRelationId(values.customer_group_id),
-    ...(values.price_list_id !== undefined ? { price_list_id: values.price_list_id == null ? null : Number(values.price_list_id) } : {}),
+    ...(values.price_list_id !== undefined ? { price_list_id: values.price_list_id == null ? null : toId(values.price_list_id) } : {}),
     salesman_id: optionalRelationId(values.salesman_id),
     payment_method_id: optionalRelationId(values.payment_method_id),
     payment_terms_id: optionalRelationId(values.payment_terms_id),
@@ -402,7 +403,7 @@ export function primarySnapshotForOptimistic(primaryFromApi, currencyBalancesPay
   const primaryId = curList.find((c) => c && c.is_primary)?.id;
   const list = Array.isArray(currencyBalancesPayload) ? currencyBalancesPayload : [];
   const primaryRow =
-    primaryId != null ? list.find((b) => b && Number(b.currency_id) === Number(primaryId)) : list[0] ?? null;
+    primaryId != null ? list.find((b) => b && toId(b.currency_id) === toId(primaryId)) : list[0] ?? null;
   const creditStr = primaryRow ? tenantMoneyFixed(primaryRow.credit_limit ?? 0) : tenantMoneyFixed(primaryFromApi ?? 0);
   const openingStr = primaryRow ? tenantMoneyFixed(primaryRow.opening_balance ?? 0) : tenantMoneyFixed(primaryFromApi ?? 0);
   const openingNum = Number(openingStr);

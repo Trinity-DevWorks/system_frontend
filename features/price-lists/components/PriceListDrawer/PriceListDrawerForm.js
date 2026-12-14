@@ -6,6 +6,7 @@ import ServerSearchSelect from "@/shared/components/selects/ServerSearchSelect";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Divider, Form, Input, InputNumber, Select, Switch, Typography } from "antd";
 import { useCallback, useMemo } from "react";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -21,7 +22,7 @@ export default function PriceListDrawerForm({ form, readOnly, t, tSelector, curr
   const currencyOptions = useMemo(
     () =>
       (currencies ?? []).map((c) => ({
-        value: Number(c.id),
+        value: toId(c.id),
         label: [c.code, c.name].filter(Boolean).join(" — "),
       })),
     [currencies],
@@ -44,7 +45,7 @@ export default function PriceListDrawerForm({ form, readOnly, t, tSelector, curr
           if (String(next[index]?.item_id ?? "") !== String(value)) return;
           next[index] = {
             ...next[index],
-            item_uom_id: Number(pick.id),
+            item_uom_id: toId(pick.id),
             price: next[index]?.price ?? (pick.selling_price != null ? Number(pick.selling_price) : null),
           };
           form.setFieldsValue({ items: next });

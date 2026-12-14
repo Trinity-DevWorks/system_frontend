@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { toId } from "@/shared/utils/id";
 /**
  * Builds ResourceDrawerTabs config (general, UOM variants, suppliers, bundle/recipe, attachments).
  *
@@ -173,7 +174,7 @@ export function useItemDrawerTabItems({
             t={t}
             tApiErrors={tApiErrors}
             active={open && resolvedActiveTab === "recipe"}
-            baseUomId={detailRecord?.base_uom_id != null ? Number(detailRecord.base_uom_id) : undefined}
+            baseUomId={detailRecord?.base_uom_id != null ? toId(detailRecord.base_uom_id) : undefined}
           />
         ),
       });

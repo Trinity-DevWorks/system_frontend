@@ -8,6 +8,7 @@ import {
   generateItemBarcode,
   updateItemBarcode,
 } from "../../../../api/itemBarcodes.api";
+import { toId } from "@/shared/utils/id";
 import {
   isItemBarcodeRow,
   itemBarcodesQueryKey,
@@ -49,7 +50,7 @@ export default function ItemVariantBarcodesSection({ itemId, itemUomId, barcodes
   const [draft, setDraft] = useState("");
 
   const rows = (barcodes ?? []).filter(
-    (row) => row && typeof row === "object" && Number(/** @type {{ item_uom_id?: number }} */ (row).item_uom_id) === itemUomId,
+    (row) => row && typeof row === "object" && toId(/** @type {{ item_uom_id?: number }} */ (row).item_uom_id) === itemUomId,
   );
 
   const invalidateOnFallback = useCallback(() => {

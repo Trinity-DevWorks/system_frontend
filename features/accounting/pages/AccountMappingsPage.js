@@ -13,6 +13,7 @@ import { useCallback, useMemo, useState } from "react";
 import { fetchAccountMappings, updateAccountMappings } from "../api/accounting.api";
 import { ACCOUNTS_QUERY_KEY, ACCOUNT_MAPPINGS_QUERY_KEY } from "../queries/accountingQueryKeys";
 import { usePostableAccounts } from "../queries/usePostableAccounts";
+import { toId } from "@/shared/utils/id";
 
 export default function AccountMappingsPage() {
   const t = useTranslations("Accounting");
@@ -49,14 +50,14 @@ export default function AccountMappingsPage() {
   const startEditing = useCallback(() => {
     setDraft(
       Object.fromEntries(
-        rows.filter((row) => row.account_id != null).map((row) => [String(row.role), Number(row.account_id)]),
+        rows.filter((row) => row.account_id != null).map((row) => [String(row.role), toId(row.account_id)]),
       ),
     );
   }, [rows]);
 
   const dirty = useMemo(() => {
     if (!draft) return false;
-    return rows.some((row) => Number(draft[String(row.role)] ?? 0) !== Number(row.account_id ?? 0));
+    return rows.some((row) => Number(draft[String(row.role)] ?? 0) !== toId(row.account_id ?? 0));
   }, [draft, rows]);
   const complete = draft != null && rows.every((row) => draft[String(row.role)] != null);
 

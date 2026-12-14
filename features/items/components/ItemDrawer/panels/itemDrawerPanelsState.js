@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /**
  * Inline-edit value mappers for UOM, barcode, and supplier panels.
  *
@@ -37,7 +38,7 @@ export function defaultUomInlineValues() {
 /** @param {Record<string, unknown>} row */
 export function rowToUomInlineValues(row) {
   return {
-    uom_id: row.uom?.id != null ? Number(row.uom.id) : row.uom_id != null ? Number(row.uom_id) : undefined,
+    uom_id: row.uom?.id != null ? toId(row.uom.id) : row.uom_id != null ? toId(row.uom_id) : undefined,
     conversion_factor: Number(row.conversion_factor ?? 1),
     barcode: row.barcode != null ? String(row.barcode) : "",
     selling_price: row.selling_price != null ? Number(row.selling_price) : undefined,
@@ -77,9 +78,9 @@ export function rowToBarcodeInlineValues(row) {
     barcode: row.barcode != null ? String(row.barcode) : "",
     item_uom_id:
       row.item_uom_id != null
-        ? Number(row.item_uom_id)
+        ? toId(row.item_uom_id)
         : row.item_uom?.id != null
-          ? Number(row.item_uom.id)
+          ? toId(row.item_uom.id)
           : undefined,
     is_primary: Boolean(row.is_primary),
   };

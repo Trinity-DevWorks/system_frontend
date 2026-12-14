@@ -4,6 +4,7 @@
 
 import dayjs from "dayjs";
 import { normalizeEntityId } from "@/lib/entityId";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @typedef {{
@@ -37,7 +38,7 @@ import { normalizeEntityId } from "@/lib/entityId";
  */
 export function getStockRevaluationDefaults(seed = null) {
   return {
-    warehouse_id: seed?.warehouse_id != null ? Number(seed.warehouse_id) : undefined,
+    warehouse_id: seed?.warehouse_id != null ? toId(seed.warehouse_id) : undefined,
     revaluation_date: dayjs(),
     notes: "",
   };
@@ -73,7 +74,7 @@ export function getSeededSrvLine(seed = null) {
     ...getEmptySrvLine(),
     item_id: String(seed.item_id),
     item_label: typeof seed.item_label === "string" ? seed.item_label : "",
-    lot_id: seed.lot_id != null ? Number(seed.lot_id) : undefined,
+    lot_id: seed.lot_id != null ? toId(seed.lot_id) : undefined,
     track_lots: Boolean(seed.track_lots || seed.lot_id),
     track_serials: Boolean(seed.track_serials),
   };
@@ -84,7 +85,7 @@ export function getSeededSrvLine(seed = null) {
  */
 export function mapSrvRecordToForm(record) {
   return {
-    warehouse_id: record.warehouse_id != null ? Number(record.warehouse_id) : undefined,
+    warehouse_id: record.warehouse_id != null ? toId(record.warehouse_id) : undefined,
     revaluation_date: record.revaluation_date ?? undefined,
     notes: record.notes ?? "",
   };
@@ -102,7 +103,7 @@ export function mapSrvLinesFromApi(lines) {
     old_unit_cost: line.old_unit_cost != null ? Number(line.old_unit_cost) : undefined,
     new_unit_cost: line.new_unit_cost != null ? Number(line.new_unit_cost) : undefined,
     value_delta: line.value_delta != null ? Number(line.value_delta) : undefined,
-    lot_id: line.lot_id != null ? Number(line.lot_id) : undefined,
+    lot_id: line.lot_id != null ? toId(line.lot_id) : undefined,
     lot_number: typeof line.lot?.lot_number === "string" ? line.lot.lot_number : "",
     track_lots: Boolean(line.item?.track_lots),
     track_serials: Boolean(line.item?.track_serials),
@@ -155,7 +156,7 @@ function toSrvLinePayload(line) {
     item_id: line.item_id,
     new_unit_cost: Number(line.new_unit_cost),
   };
-  if (line.lot_id != null) row.lot_id = Number(line.lot_id);
+  if (line.lot_id != null) row.lot_id = toId(line.lot_id);
   const notes = typeof line.notes === "string" ? line.notes.trim() : "";
   if (notes) row.notes = notes;
   return row;

@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import { normalizeEntityId } from "@/lib/entityId";
 import { UNTRACKED_LINE_PRICE, linePriceFromPrimary, positiveRate } from "@/lib/currency/documentExchangeRate";
 import { bundleComponentsFromApi, bundleComponentsPayload } from "@/features/sales-documents/utils/bundleComponents";
+import { toId, isId } from "@/shared/utils/id";
 
 /** Select value when the line uses the item's base UOM (API omits item_uom_id). */
 export const SI_BASE_UOM = "__si_base_uom__";
@@ -40,8 +41,8 @@ export function salesInvoiceSalesmanOption(row) {
  */
 export function salesInvoicePaymentMethodOption(row) {
   if (!row || row.id == null || row.id === "") return null;
-  const id = Number(row.id);
-  if (!Number.isFinite(id)) return null;
+  const id = toId(row.id);
+  if (!isId(id)) return null;
   const code = String(row.code ?? "").trim();
   const name = String(row.name ?? row.id);
   return { value: id, label: code || name };
@@ -53,8 +54,8 @@ export function salesInvoicePaymentMethodOption(row) {
  */
 export function salesInvoicePaymentTermOption(row) {
   if (!row || row.id == null || row.id === "") return null;
-  const id = Number(row.id);
-  if (!Number.isFinite(id)) return null;
+  const id = toId(row.id);
+  if (!isId(id)) return null;
   const code = String(row.code ?? "").trim();
   const name = String(row.name ?? row.id);
   const days = Number(row.due_days ?? 0);
@@ -329,7 +330,7 @@ export function mapAddressSnapshot(address) {
     };
   }
   return {
-    id: address.id != null ? Number(address.id) : undefined,
+    id: address.id != null ? toId(address.id) : undefined,
     address_type: address.address_type ?? undefined,
     address_line_1: address.address_line_1 ?? "",
     address_line_2: address.address_line_2 ?? "",
@@ -351,8 +352,8 @@ export function customerAddressSelectOptions(addresses, type, snapshot = null) {
   const options = [];
   const seen = new Set();
   for (const row of rows) {
-    const id = Number(row.id);
-    if (!Number.isFinite(id) || seen.has(id)) continue;
+    const id = toId(row.id);
+    if (!isId(id) || seen.has(id)) continue;
     seen.add(id);
     const label = customerAddressOptionLabel(row);
     if (!label) continue;
@@ -363,8 +364,8 @@ export function customerAddressSelectOptions(addresses, type, snapshot = null) {
       address: mapAddressSnapshot(row),
     });
   }
-  const snapId = snapshot?.id != null ? Number(snapshot.id) : NaN;
-  if (Number.isFinite(snapId) && !seen.has(snapId)) {
+  const snapId = toId(snapshot?.id);
+  if (isId(snapId) && !seen.has(snapId)) {
     const label = customerAddressOptionLabel(snapshot);
     if (label) {
       options.unshift({
@@ -393,8 +394,8 @@ export function mapSalesInvoiceRecordToForm(record) {
     due_on: record.due_on ? String(record.due_on).slice(0, 10) : undefined,
     exchange_rate: record.exchange_rate != null ? Number(record.exchange_rate) : undefined,
     reference_2: record.reference_2 ?? "",
-    billing_address_id: record.billing_address?.id != null ? Number(record.billing_address.id) : undefined,
-    shipping_address_id: record.shipping_address?.id != null ? Number(record.shipping_address.id) : undefined,
+    billing_address_id: record.billing_address?.id != null ? toId(record.billing_address.id) : undefined,
+    shipping_address_id: record.shipping_address?.id != null ? toId(record.shipping_address.id) : undefined,
     billing_address: mapAddressSnapshot(
       /** @type {Record<string, unknown> | null} */ (record.billing_address),
     ),
@@ -424,9 +425,9 @@ export function mapSalesInvoiceLinesFromApi(lines, exchangeRate = 1) {
     ),
     barcode: typeof line.item_uom?.barcode === "string" ? line.item_uom.barcode : "",
     quantity: line.quantity != null ? Number(line.quantity) : undefined,
-    item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : SI_BASE_UOM,
-    warehouse_id: line.warehouse_id != null ? Number(line.warehouse_id) : undefined,
-    lot_id: line.lot_id != null ? Number(line.lot_id) : undefined,
+    item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : SI_BASE_UOM,
+    warehouse_id: line.warehouse_id != null ? toId(line.warehouse_id) : undefined,
+    lot_id: line.lot_id != null ? toId(line.lot_id) : undefined,
     unit_price: line.unit_price != null ? Number(line.unit_price) : undefined,
     discount_percent: line.discount_percent != null ? Number(line.discount_percent) : 0,
     description: typeof line.description === "string" ? line.description : "",
@@ -446,8 +447,8 @@ export function mapSalesInvoiceLinesFromApi(lines, exchangeRate = 1) {
     allow_discount: line.item?.allow_discount !== false,
     serial_numbers: Array.isArray(line.serial_numbers) ? line.serial_numbers.map(String) : [],
     components: bundleComponentsFromApi(line.components),
-    sales_order_line_id: line.sales_order_line_id != null ? Number(line.sales_order_line_id) : undefined,
-    delivery_note_line_id: line.delivery_note_line_id != null ? Number(line.delivery_note_line_id) : undefined,
+    sales_order_line_id: line.sales_order_line_id != null ? toId(line.sales_order_line_id) : undefined,
+    delivery_note_line_id: line.delivery_note_line_id != null ? toId(line.delivery_note_line_id) : undefined,
     order_remaining_quantity:
       line.order_remaining_quantity != null ? Number(line.order_remaining_quantity) : undefined,
   }));
@@ -474,13 +475,13 @@ export function getValidSalesInvoiceLines(lines) {
       unit_price: Number(line.unit_price),
     };
     if (line.item_uom_id != null && line.item_uom_id !== SI_BASE_UOM) {
-      row.item_uom_id = Number(line.item_uom_id);
+      row.item_uom_id = toId(line.item_uom_id);
     }
     if (line.warehouse_id != null) {
-      row.warehouse_id = Number(line.warehouse_id);
+      row.warehouse_id = toId(line.warehouse_id);
     }
     if (line.lot_id != null) {
-      row.lot_id = Number(line.lot_id);
+      row.lot_id = toId(line.lot_id);
     }
     // Lines from a delivery note show its serials; only other lines send them.
     if (line.track_serials && line.delivery_note_line_id == null) {
@@ -498,10 +499,10 @@ export function getValidSalesInvoiceLines(lines) {
     const notes = typeof line.notes === "string" ? line.notes.trim() : "";
     if (notes) row.notes = notes;
     if (line.sales_order_line_id != null) {
-      row.sales_order_line_id = Number(line.sales_order_line_id);
+      row.sales_order_line_id = toId(line.sales_order_line_id);
     }
     if (line.delivery_note_line_id != null) {
-      row.delivery_note_line_id = Number(line.delivery_note_line_id);
+      row.delivery_note_line_id = toId(line.delivery_note_line_id);
     }
     return row;
   });
@@ -598,7 +599,7 @@ export function salesInvoiceLinePatchFromBarcodeLookup(
       : null,
     item_id: itemId,
     item_label: salesInvoiceItemCodeLabel(item),
-    item_uom_id: itemUom?.id != null ? Number(itemUom.id) : SI_BASE_UOM,
+    item_uom_id: itemUom?.id != null ? toId(itemUom.id) : SI_BASE_UOM,
     conversion_factor: itemUom?.conversion_factor != null ? itemUom.conversion_factor : 1,
     // Price labels keep the unit price that matches the label (price lists must not replace it).
     ...linePriceFromPrimary(
@@ -617,7 +618,7 @@ export function salesInvoiceLinePatchFromBarcodeLookup(
     allow_discount: item.allow_discount !== false,
     warehouse_id: trackInventory ? (row.warehouse_id ?? headerWarehouseId) : undefined,
     // A scale label may carry its lot (GS1 AI 10).
-    lot_id: scale?.lot_id != null ? Number(scale.lot_id) : sameItem ? row.lot_id : undefined,
+    lot_id: scale?.lot_id != null ? toId(scale.lot_id) : sameItem ? row.lot_id : undefined,
     serial_numbers: sameItem ? row.serial_numbers : [],
     components: sameItem ? row.components : [],
     vat_percentage:
@@ -753,9 +754,9 @@ function sameLookupId(a, b) {
  */
 function serializeAddress(address) {
   const row = address && typeof address === "object" ? address : {};
-  const id = row.id == null || row.id === "" ? null : Number(row.id);
+  const id = row.id == null || row.id === "" ? null : toId(row.id);
   return JSON.stringify({
-    id: Number.isFinite(id) ? id : null,
+    id: isId(id) ? id : null,
     address_line_1: String(row.address_line_1 ?? "").trim(),
     address_line_2: String(row.address_line_2 ?? "").trim(),
     phone: String(row.phone ?? "").trim(),
@@ -823,20 +824,20 @@ export function canSaveSalesInvoiceDraft(values, lines) {
  */
 function addressToPayload(address, selectedId) {
   if (!address || typeof address !== "object") {
-    const idOnly = selectedId != null && selectedId !== "" ? Number(selectedId) : NaN;
-    if (Number.isFinite(idOnly) && idOnly > 0) return { id: idOnly };
+    const idOnly = toId(selectedId);
+    if (isId(idOnly)) return { id: idOnly };
     return null;
   }
   const line1 = String(address.address_line_1 ?? "").trim();
   const line2 = String(address.address_line_2 ?? "").trim();
   const phone = String(address.phone ?? "").trim();
   const id = selectedId ?? address.id;
-  const numericId = id != null && id !== "" ? Number(id) : NaN;
+  const numericId = toId(id);
   if (!line1 && !line2 && !phone) {
-    return Number.isFinite(numericId) && numericId > 0 ? { id: numericId } : null;
+    return isId(numericId) ? { id: numericId } : null;
   }
   return {
-    id: Number.isFinite(numericId) && numericId > 0 ? numericId : null,
+    id: isId(numericId) ? numericId : null,
     address_type: address.address_type ?? null,
     address_line_1: line1,
     address_line_2: line2 || null,

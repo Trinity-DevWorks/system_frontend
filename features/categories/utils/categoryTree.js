@@ -1,3 +1,4 @@
+import { toId, isId } from "@/shared/utils/id";
 /**
  * Build Ant Design TreeSelect `treeData` from flat category rows.
  *
@@ -23,8 +24,8 @@ export function buildCategoryTreeData(categories, options = {}) {
 
   const excludeIds = new Set();
   if (excludeCategoryId != null) {
-    excludeIds.add(Number(excludeCategoryId));
-    collectDescendantIds(rows, Number(excludeCategoryId), excludeIds);
+    excludeIds.add(toId(excludeCategoryId));
+    collectDescendantIds(rows, toId(excludeCategoryId), excludeIds);
   }
 
   const filtered = rows.filter((row) => !excludeIds.has(row.id));
@@ -82,8 +83,8 @@ export function buildParentCategoryOptions(categories, excludeCategoryId) {
 
   const excludeIds = new Set();
   if (excludeCategoryId != null) {
-    excludeIds.add(Number(excludeCategoryId));
-    collectDescendantIds(rows, Number(excludeCategoryId), excludeIds);
+    excludeIds.add(toId(excludeCategoryId));
+    collectDescendantIds(rows, toId(excludeCategoryId), excludeIds);
   }
 
   return rows
@@ -111,8 +112,8 @@ function normalizeCategoryRow(row) {
       : Number(parentRaw);
 
   return {
-    id: Number(id),
-    parent_id: Number.isFinite(parent_id) ? parent_id : null,
+    id: toId(id),
+    parent_id: isId(parent_id) ? parent_id : null,
     name: String(r.name ?? r.code ?? id),
     path_label: typeof r.path_label === "string" ? r.path_label : null,
     is_active: r.is_active !== false,

@@ -24,6 +24,7 @@ import {
   purchaseInvoiceWarehouseCodeLabel,
   withPurchaseInvoiceLineMismatchFlags,
 } from "../../utils/purchaseInvoiceDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { previewLineAmounts, previewLineTaxRate } from "@/features/sales-invoices/utils/salesInvoiceTax";
 import {
   usePurchaseInvoiceItemAvailability,
@@ -167,7 +168,7 @@ function PurchaseInvoiceLineWarehouseField({
     /** @type {Map<number, { value: number; label: string; searchText?: string; on_hand?: unknown }>} */
     const byId = new Map();
     for (const row of rows) {
-      const id = Number(row.warehouse_id);
+      const id = toId(row.warehouse_id);
       const code =
         purchaseInvoiceWarehouseCodeLabel(row.warehouse) ||
         String(row.warehouse?.name ?? id);
@@ -180,20 +181,20 @@ function PurchaseInvoiceLineWarehouseField({
         on_hand: row.on_hand,
       });
     }
-    if (headerWarehouseId != null && !byId.has(Number(headerWarehouseId))) {
-      const header = warehouseOptions.find((w) => Number(w.value) === Number(headerWarehouseId));
+    if (headerWarehouseId != null && !byId.has(toId(headerWarehouseId))) {
+      const header = warehouseOptions.find((w) => Number(w.value) === toId(headerWarehouseId));
       if (header) {
-        byId.set(Number(headerWarehouseId), {
+        byId.set(toId(headerWarehouseId), {
           value: Number(header.value),
           label: String(header.label ?? header.value),
           searchText: header.searchText,
         });
       }
     }
-    if (warehouseId != null && !byId.has(Number(warehouseId))) {
-      const current = warehouseOptions.find((w) => Number(w.value) === Number(warehouseId));
+    if (warehouseId != null && !byId.has(toId(warehouseId))) {
+      const current = warehouseOptions.find((w) => Number(w.value) === toId(warehouseId));
       if (current) {
-        byId.set(Number(warehouseId), {
+        byId.set(toId(warehouseId), {
           value: Number(current.value),
           label: String(current.label ?? current.value),
           searchText: current.searchText,
@@ -252,7 +253,7 @@ function PurchaseInvoiceLineLotField({ itemId, warehouseId, value, trackLots, re
   });
 
   const options = useMemo(() => {
-    const warehouse = rows.find((row) => Number(row.warehouse_id) === Number(warehouseId));
+    const warehouse = rows.find((row) => toId(row.warehouse_id) === toId(warehouseId));
     return (warehouse?.lots ?? []).map((lot) => ({
       value: lot.id,
       label: lot.expiry_date ? `${lot.lot_number} (${lot.expiry_date})` : String(lot.lot_number ?? lot.id),
@@ -810,7 +811,7 @@ export default function PurchaseInvoiceLineEditor({
           }
           if (columnKey === "warehouse") {
             if (sourceLinked) {
-              const wh = warehouseOptions.find((w) => Number(w.value) === Number(row.warehouse_id));
+              const wh = warehouseOptions.find((w) => Number(w.value) === toId(row.warehouse_id));
               return (
                 <span className="item-lines-readonly-uom">{wh?.label ?? row.warehouse_id ?? "\u2014"}</span>
               );

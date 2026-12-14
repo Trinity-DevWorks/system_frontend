@@ -15,6 +15,7 @@ import {
   purchaseUomUnitCost,
   purchaseInvoiceCodeLabel,
 } from "../utils/purchaseInvoiceDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { fetchItemInvoiceLineSetup } from "@/features/items/index";
 import { fetchDocumentSupplier } from "@/features/suppliers/index";
 import { fetchWarehouseNames } from "@/features/warehouses/index";
@@ -157,7 +158,7 @@ export function usePurchaseInvoiceDrawerData({ open, t, supplierId = null, invoi
    */
   function currencyCode(currencyId) {
     if (currencyId == null) return "";
-    const row = (currenciesQuery.data ?? []).find((c) => Number(c.id) === Number(currencyId));
+    const row = (currenciesQuery.data ?? []).find((c) => toId(c.id) === toId(currencyId));
     return String(row?.code ?? row?.name ?? "");
   }
 
@@ -166,7 +167,7 @@ export function usePurchaseInvoiceDrawerData({ open, t, supplierId = null, invoi
    */
   function currencySymbol(currencyId) {
     if (currencyId == null) return "";
-    const row = (currenciesQuery.data ?? []).find((c) => Number(c.id) === Number(currencyId));
+    const row = (currenciesQuery.data ?? []).find((c) => toId(c.id) === toId(currencyId));
     return String(row?.symbol ?? "").trim();
   }
 

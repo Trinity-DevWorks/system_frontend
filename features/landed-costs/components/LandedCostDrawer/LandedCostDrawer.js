@@ -30,6 +30,7 @@ import {
   mapLandedCostRecordToForm,
   receiptKey,
 } from "../../utils/landedCostDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import LandedCostAllocationTable from "./LandedCostAllocationTable";
 import LandedCostChargesEditor from "./LandedCostChargesEditor";
 import LandedCostDrawerFooter from "./LandedCostDrawerFooter";
@@ -274,7 +275,7 @@ export default function LandedCostDrawer({ open, mode, landedCostId, tableSeedRe
       title: t("colSplit"),
       render: (c) => {
         const allocs = Object.values(
-          doc?.charges?.find((x) => Number(x.source_line_id) === c.source_line_id && x.source_type === c.source_type)?.allocations ?? {},
+          doc?.charges?.find((x) => toId(x.source_line_id) === c.source_line_id && x.source_type === c.source_type)?.allocations ?? {},
         );
         const sum = (k) => allocs.reduce((s, a) => s + Number(a[k] ?? 0), 0);
         return (

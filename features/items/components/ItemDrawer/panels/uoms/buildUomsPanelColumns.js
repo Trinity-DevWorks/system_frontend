@@ -6,6 +6,7 @@ import { CheckOutlined, CloseOutlined, DeleteOutlined, EditOutlined } from "@ant
 import { Button, Checkbox, Input, Radio, Select, Space, Tag } from "antd";
 import { PANEL_ACTIONS_CELL_STYLE } from "../shared/panelTableStyles";
 import { UOM_DRAFT_ROW_ID } from "./uomsPanelConstants";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {Record<string, unknown>} ctx
@@ -163,7 +164,7 @@ export function buildUomsPanelColumns(ctx) {
           <Radio
             checked={Boolean(r.is_base)}
             disabled={readOnly || Boolean(inlineEdit)}
-            onChange={() => patchFlag(Number(r.id), { is_base: true })}
+            onChange={() => patchFlag(toId(r.id), { is_base: true })}
           />
         );
       },
@@ -187,7 +188,7 @@ export function buildUomsPanelColumns(ctx) {
           <Checkbox
             checked={Boolean(r.is_default_sale)}
             disabled={readOnly || Boolean(inlineEdit)}
-            onChange={(e) => patchFlag(Number(r.id), { is_default_sale: e.target.checked })}
+            onChange={(e) => patchFlag(toId(r.id), { is_default_sale: e.target.checked })}
           />
         );
       },
@@ -211,7 +212,7 @@ export function buildUomsPanelColumns(ctx) {
           <Checkbox
             checked={Boolean(r.is_default_purchase)}
             disabled={readOnly || Boolean(inlineEdit)}
-            onChange={(e) => patchFlag(Number(r.id), { is_default_purchase: e.target.checked })}
+            onChange={(e) => patchFlag(toId(r.id), { is_default_purchase: e.target.checked })}
           />
         );
       },
@@ -269,7 +270,7 @@ export function buildUomsPanelColumns(ctx) {
               onClick={() =>
                 modal.confirm({
                   title: t("panelDeleteConfirm"),
-                  onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(Number(r.id))),
+                  onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(toId(r.id))),
                 })
               }
             />

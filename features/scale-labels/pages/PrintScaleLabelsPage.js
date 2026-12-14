@@ -17,6 +17,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { SCALE_LABEL_TEMPLATES_QUERY_KEY, fetchScaleLabelItems, fetchScaleLabelTemplates, printScaleLabels } from "../api/scaleLabels.api";
+import { toId } from "@/shared/utils/id";
 
 let lineSeq = 0;
 
@@ -51,8 +52,8 @@ export default function PrintScaleLabelsPage() {
     staleTime: QUERY_STALE_TIME.catalog,
   });
   const templateRows = templates.data?.rows ?? [];
-  const effectiveTemplateId = templateId ?? (templateRows[0] ? Number(templateRows[0].id) : null);
-  const template = templateRows.find((r) => Number(r.id) === effectiveTemplateId) ?? null;
+  const effectiveTemplateId = templateId ?? (templateRows[0] ? toId(templateRows[0].id) : null);
+  const template = templateRows.find((r) => toId(r.id) === effectiveTemplateId) ?? null;
   const valueType = template?.barcode_format?.value_type ?? "weight";
 
   const items = useQuery({
@@ -165,7 +166,7 @@ export default function PrintScaleLabelsPage() {
               value={effectiveTemplateId ?? undefined}
               loading={templates.isPending}
               onChange={(v) => setTemplateId(Number(v))}
-              options={templateRows.map((r) => ({ value: Number(r.id), label: `${r.name} · ${t("sizeMm", { width: Number(r.width_mm), height: Number(r.height_mm) })}` }))}
+              options={templateRows.map((r) => ({ value: toId(r.id), label: `${r.name} · ${t("sizeMm", { width: Number(r.width_mm), height: Number(r.height_mm) })}` }))}
             />
           </div>
           <div>

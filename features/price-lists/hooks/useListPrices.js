@@ -3,6 +3,7 @@
 import dayjs from "dayjs";
 import { useEffect, useRef } from "react";
 import { resolvePrices } from "../api/priceLists.api";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Applies price list prices to sales document lines.
@@ -50,13 +51,13 @@ export function useListPrices({ lines, setLines, customerId, currencyId, exchang
       pending.forEach((p) => inflight.current.set(p.index, p.key));
       resolvePrices({
         customer_id: customerId ? String(customerId) : null,
-        currency_id: Number(currencyId),
+        currency_id: toId(currencyId),
         exchange_rate: rate,
         date: dateString,
         prices_include_tax: typeof pricesIncludeTax === "boolean" ? pricesIncludeTax : null,
         lines: pending.map((p) => ({
           item_id: String(p.line.item_id),
-          item_uom_id: p.line.item_uom_id != null && p.line.item_uom_id !== "" ? Number(p.line.item_uom_id) : null,
+          item_uom_id: p.line.item_uom_id != null && p.line.item_uom_id !== "" ? toId(p.line.item_uom_id) : null,
           quantity: p.line.quantity != null && p.line.quantity !== "" ? Number(p.line.quantity) : 1,
         })),
       })

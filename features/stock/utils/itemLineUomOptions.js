@@ -1,6 +1,7 @@
 "use client";
 
 import { Tag } from "antd";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Prefer UOM code; fall back to name (same as sales invoice lines).
@@ -43,7 +44,7 @@ export function mapItemUomsToLineSelectOptions(itemUoms, t) {
     const codeLabel = itemLineUomCodeLabel(uom) || `UOM #${r.uom_id ?? r.id}`;
     const isBase = Boolean(r.is_base);
     result.push({
-      value: Number(r.id),
+      value: toId(r.id),
       label: isBase ? (
         <span className="inline-flex items-center gap-1.5">
           <span>{codeLabel}</span>

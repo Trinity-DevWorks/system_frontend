@@ -17,6 +17,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { downloadTrialBalance, fetchTrialBalance } from "../api/accounting.api";
 import { ACCOUNTING_REPORTS_QUERY_KEY } from "../queries/accountingQueryKeys";
 import { useReportBranch } from "../useReportBranch";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * @param {unknown} value
@@ -169,8 +170,8 @@ function TrialBalanceTable() {
                   onChange={(value) => setBranchId(value ?? undefined)}
                   options={accessibleBranches
                     .map((branch) => {
-                      const id = Number(branch.id);
-                      if (!Number.isFinite(id)) return null;
+                      const id = toId(branch.id);
+                      if (!isId(id)) return null;
                       return { value: id, label: String(branch.name ?? id) };
                     })
                     .filter(Boolean)}

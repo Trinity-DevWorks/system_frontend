@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchSuggestedUnitCost } from "../api/stock.api";
 import { suggestedUnitCostQueryKey } from "./stockQueryKeys";
 import { isItemLineUomSentinel } from "../utils/itemLineUomOptions";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * Suggested inbound unit cost for a document line (last purchase → balance → catalog).
@@ -33,7 +34,7 @@ export function useSuggestedUnitCost({
   const query = useQuery({
     queryKey: suggestedUnitCostQueryKey({
       itemId,
-      warehouseId: warehouseId != null && Number(warehouseId) > 0 ? Number(warehouseId) : null,
+      warehouseId: warehouseId != null && isId(warehouseId) ? toId(warehouseId) : null,
       supplierId: supplierId || null,
       itemUomId: hasResolvedUom ? itemUomId : null,
       lotId: resolvedLotId,
@@ -41,7 +42,7 @@ export function useSuggestedUnitCost({
     queryFn: () =>
       fetchSuggestedUnitCost({
         item_id: /** @type {string} */ (itemId),
-        warehouse_id: warehouseId != null && Number(warehouseId) > 0 ? Number(warehouseId) : null,
+        warehouse_id: warehouseId != null && isId(warehouseId) ? toId(warehouseId) : null,
         supplier_id: supplierId || null,
         item_uom_id: /** @type {number | string} */ (itemUomId),
         lot_id: resolvedLotId,

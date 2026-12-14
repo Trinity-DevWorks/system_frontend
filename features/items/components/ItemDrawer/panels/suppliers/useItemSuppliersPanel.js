@@ -1,6 +1,7 @@
 "use client";
 
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Suppliers tab — queries, mutations, inline edit state, and table column config.
@@ -181,7 +182,7 @@ export function useItemSuppliersPanel({ itemId, readOnly, allowPurchase = true, 
   };
 
   const startCreateRow = () => setInlineEdit({ key: "new", values: defaultSupplierInlineValues() });
-  const startEditRow = (row) => setInlineEdit({ key: Number(row.id), values: rowToSupplierInlineValues(row) });
+  const startEditRow = (row) => setInlineEdit({ key: toId(row.id), values: rowToSupplierInlineValues(row) });
   const cancelInline = () => setInlineEdit(null);
 
   const saveInline = () => {
@@ -206,7 +207,7 @@ export function useItemSuppliersPanel({ itemId, readOnly, allowPurchase = true, 
     if (readOnly || inlineEdit) return;
     const supplierId = normalizeEntityId(row.supplier_id ?? row.supplier?.id);
     if (supplierId == null) return;
-    patchMutation.mutate({ supplierId, id: Number(row.id), body: { is_preferred: true } });
+    patchMutation.mutate({ supplierId, id: toId(row.id), body: { is_preferred: true } });
   };
 
   const columns = buildSuppliersPanelColumns({

@@ -21,6 +21,7 @@ import { WAREHOUSES_LIST_QUERY_KEY } from "@/features/warehouses";
 import { SUPPLIERS_LIST_QUERY_KEY, supplierDetailQueryKey, supplierItemsBySupplierQueryKey } from "@/features/suppliers";
 import { formatItemOptionLabel } from "@/features/items/utils/formatItemLabel";
 import { ITEMS_LIST_QUERY_KEY } from "@/features/items";
+import { toId } from "@/shared/utils/id";
 
 const EMPTY_LAST_PURCHASE_PRICES = /** @type {Map<string, number>} */ (new Map());
 const EMPTY_LEAD_TIMES = /** @type {Map<string, number>} */ (new Map());
@@ -153,7 +154,7 @@ export function usePurchaseOrderDrawerData({ open, t, supplierId = null, loadSup
         .map((c) => {
           const code = typeof c.code === "string" ? c.code.trim() : "";
           const name = String(c.name ?? c.id);
-          return { value: Number(c.id), label: code && code !== name ? `${code} — ${name}` : name };
+          return { value: toId(c.id), label: code && code !== name ? `${code} — ${name}` : name };
         }),
     [currenciesQuery.data],
   );
@@ -163,7 +164,7 @@ export function usePurchaseOrderDrawerData({ open, t, supplierId = null, loadSup
    */
   function currencyRow(currencyId) {
     if (currencyId == null) return null;
-    return (currenciesQuery.data ?? []).find((c) => Number(c.id) === Number(currencyId)) ?? null;
+    return (currenciesQuery.data ?? []).find((c) => toId(c.id) === toId(currencyId)) ?? null;
   }
 
   return {

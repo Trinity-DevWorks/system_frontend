@@ -7,6 +7,7 @@ import {
   fetchCurrencyNames,
   fetchCurrencyPairRates,
 } from "@/features/currencies/api/currencies.api";
+import { toId } from "@/shared/utils/id";
 import { rateFromPrimary } from "@/lib/currency/documentExchangeRate";
 import StockDocumentDrawerFooter from "@/features/stock/components/StockDocumentDrawerFooter";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
@@ -89,7 +90,7 @@ const LINE_COLOR = {
 function accountOptions(rows) {
   return (Array.isArray(rows) ? rows : [])
     .filter((a) => a && !a.is_group)
-    .map((a) => ({ value: Number(a.id), label: `${a.code} — ${a.name}` }));
+    .map((a) => ({ value: toId(a.id), label: `${a.code} — ${a.name}` }));
 }
 
 /**
@@ -200,7 +201,7 @@ export default function DeferralScheduleDrawer({
         form.getFieldValue("currency_id") == null &&
         !form.isFieldTouched("currency_id")
       ) {
-        form.setFieldValue("currency_id", Number(settings.primaryCurrencyId));
+        form.setFieldValue("currency_id", toId(settings.primaryCurrencyId));
       }
       const account = defaults.data?.[kind];
       if (
@@ -208,7 +209,7 @@ export default function DeferralScheduleDrawer({
         form.getFieldValue("deferral_account_id") == null &&
         !form.isFieldTouched("deferral_account_id")
       ) {
-        form.setFieldValue("deferral_account_id", Number(account.id));
+        form.setFieldValue("deferral_account_id", toId(account.id));
       }
       return;
     }
@@ -383,7 +384,7 @@ export default function DeferralScheduleDrawer({
   const currencyMark =
     record?.currency?.symbol ||
     (Array.isArray(currencies.data)
-      ? currencies.data.find((c) => Number(c.id) === Number(currencyId))?.code
+      ? currencies.data.find((c) => toId(c.id) === toId(currencyId))?.code
       : null) ||
     settings.primaryCurrencySymbol ||
     "";
@@ -402,7 +403,7 @@ export default function DeferralScheduleDrawer({
   const foreign =
     currencyId != null &&
     settings.primaryCurrencyId != null &&
-    Number(currencyId) !== Number(settings.primaryCurrencyId);
+    toId(currencyId) !== toId(settings.primaryCurrencyId);
 
   const cancelledNote = record?.cancellation_reason ? (
     <Alert
@@ -742,7 +743,7 @@ export default function DeferralScheduleDrawer({
                               form.setFieldsValue({
                                 deferral_account_id:
                                   account?.id != null
-                                    ? Number(account.id)
+                                    ? toId(account.id)
                                     : undefined,
                                 recognition_account_id: undefined,
                               });
@@ -799,7 +800,7 @@ export default function DeferralScheduleDrawer({
                                 ? currencies.data
                                 : []
                               ).map((c) => ({
-                                value: Number(c.id),
+                                value: toId(c.id),
                                 label: c.code ?? c.name,
                               }))}
                               getPopupContainer={drawerSelectGetPopup}

@@ -14,6 +14,7 @@ import { DatePicker, Form, Input, Select, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo } from "react";
 import ExpenseVoucherLineEditor from "./ExpenseVoucherLineEditor";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -59,34 +60,34 @@ export default function ExpenseVoucherDrawerForm({ form, readOnly, t }) {
 
   const cashAccounts = useMemo(() => (Array.isArray(cashQuery.data) ? cashQuery.data : []), [cashQuery.data]);
   const cashOptions = useMemo(
-    () => cashAccounts.map((a) => ({ value: Number(a.id), label: `${a.code} — ${a.name} (${a.currency_code ?? ""})`, disabled: a.is_active === false })),
+    () => cashAccounts.map((a) => ({ value: toId(a.id), label: `${a.code} — ${a.name} (${a.currency_code ?? ""})`, disabled: a.is_active === false })),
     [cashAccounts],
   );
   const assetOptions = useMemo(
-    () => (assetAccountsQuery.data ?? []).filter((a) => a && a.is_group !== true).map((a) => ({ value: Number(a.id), label: [a.code, a.name].filter(Boolean).join(" — ") })),
+    () => (assetAccountsQuery.data ?? []).filter((a) => a && a.is_group !== true).map((a) => ({ value: toId(a.id), label: [a.code, a.name].filter(Boolean).join(" — ") })),
     [assetAccountsQuery.data],
   );
   const expenseOptions = useMemo(
     () =>
       (expenseAccountsQuery.data ?? [])
         .filter((a) => a && a.is_group !== true)
-        .map((a) => ({ value: Number(a.id), label: [a.code, a.name].filter(Boolean).join(" — ") }))
+        .map((a) => ({ value: toId(a.id), label: [a.code, a.name].filter(Boolean).join(" — ") }))
         .concat(
           (clearingQuery.data ?? [])
             .filter((a) => a && Array.isArray(a.roles) && a.roles.includes("landed_cost_clearing"))
-            .map((a) => ({ value: Number(a.id), label: `${[a.code, a.name].filter(Boolean).join(" — ")} (${t("landedCostClearing")})` })),
+            .map((a) => ({ value: toId(a.id), label: `${[a.code, a.name].filter(Boolean).join(" — ")} (${t("landedCostClearing")})` })),
         ),
     [expenseAccountsQuery.data, clearingQuery.data, t],
   );
   const vatGroups = useMemo(() => (Array.isArray(vatQuery.data) ? vatQuery.data : []), [vatQuery.data]);
   const vatOptions = useMemo(
-    () => vatGroups.map((v) => ({ value: Number(v.id), label: `${v.name ?? v.abrv} (${Number(v.percentage ?? 0)}%)` })),
+    () => vatGroups.map((v) => ({ value: toId(v.id), label: `${v.name ?? v.abrv} (${Number(v.percentage ?? 0)}%)` })),
     [vatGroups],
   );
 
   const linesWatch = Form.useWatch("lines", { form, preserve: true });
   const cashId = Form.useWatch("cash_bank_account_id", form);
-  const cashAccount = cashAccounts.find((a) => Number(a.id) === Number(cashId));
+  const cashAccount = cashAccounts.find((a) => toId(a.id) === toId(cashId));
   // The voucher is paid in the paid-from account's currency.
   const currencyMark = String(cashAccount?.currency_symbol || cashAccount?.currency_code || "").trim();
   const totals = useMemo(() => {
@@ -94,7 +95,7 @@ export default function ExpenseVoucherDrawerForm({ form, readOnly, t }) {
     let tax = 0;
     for (const line of Array.isArray(linesWatch) ? linesWatch : []) {
       const amount = Number(line?.amount) || 0;
-      const vat = vatGroups.find((v) => Number(v.id) === Number(line?.vat_group_id));
+      const vat = vatGroups.find((v) => toId(v.id) === toId(line?.vat_group_id));
       subtotal += amount;
       tax += vat ? (amount * Number(vat.percentage ?? 0)) / 100 : 0;
     }

@@ -17,6 +17,7 @@
 import { RESTAURANT_FEATURES } from "@/lib/business-profile";
 import { normalizeHexColor } from "@/lib/drawer/normalizeHexColor";
 import { ITEM_TYPE_FLAG_DEFAULTS } from "./itemDrawerConstants";
+import { toId } from "@/shared/utils/id";
 
 /** Matches backend RecipeRules allowed / disallowed ingredient types. */
 const RECIPE_INGREDIENT_TYPE_CODES = new Set(["INGREDIENT", "INVENTORY", "PRODUCE"]);
@@ -123,12 +124,12 @@ export function itemFormValuesToPayload(values) {
       values.allow_sale !== false && values.is_scale_item === true && values.shelf_life_days != null && values.shelf_life_days !== ""
         ? Number(values.shelf_life_days)
         : null,
-    item_type_id: Number(values.item_type_id),
+    item_type_id: toId(values.item_type_id),
     make_on_sale: values.make_on_sale === true,
     return_default: values.return_default === "restock" || values.return_default === "waste" ? values.return_default : null,
     category_id: optionalRelationId(values.category_id),
-    brand_id: values.brand_id != null && values.brand_id !== "" ? Number(values.brand_id) : null,
-    unit_group_id: Number(values.unit_group_id),
+    brand_id: values.brand_id != null && values.brand_id !== "" ? toId(values.brand_id) : null,
+    unit_group_id: toId(values.unit_group_id),
     vat_group_id: optionalRelationId(values.vat_group_id),
     description: values.description ? String(values.description).trim() : null,
     ticket_name: values.allow_sale === true && values.ticket_name ? String(values.ticket_name).trim() : null,
@@ -164,7 +165,7 @@ export function itemFormValuesToPayload(values) {
     is_landed_cost: values.track_inventory !== true && values.is_fixed_asset !== true && values.is_landed_cost === true,
     is_fixed_asset: values.track_inventory !== true && values.is_landed_cost !== true && values.is_fixed_asset === true,
     fixed_asset_category_id: values.track_inventory !== true && values.is_fixed_asset === true && values.fixed_asset_category_id != null
-      ? Number(values.fixed_asset_category_id)
+      ? toId(values.fixed_asset_category_id)
       : null,
     weight: optionalMeasure(values.weight),
     volume: optionalMeasure(values.volume),

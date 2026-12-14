@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 export const ITEM_ATTRIBUTE_CREATE_SAVE_INTENT_KEY = "itemAttributeDrawer:createSaveIntent";
 export const ITEM_ATTRIBUTE_CREATE_SAVE_INTENT_EVENT = "itemAttributeDrawer:createSaveIntent:change";
 
@@ -27,7 +28,7 @@ export function itemAttributeFormValuesToPayload(values) {
     values: rows
       .filter((row) => row && (text(row.code) || text(row.name)))
       .map((row, index) => ({
-        ...(row.id != null ? { id: Number(row.id) } : {}),
+        ...(row.id != null ? { id: toId(row.id) } : {}),
         code: text(row.code).toUpperCase(),
         name: text(row.name),
         sort_order: index,

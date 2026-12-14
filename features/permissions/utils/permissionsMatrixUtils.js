@@ -1,4 +1,5 @@
 import { isOwnerRoleName } from "@/features/roles/index";
+import { toId, isId } from "@/shared/utils/id";
 
 /** @typedef {"can_view" | "can_add" | "can_edit" | "can_delete" | "can_import" | "can_export" | "can_reverse" | "can_reopen" | "can_print"} PermFlag */
 /** @typedef {"view" | "add" | "edit" | "delete" | "import" | "export" | "reverse" | "reopen" | "print"} PermAction */
@@ -79,9 +80,9 @@ export function rowAllowsFlag(row, flag) {
 export function normalizeCatalogRow(catalogRow) {
   if (!catalogRow || typeof catalogRow !== "object") return null;
   const row = /** @type {Record<string, unknown>} */ (catalogRow);
-  const id = Number(row.id);
+  const id = toId(row.id);
   const key = typeof row.resource_key === "string" ? row.resource_key : "";
-  if (!Number.isFinite(id) || !key) return null;
+  if (!isId(id) || !key) return null;
   return {
     permission_id: id,
     resource_key: key,
@@ -138,8 +139,8 @@ export function buildMatrixRows(catalog, rolePermissions) {
     for (const item of rolePermissions) {
       if (!item || typeof item !== "object") continue;
       const row = /** @type {Record<string, unknown>} */ (item);
-      const pid = Number(row.permission_id);
-      if (Number.isFinite(pid)) byId.set(pid, row);
+      const pid = toId(row.permission_id);
+      if (isId(pid)) byId.set(pid, row);
     }
   }
 
@@ -177,7 +178,7 @@ export function areMatrixRowsEqual(a, b) {
   for (let i = 0; i < a.length; i += 1) {
     const left = a[i];
     const right = b[i];
-    if (Number(left.permission_id) !== Number(right.permission_id)) return false;
+    if (toId(left.permission_id) !== toId(right.permission_id)) return false;
     for (const flag of PERM_FLAGS) {
       if (Boolean(left[flag]) !== Boolean(right[flag])) return false;
     }
@@ -308,7 +309,7 @@ export function columnCheckState(rows, flag) {
  */
 export function matrixRowsToPayload(rows) {
   return rows.map((row) => ({
-    permission_id: Number(row.permission_id),
+    permission_id: toId(row.permission_id),
     can_view: rowAllowsFlag(row, "can_view") && Boolean(row.can_view),
     can_add: rowAllowsFlag(row, "can_add") && Boolean(row.can_add),
     can_edit: rowAllowsFlag(row, "can_edit") && Boolean(row.can_edit),
@@ -331,11 +332,11 @@ export function pickDefaultRoleId(roles) {
   const pool = active.length ? active : list;
 
   const admin = pool.find((r) => String(r?.name ?? "").trim() === "Admin");
-  if (admin?.id != null) return Number(admin.id);
+  if (admin?.id != null) return toId(admin.id);
 
   const editable = pool.find((r) => !isOwnerRoleName(r?.name));
-  if (editable?.id != null) return Number(editable.id);
+  if (editable?.id != null) return toId(editable.id);
 
-  if (pool[0]?.id != null) return Number(pool[0].id);
+  if (pool[0]?.id != null) return toId(pool[0].id);
   return null;
 }

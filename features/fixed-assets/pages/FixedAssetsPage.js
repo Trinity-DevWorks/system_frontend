@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { Suspense, useMemo, useState } from "react";
 import { useFixedAssetActions } from "../components/FixedAssetActions";
 import FixedAssetStatusTag from "../components/FixedAssetStatusTag";
+import { toId } from "@/shared/utils/id";
 
 export const FIXED_ASSETS_QUERY_KEY = /** @type {const} */ (["tenant", "fixed-assets"]);
 const STATUSES = ["draft", "active", "fully_depreciated", "disposed"];
@@ -130,8 +131,8 @@ function FixedAssetsTable() {
     [t, settings.primaryCurrencySymbol, access.canEdit, access.canDelete, openViewDrawer, openEditDrawer, assetActions.menuItems],
   );
 
-  const categoryOptions = (categories.data?.rows ?? []).map((row) => ({ value: Number(row.id), label: row.name }));
-  const branchOptions = accessibleBranches.map((row) => ({ value: Number(row.id), label: String(row.name ?? row.id) }));
+  const categoryOptions = (categories.data?.rows ?? []).map((row) => ({ value: toId(row.id), label: row.name }));
+  const branchOptions = accessibleBranches.map((row) => ({ value: toId(row.id), label: String(row.name ?? row.id) }));
   const showBranchFilter = branchOptions.length > 1;
 
   const filterSummary = useMemo(() => {

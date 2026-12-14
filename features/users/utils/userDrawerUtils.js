@@ -1,3 +1,4 @@
+import { toId, isId } from "@/shared/utils/id";
 /*
  * Plain helper functions and small constants for the user drawer (no React).
  */
@@ -21,10 +22,10 @@ function branchAssignmentsEqual(left, right) {
   const normalize = (value) =>
     [...(Array.isArray(value) ? value : [])]
       .map((row) => ({
-        branch_id: Number(/** @type {{ branch_id?: unknown }} */ (row)?.branch_id),
-        role_id: Number(/** @type {{ role_id?: unknown }} */ (row)?.role_id),
+        branch_id: toId(/** @type {{ branch_id?: unknown }} */ (row)?.branch_id),
+        role_id: toId(/** @type {{ role_id?: unknown }} */ (row)?.role_id),
       }))
-      .filter((row) => !Number.isNaN(row.branch_id) && !Number.isNaN(row.role_id))
+      .filter((row) => !!isId(row.branch_id) && !!isId(row.role_id))
       .sort((a, b) => a.branch_id - b.branch_id || a.role_id - b.role_id);
 
   const a = normalize(left);
@@ -51,9 +52,9 @@ export function normalizeBranchAssignments(assignments) {
   const byBranch = new Map();
   for (const row of assignments) {
     if (!row || typeof row !== "object") continue;
-    const branchId = Number(/** @type {{ branch_id?: unknown }} */ (row).branch_id);
-    const roleId = Number(/** @type {{ role_id?: unknown }} */ (row).role_id);
-    if (Number.isNaN(branchId) || Number.isNaN(roleId)) continue;
+    const branchId = toId(/** @type {{ branch_id?: unknown }} */ (row).branch_id);
+    const roleId = toId(/** @type {{ role_id?: unknown }} */ (row).role_id);
+    if (!isId(branchId) || !isId(roleId)) continue;
     byBranch.set(branchId, { branch_id: branchId, role_id: roleId });
   }
   return [...byBranch.values()].sort((a, b) => a.branch_id - b.branch_id);
@@ -97,7 +98,7 @@ export function requiredFieldsValid(name, email, branchAssignments, mode, passwo
 
   const assignments = normalizeBranchAssignments(branchAssignments);
   if (assignments.length < 1) return false;
-  if (assignments.some((row) => row.role_id == null || Number.isNaN(Number(row.role_id)))) return false;
+  if (assignments.some((row) => row.role_id == null || !isId(row.role_id))) return false;
 
   const pwd = String(password ?? "");
   const confirm = String(passwordConfirmation ?? "");

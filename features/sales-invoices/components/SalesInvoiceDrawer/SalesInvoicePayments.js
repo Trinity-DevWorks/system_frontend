@@ -3,6 +3,7 @@
 import { formatTenantDate, formatTenantMoneyWithSymbol } from "@/lib/tenant-format";
 import { Button, Tag, Typography } from "antd";
 import { useTranslations } from "next-intl";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Payments of a posted invoice. Those taken with the sale live on the invoice itself (no receipt);
@@ -33,7 +34,7 @@ export default function SalesInvoicePayments({
   const ownAmount = (p) => {
     // Credit rows show what is still applied (credit taken back when its source was reversed).
     if (p.kind === "credit") return money(p.applied_amount ?? p.amount);
-    const foreign = p.currency_id != null && invoiceCurrencyId != null && Number(p.currency_id) !== Number(invoiceCurrencyId);
+    const foreign = p.currency_id != null && invoiceCurrencyId != null && toId(p.currency_id) !== toId(invoiceCurrencyId);
     return foreign ? `${formatTenantMoneyWithSymbol(p.amount, "")} ${p.currency_code ?? ""}`.trim() : money(p.amount);
   };
 

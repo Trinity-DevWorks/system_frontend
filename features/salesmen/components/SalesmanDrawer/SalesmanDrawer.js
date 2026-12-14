@@ -33,6 +33,7 @@ import {
   resolveDefaultCreateBranchId,
   toSalesmanCacheRow,
 } from "../../utils/salesmanDrawerUtils";
+import { toId, isId } from "@/shared/utils/id";
 import { SALESMEN_LIST_QUERY_KEY } from "../../queries/salesmenQueryKeys";
 import { BRANCHES_LIST_QUERY_KEY } from "@/features/branches";
 import { WAREHOUSES_LIST_QUERY_KEY } from "@/features/warehouses";
@@ -121,7 +122,7 @@ export default function SalesmanDrawer({
     return list
       .filter((row) => row && typeof row === "object" && row.is_active !== false)
       .map((row) => ({
-        value: Number(row.id),
+        value: toId(row.id),
         label: String(row.name ?? row.id),
       }));
   }, [branchesQuery.data]);
@@ -138,17 +139,17 @@ export default function SalesmanDrawer({
 
   const warehouseOptions = useMemo(() => {
     const list = Array.isArray(warehousesQuery.data) ? warehousesQuery.data : [];
-    const branchId = branchIdWatch == null || branchIdWatch === "" ? null : Number(branchIdWatch);
+    const branchId = branchIdWatch == null || branchIdWatch === "" ? null : toId(branchIdWatch);
     return list
       .filter((row) => {
         if (!row || typeof row !== "object") return false;
         if (row.is_active === false) return false;
         if (branchId == null) return false;
-        const whBranchId = row.branch_id == null || row.branch_id === "" ? null : Number(row.branch_id);
+        const whBranchId = row.branch_id == null || row.branch_id === "" ? null : toId(row.branch_id);
         return whBranchId == null || whBranchId === branchId;
       })
       .map((row) => ({
-        value: Number(row.id),
+        value: toId(row.id),
         label: String(row.name ?? row.id),
       }));
   }, [warehousesQuery.data, branchIdWatch]);
@@ -182,8 +183,8 @@ export default function SalesmanDrawer({
         r.commission_value != null && r.commission_value !== "" ? Number(r.commission_value) : undefined,
       target_amount: r.target_amount != null && r.target_amount !== "" ? Number(r.target_amount) : undefined,
       hire_date: hire ? dayjs(String(hire).slice(0, 10)) : null,
-      branch_id: r.branch_id == null ? undefined : Number(r.branch_id),
-      warehouse_id: r.warehouse_id == null ? undefined : Number(r.warehouse_id),
+      branch_id: r.branch_id == null ? undefined : toId(r.branch_id),
+      warehouse_id: r.warehouse_id == null ? undefined : toId(r.warehouse_id),
       user_id: r.user_id == null ? undefined : String(r.user_id),
       is_active: Boolean(r.is_active),
       notes: r.notes ?? "",
@@ -212,11 +213,11 @@ export default function SalesmanDrawer({
           ? tableSeedRecord
           : null;
     if (row == null || row.warehouse_id == null || row.warehouse_id === "") return null;
-    const recordBranch = row.branch_id == null || row.branch_id === "" ? null : Number(row.branch_id);
-    const currentBranch = branchIdWatch == null || branchIdWatch === "" ? null : Number(branchIdWatch);
+    const recordBranch = row.branch_id == null || row.branch_id === "" ? null : toId(row.branch_id);
+    const currentBranch = branchIdWatch == null || branchIdWatch === "" ? null : toId(branchIdWatch);
     if (currentBranch != null && recordBranch != null && currentBranch !== recordBranch) return null;
-    const id = Number(row.warehouse_id);
-    if (!Number.isFinite(id)) return null;
+    const id = toId(row.warehouse_id);
+    if (!isId(id)) return null;
     return { value: id, label: String(row.warehouse_name ?? id) };
   }, [mode, detailQuery.data, tableSeedMatches, tableSeedRecord, branchIdWatch]);
 

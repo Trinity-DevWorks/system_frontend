@@ -17,6 +17,7 @@ import {
   stockFilterFieldRowClassName,
   useStockTableFilters,
 } from "../components/StockTableFilters/StockTableFilters";
+import { toId } from "@/shared/utils/id";
 import { STOCK_MOVEMENT_TYPE_VALUES } from "../utils/stockMovementTypes";
 import { getStockMovementTypeLabel } from "../utils/stockMovementTypes";
 import {
@@ -68,7 +69,7 @@ function StockMovementsTable() {
       type_label: getStockMovementTypeLabel(t, row?.type),
     }));
     if (viewMode !== "warehouse") return mapped;
-    return [...mapped].sort((a, b) => Number(a.warehouse_id ?? 0) - Number(b.warehouse_id ?? 0));
+    return [...mapped].sort((a, b) => String(a.warehouse_id ?? "").localeCompare(String(b.warehouse_id ?? "")));
   }, [rawTableData, t, viewMode]);
 
   const warehouseFilterOptions = useMemo(

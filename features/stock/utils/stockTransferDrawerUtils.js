@@ -3,6 +3,7 @@
  */
 
 import { normalizeEntityId } from "@/lib/entityId";
+import { toId } from "@/shared/utils/id";
 
 /** Select value when the line uses the item's base UOM (API omits item_uom_id). */
 export const STOCK_TRANSFER_BASE_UOM = "__stock_transfer_base_uom__";
@@ -66,15 +67,15 @@ export function mapTransferRecordToForm(record) {
  */
 export function mapTransferLinesFromApi(lines) {
   return (lines ?? []).map((line) => ({
-    id: line.id != null ? Number(line.id) : undefined,
+    id: line.id != null ? toId(line.id) : undefined,
     item_id: normalizeEntityId(line.item_id) ?? undefined,
     quantity: line.quantity != null ? Number(line.quantity) : undefined,
     received_quantity: line.received_quantity != null ? Number(line.received_quantity) : undefined,
     open_quantity: line.open_quantity != null ? Number(line.open_quantity) : undefined,
     returned_quantity: line.returned_quantity != null ? Number(line.returned_quantity) : undefined,
     written_off_quantity: line.written_off_quantity != null ? Number(line.written_off_quantity) : undefined,
-    item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : STOCK_TRANSFER_BASE_UOM,
-    lot_id: line.lot_id != null ? Number(line.lot_id) : undefined,
+    item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : STOCK_TRANSFER_BASE_UOM,
+    lot_id: line.lot_id != null ? toId(line.lot_id) : undefined,
     track_lots: Boolean(line.item?.track_lots || line.lot_id != null),
     track_serials: Boolean(line.item?.track_serials),
     serial_numbers: Array.isArray(line.serial_numbers) ? line.serial_numbers.map(String) : [],
@@ -104,7 +105,7 @@ export function getValidTransferLines(lines) {
         quantity: Number(line.quantity),
       };
       if (line.lot_id != null && line.lot_id !== "") {
-        row.lot_id = Number(line.lot_id);
+        row.lot_id = toId(line.lot_id);
       }
       if (line.track_serials) {
         row.serial_numbers = Array.isArray(line.serial_numbers) ? line.serial_numbers : [];
@@ -113,7 +114,7 @@ export function getValidTransferLines(lines) {
         line.item_uom_id != null &&
         line.item_uom_id !== STOCK_TRANSFER_BASE_UOM
       ) {
-        row.item_uom_id = Number(line.item_uom_id);
+        row.item_uom_id = toId(line.item_uom_id);
       }
       const notes = typeof line.notes === "string" ? line.notes.trim() : "";
       if (notes) row.notes = notes;
@@ -183,7 +184,7 @@ export function isTransferHeaderDirtyVsBaseline(form, baseline) {
  */
 export function transferWarehousesAreDistinct(fromId, toId) {
   if (fromId == null || toId == null) return true;
-  return Number(fromId) !== Number(toId);
+  return toId(fromId) !== toId(toId);
 }
 
 /**

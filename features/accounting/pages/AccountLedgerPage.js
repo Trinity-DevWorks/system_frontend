@@ -19,6 +19,7 @@ import { downloadAccountLedger, fetchAccountLedger, fetchAccounts } from "../api
 import { SOURCE_DOCUMENT_FEATURE, accountDisplayName, accountLabel, sourceDocumentRecordId } from "../accountingUtils";
 import { ACCOUNTING_REPORTS_QUERY_KEY, ACCOUNTS_QUERY_KEY } from "../queries/accountingQueryKeys";
 import { useReportBranch } from "../useReportBranch";
+import { toId, isId } from "@/shared/utils/id";
 
 /** @param {string | null} value */
 function parseDate(value) {
@@ -66,7 +67,7 @@ function AccountLedgerTable() {
     staleTime: QUERY_STALE_TIME.catalog,
   });
   const accountOptions = useMemo(
-    () => (accountsQuery.data ?? []).map((account) => ({ value: Number(account.id), label: accountLabel(account, locale) })),
+    () => (accountsQuery.data ?? []).map((account) => ({ value: toId(account.id), label: accountLabel(account, locale) })),
     [accountsQuery.data, locale],
   );
 
@@ -212,8 +213,8 @@ function AccountLedgerTable() {
                   onChange={(value) => setParams({ branch: value ? String(value) : undefined })}
                   options={accessibleBranches
                     .map((branch) => {
-                      const id = Number(branch.id);
-                      if (!Number.isFinite(id)) return null;
+                      const id = toId(branch.id);
+                      if (!isId(id)) return null;
                       return { value: id, label: String(branch.name ?? id) };
                     })
                     .filter(Boolean)}

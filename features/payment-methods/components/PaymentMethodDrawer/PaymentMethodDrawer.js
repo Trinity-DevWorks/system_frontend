@@ -24,6 +24,7 @@ import {
   requiredFieldsValid,
   toPaymentMethodCacheRow,
 } from "../../utils/paymentMethodDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { PAYMENT_METHODS_LIST_QUERY_KEY } from "../../queries/paymentMethodsQueryKeys";
 
 const PAYMENT_METHOD_DETAIL_QUERY_PREFIX = /** @type {const} */ (PAYMENT_METHODS_LIST_QUERY_KEY);
@@ -87,7 +88,7 @@ export default function PaymentMethodDrawer({
   const currencyOptions = useMemo(
     () =>
       (Array.isArray(currencies) ? currencies : []).map((c) => ({
-        value: Number(c.id),
+        value: toId(c.id),
         label: `${c.code ?? ""} — ${c.name ?? ""}`.trim() || String(c.id),
       })),
     [currencies],
@@ -100,12 +101,12 @@ export default function PaymentMethodDrawer({
       name: r.name,
       type: String(r.type ?? "cash"),
       provider: r.provider ?? "",
-      currency_id: r.currency_id == null ? undefined : Number(r.currency_id),
+      currency_id: r.currency_id == null ? undefined : toId(r.currency_id),
       requires_reference: Boolean(r.requires_reference),
       supports_change: Boolean(r.supports_change),
       is_default: Boolean(r.is_default),
       cash_bank_account_ids: Array.isArray(r.cash_bank_accounts)
-        ? r.cash_bank_accounts.map((row) => Number(row.cash_bank_account_id))
+        ? r.cash_bank_accounts.map((row) => toId(row.cash_bank_account_id))
         : [],
       is_active: Boolean(r.is_active),
       notes: r.notes ?? "",

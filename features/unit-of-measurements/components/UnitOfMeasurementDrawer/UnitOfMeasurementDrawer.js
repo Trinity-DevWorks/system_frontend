@@ -24,6 +24,7 @@ import {
   requiredFieldsValid,
   toUnitOfMeasurementCacheRow,
 } from "../../utils/unitOfMeasurementDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { useUnitOfMeasurementDrawerMutations } from "../../queries/useUnitOfMeasurementMutations";
 import { UNIT_OF_MEASUREMENTS_LIST_QUERY_KEY } from "../../queries/unitOfMeasurementsQueryKeys";
 
@@ -119,12 +120,7 @@ export default function UnitOfMeasurementDrawer({
   const decimalPlacesWatch = Form.useWatch("decimal_places", form);
 
   const canSubmitRequired = useMemo(() => {
-    const groupId =
-      typeof unitGroupIdWatch === "number"
-        ? unitGroupIdWatch
-        : unitGroupIdWatch != null
-          ? Number(unitGroupIdWatch)
-          : undefined;
+    const groupId = unitGroupIdWatch != null ? toId(unitGroupIdWatch) : undefined;
     const code = typeof codeWatch === "string" ? codeWatch : "";
     const name = typeof nameWatch === "string" ? nameWatch : "";
     return requiredFieldsValid(groupId, code, name, decimalPlacesWatch);

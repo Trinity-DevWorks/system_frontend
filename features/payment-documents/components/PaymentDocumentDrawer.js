@@ -17,6 +17,7 @@ import {
   rateFromPrimary,
   roundCashAmount,
 } from "@/lib/currency/documentExchangeRate";
+import { toId } from "@/shared/utils/id";
 import { formatExchangeRate } from "@/shared/components/lines-grid/LinePriceInput";
 import { dayjsDatePattern, formatTenantDate, formatTenantDateTime, formatTenantMoney } from "@/lib/tenant-format";
 import ResourceCrudDrawer from "@/shared/components/resource-drawer/ResourceCrudDrawer";
@@ -218,7 +219,7 @@ export default function PaymentDocumentDrawer({
   );
   const fillCashAccount = useCallback(
     (methodId, nextCurrencyId) => {
-      const method = (Array.isArray(methodsQuery.data) ? methodsQuery.data : []).find((m) => Number(m?.id) === Number(methodId));
+      const method = (Array.isArray(methodsQuery.data) ? methodsQuery.data : []).find((m) => toId(m?.id) === toId(methodId));
       form.setFieldValue("cash_bank_account_id", defaultPaymentAccountId(method, cashAccounts, documentBranchId, nextCurrencyId));
     },
     [cashAccounts, documentBranchId, form, methodsQuery.data],
@@ -255,14 +256,14 @@ export default function PaymentDocumentDrawer({
   const allowCredit = Boolean(config.allowCredit);
   const chequeTracking = Boolean(config.chequeTracking);
 
-  const selectedMethod = methodOptions.find((row) => Number(row.value) === Number(paymentMethodId));
+  const selectedMethod = methodOptions.find((row) => Number(row.value) === toId(paymentMethodId));
   const exchangeRateLocked =
     currencyId == null ||
     settings.primaryCurrencyId == null ||
-    Number(currencyId) === Number(settings.primaryCurrencyId);
+    toId(currencyId) === toId(settings.primaryCurrencyId);
   const exchangeRateWatch = Form.useWatch("exchange_rate", form);
   const currencyCode = (id) => {
-    const row = (currenciesQuery.data ?? []).find((c) => Number(c.id) === Number(id));
+    const row = (currenciesQuery.data ?? []).find((c) => toId(c.id) === toId(id));
     return String(row?.code ?? row?.name ?? "");
   };
   const exchangeRateHelp = exchangeRateLocked
@@ -452,7 +453,7 @@ export default function PaymentDocumentDrawer({
       return;
     }
 
-    const isPrimary = Number(invoiceCurrencyId) === Number(settings.primaryCurrencyId);
+    const isPrimary = toId(invoiceCurrencyId) === toId(settings.primaryCurrencyId);
     const liveRate = isPrimary
       ? 1
       : rateFromPrimary(pairRatesQuery.data ?? [], settings.primaryCurrencyId, invoiceCurrencyId);
@@ -463,7 +464,7 @@ export default function PaymentDocumentDrawer({
       return;
     }
 
-    const currency = (currenciesQuery.data ?? []).find((row) => Number(row.id) === Number(invoiceCurrencyId));
+    const currency = (currenciesQuery.data ?? []).find((row) => toId(row.id) === toId(invoiceCurrencyId));
     const rounded = roundCashAmount(
       openAmount,
       currency?.smallest_unit,
@@ -571,7 +572,7 @@ export default function PaymentDocumentDrawer({
         const loadedCurrency = record?.currency_id;
         const partyChanged =
           String(values[config.partyField] ?? "") !== String(loadedParty ?? "") ||
-          Number(values.currency_id) !== Number(loadedCurrency);
+          toId(values.currency_id) !== Number(loadedCurrency);
         if (partyChanged) {
           await config.api.syncAllocations(id, { allocations: [] });
         }
@@ -688,7 +689,7 @@ export default function PaymentDocumentDrawer({
         .validateFields()
         .then((values) => {
           const paymentCurrency = (currenciesQuery.data ?? []).find(
-            (currency) => Number(currency.id) === Number(values.currency_id),
+            (currency) => toId(currency.id) === toId(values.currency_id),
           );
           const roundedAmount = roundCashAmount(
             values.amount,
@@ -762,7 +763,7 @@ export default function PaymentDocumentDrawer({
   });
 
   const onCurrencyChange = (nextId) => {
-    if (nextId == null || settings.primaryCurrencyId == null || Number(nextId) === Number(settings.primaryCurrencyId)) {
+    if (nextId == null || settings.primaryCurrencyId == null || toId(nextId) === toId(settings.primaryCurrencyId)) {
       form.setFieldValue("exchange_rate", 1);
       return;
     }
@@ -790,7 +791,7 @@ export default function PaymentDocumentDrawer({
   const paymentCap = (invoiceCurrencyId, netToPay, rate, paymentCurrencyId) => {
     const paymentRate = positiveRate(rate ?? form.getFieldValue("exchange_rate")) ?? 1;
     const paymentCurrency = paymentCurrencyId ?? form.getFieldValue("currency_id");
-    const same = Number(invoiceCurrencyId) === Number(paymentCurrency);
+    const same = toId(invoiceCurrencyId) === Number(paymentCurrency);
     const invoiceRate = same
       ? paymentRate
       : rateFromPrimary(pairRatesQuery.data ?? [], settings.primaryCurrencyId, invoiceCurrencyId);
@@ -802,7 +803,7 @@ export default function PaymentDocumentDrawer({
 
   const roundPaymentCash = (amount) => {
     const currency = (currenciesQuery.data ?? []).find(
-      (row) => Number(row.id) === Number(form.getFieldValue("currency_id")),
+      (row) => toId(row.id) === Number(form.getFieldValue("currency_id")),
     );
     return roundCashAmount(amount, currency?.smallest_unit, currency?.round_limit, priceDecimals);
   };

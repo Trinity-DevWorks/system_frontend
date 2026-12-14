@@ -5,6 +5,7 @@
 import dayjs from "dayjs";
 import { formatTenantNumber } from "@/lib/tenant-format";
 import { getTenantFormatSettings } from "@/lib/tenant-format-runtime";
+import { toId } from "@/shared/utils/id";
 
 /** How a charge is split over the receipt lines. */
 export const LANDED_COST_METHODS = ["value", "quantity", "weight", "volume", "manual"];
@@ -62,7 +63,7 @@ export function mapLandedCostReceipts(record) {
 export function mapLandedCostCharges(record) {
   return (record?.charges ?? []).map((c) => ({
     source_type: c.source_type,
-    source_line_id: Number(c.source_line_id),
+    source_line_id: toId(c.source_line_id),
     amount: Number(c.amount),
     method: c.method,
     description: c.description,
@@ -84,7 +85,7 @@ export function mapLandedCostCharges(record) {
 export function chargeFromSource(row) {
   return {
     source_type: row.source_type,
-    source_line_id: Number(row.source_line_id),
+    source_line_id: toId(row.source_line_id),
     amount: Number(row.open_amount),
     // Freight on a purchase invoice usually follows weight; other charges follow value.
     method: row.source_type === "purchase_invoice_line" ? "weight" : "value",
@@ -103,7 +104,7 @@ export function receiptKey(r) {
 
 /** @param {{ source_type: string; source_line_id: number | string }} c */
 export function chargeKey(c) {
-  return `${c.source_type}:${Number(c.source_line_id)}`;
+  return `${c.source_type}:${toId(c.source_line_id)}`;
 }
 
 /**

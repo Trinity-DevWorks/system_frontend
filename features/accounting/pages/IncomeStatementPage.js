@@ -18,6 +18,7 @@ import { Suspense, useCallback, useMemo, useState } from "react";
 import { downloadIncomeStatement, fetchIncomeStatement } from "../api/accounting.api";
 import { ACCOUNTING_REPORTS_QUERY_KEY } from "../queries/accountingQueryKeys";
 import { useReportBranch } from "../useReportBranch";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * @param {unknown} value
@@ -202,8 +203,8 @@ function IncomeStatementTable() {
 
   const branchOptions = accessibleBranches
     .map((branch) => {
-      const id = Number(branch.id);
-      if (!Number.isFinite(id)) return null;
+      const id = toId(branch.id);
+      if (!isId(id)) return null;
       return { value: id, label: String(branch.name ?? id) };
     })
     .filter(Boolean);

@@ -7,6 +7,7 @@ import { Button, DatePicker, Form, Input, Select, Tag, Tooltip, Typography } fro
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { openingTotalsByCurrency } from "../openingDocumentsUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Old open balances of a customer or supplier, one row per old invoice / credit.
@@ -28,7 +29,7 @@ export default function OpeningDocumentsSection({ form, party, readOnly, currenc
   const currencyOptions = list
     .filter((c) => c && c.is_active !== false)
     .map((c) => ({ value: c.id, label: `${c.code ?? c.id} — ${c.name ?? ""}` }));
-  const currencyCode = (id) => list.find((c) => Number(c?.id) === Number(id))?.code ?? "";
+  const currencyCode = (id) => list.find((c) => toId(c?.id) === toId(id))?.code ?? "";
   const primaryId = list.find((c) => c?.is_primary)?.id;
   const totals = [...openingTotalsByCurrency(rows).entries()];
 

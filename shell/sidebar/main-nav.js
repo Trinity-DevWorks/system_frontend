@@ -1,4 +1,5 @@
 import { FEATURES, NAV_SECTIONS } from "@/features/registry";
+import { isLocalInstall } from "@/lib/runtime-config";
 import { hasAllModules } from "@/lib/tenant-modules";
 
 /**
@@ -116,7 +117,10 @@ export function buildMainNavItems(t, options = {}) {
   const items = [];
 
   for (const section of sections) {
-    const pages = features.filter((f) => f.section === section.id && f.nav !== false);
+    const localInstall = isLocalInstall();
+    const pages = features.filter(
+      (f) => f.section === section.id && f.nav !== false && (!f.localInstallOnly || localInstall),
+    );
     if (!pages.length) continue;
 
     if (section.leaf) {

@@ -19,6 +19,7 @@ import {
   ImportOutlined,
   InfoCircleOutlined,
 } from "@ant-design/icons";
+import { toId } from "@/shared/utils/id";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -232,7 +233,7 @@ export default function BudgetDrawer({
     }
     const lines = Object.entries(edits).map(([key, amount]) => {
       const [accountId, month] = key.split("|");
-      return { account_id: Number(accountId), period_month: month, amount };
+      return { account_id: toId(accountId), period_month: month, amount };
     });
     if (lines.length && currentId)
       await saveBudgetLines(String(currentId), lines);
@@ -578,7 +579,7 @@ export default function BudgetDrawer({
   ) : null;
 
   const branchOptions = accessibleBranches.map((b) => ({
-    value: Number(b.id),
+    value: toId(b.id),
     label: b.name,
   }));
   const title = creating

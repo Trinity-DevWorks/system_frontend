@@ -35,6 +35,7 @@ import {
   reverseJournalEntry,
   updateJournalEntry,
 } from "../api/accounting.api";
+import { toId } from "@/shared/utils/id";
 import {
   SOURCE_DOCUMENT_FEATURE,
   sourceDocumentRecordId,
@@ -79,7 +80,7 @@ function lineFromRecord(line) {
   const credit = Number(line.credit ?? 0);
   return {
     key: String(line.id),
-    account_id: Number(line.account_id),
+    account_id: toId(line.account_id),
     description: String(line.description ?? ""),
     debit: debit > 0 ? debit : null,
     credit: credit > 0 ? credit : null,

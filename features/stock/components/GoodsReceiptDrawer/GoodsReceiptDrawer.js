@@ -33,6 +33,7 @@ import {
   mapGrnLinesFromApi,
   mapGrnRecordToForm,
 } from "../../utils/goodsReceiptDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { useGoodsReceiptDrawerData } from "../../queries/useGoodsReceiptDrawerData";
 import { useGoodsReceiptDrawerMutations } from "../../queries/useGoodsReceiptDrawerMutations";
 
@@ -104,7 +105,7 @@ export default function GoodsReceiptDrawer({
       setLoadedNumber(typeof record.grn_number === "string" ? record.grn_number : null);
       setLoadedWarehouseName(record.warehouse?.name ?? null);
       setLoadedSupplierName(record.supplier?.name ?? record.purchase_order?.supplier?.name ?? null);
-      setLoadedWarehouseId(record.warehouse_id != null ? Number(record.warehouse_id) : undefined);
+      setLoadedWarehouseId(record.warehouse_id != null ? toId(record.warehouse_id) : undefined);
       setLoadedPoNumber(
         typeof record.purchase_order?.po_number === "string" ? record.purchase_order.po_number : null,
       );
@@ -159,7 +160,7 @@ export default function GoodsReceiptDrawer({
       setLoadedWarehouseName(seed.warehouseName);
       setLoadedSupplierName(seed.supplierName);
       setLoadedWarehouseId(
-        seed.header.warehouse_id != null ? Number(seed.header.warehouse_id) : undefined,
+        seed.header.warehouse_id != null ? toId(seed.header.warehouse_id) : undefined,
       );
       setLoadedPoNumber(seed.purchaseOrderNumber);
       syncBaselineFromFormFields();
@@ -231,7 +232,7 @@ export default function GoodsReceiptDrawer({
     loadCatalogs: open && !readOnly && !hasPurchaseOrder,
   });
   const effectiveWarehouseId =
-    watchedWarehouseId != null ? Number(watchedWarehouseId) : loadedWarehouseId;
+    watchedWarehouseId != null ? toId(watchedWarehouseId) : loadedWarehouseId;
   const purchaseOrderOptions = useMemo(() => {
     const options = drawerData.purchaseOrderOptions;
     if (!hasPurchaseOrder || loadedPoNumber == null) return options;

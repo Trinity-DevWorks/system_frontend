@@ -9,6 +9,7 @@ import { AUTH_ME_QUERY_KEY, useAuthMe } from "@/lib/auth-me";
 import {
   applyApiFieldErrors,
 } from "@/lib/drawer/applyApiFieldErrors";
+import { toId } from "@/shared/utils/id";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { updateAuthMe } from "@/lib/api/authMe";
 import { EditOutlined } from "@ant-design/icons";
@@ -36,7 +37,7 @@ function meToFormValues(me) {
     phone: typeof me.phone === "string" ? me.phone : "",
     preferred_branch_id:
       me.preferred_branch_id != null && me.preferred_branch_id !== ""
-        ? Number(me.preferred_branch_id)
+        ? toId(me.preferred_branch_id)
         : null,
     password: "",
     password_confirmation: "",
@@ -72,7 +73,7 @@ export default function ProfilePage() {
     return branches
       .filter((b) => b && typeof b === "object")
       .map((b) => ({
-        value: Number(/** @type {{ id?: unknown }} */ (b).id),
+        value: toId(/** @type {{ id?: unknown }} */ (b).id),
         label:
           typeof /** @type {{ name?: unknown }} */ (b).name === "string"
             ? /** @type {{ name: string }} */ (b).name
@@ -132,7 +133,7 @@ export default function ProfilePage() {
         phone: emptyToNull(values.phone),
         preferred_branch_id:
           values.preferred_branch_id != null && values.preferred_branch_id !== ""
-            ? Number(values.preferred_branch_id)
+            ? toId(values.preferred_branch_id)
             : null,
       };
       const pwd = String(values.password ?? "");

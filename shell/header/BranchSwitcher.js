@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Dropdown } from "antd";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * Active company + branch context, shown as a header chip.
@@ -60,7 +61,7 @@ export default function BranchSwitcher({ companyName = "" }) {
         : String(b.name ?? b.id);
     const inactive = b.is_active === false;
     return {
-      value: Number(b.id),
+      value: toId(b.id),
       name: String(b.name ?? b.id),
       label: inactive ? `${base} — ${t("branchInactive")}` : base,
       disabled: inactive,
@@ -69,7 +70,7 @@ export default function BranchSwitcher({ companyName = "" }) {
 
   const activeId =
     contextQuery.data?.active_branch_id != null
-      ? Number(contextQuery.data.active_branch_id)
+      ? toId(contextQuery.data.active_branch_id)
       : undefined;
 
   const switchMutation = useMutation({
@@ -89,7 +90,7 @@ export default function BranchSwitcher({ companyName = "" }) {
 
   const selectBranch = (value) => {
     const id = Number(value);
-    if (!Number.isFinite(id) || id === activeId) return;
+    if (!isId(id) || id === activeId) return;
     const opt = options.find((o) => o.value === id);
     if (opt?.disabled) return;
     switchMutation.mutate(id);
@@ -135,7 +136,7 @@ export default function BranchSwitcher({ companyName = "" }) {
           disabled: o.disabled,
         })),
         selectable: true,
-        selectedKeys: Number.isFinite(activeId) ? [String(activeId)] : [],
+        selectedKeys: isId(activeId) ? [String(activeId)] : [],
         onClick: ({ key }) => selectBranch(key),
       }}
       trigger={["click"]}

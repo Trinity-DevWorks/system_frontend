@@ -22,6 +22,7 @@ import {
   fetchCustomerAging,
   fetchSupplierAging,
 } from "../api/reports.api";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * @param {unknown} value
@@ -159,8 +160,8 @@ function AgingReportTable({ kind }) {
 
   const branchOptions = accessibleBranches
     .map((branch) => {
-      const id = Number(branch.id);
-      if (!Number.isFinite(id)) return null;
+      const id = toId(branch.id);
+      if (!isId(id)) return null;
       return { value: id, label: String(branch.name ?? id) };
     })
     .filter(Boolean);

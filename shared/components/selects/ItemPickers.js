@@ -6,6 +6,7 @@ import { SERVER_SEARCH_PAGE_SIZE } from "@/shared/components/selects/ServerSearc
 import { useQuery } from "@tanstack/react-query";
 import { Select } from "antd";
 import { useMemo } from "react";
+import { toId } from "@/shared/utils/id";
 
 export const SALE_ITEM_OPTIONS_QUERY_KEY = /** @type {const} */ (["tenant", "items", "sale-options"]);
 
@@ -48,7 +49,7 @@ export function ItemUomSelect({ itemId, value, onChange, disabled, placeholder }
     const uoms = Array.isArray(query.data?.item_uoms) ? query.data.item_uoms : [];
     return uoms.map((u) => {
       const row = /** @type {Record<string, any>} */ (u);
-      return { value: Number(row.id), factor: Number(row.conversion_factor) || 1, label: row.uom?.name ?? row.uom?.code ?? String(row.id) };
+      return { value: toId(row.id), factor: Number(row.conversion_factor) || 1, label: row.uom?.name ?? row.uom?.code ?? String(row.id) };
     });
   }, [query.data]);
 
@@ -76,5 +77,5 @@ export async function defaultSaleUom(itemId) {
   const uoms = Array.isArray(setup?.item_uoms) ? setup.item_uoms : [];
   const pick = uoms.find((u) => u.is_default_sale) ?? uoms.find((u) => u.is_base) ?? uoms[0];
   if (!pick) return null;
-  return { item_uom_id: Number(pick.id), selling_price: pick.selling_price != null ? Number(pick.selling_price) : null, conversion_factor: Number(pick.conversion_factor) || 1 };
+  return { item_uom_id: toId(pick.id), selling_price: pick.selling_price != null ? Number(pick.selling_price) : null, conversion_factor: Number(pick.conversion_factor) || 1 };
 }

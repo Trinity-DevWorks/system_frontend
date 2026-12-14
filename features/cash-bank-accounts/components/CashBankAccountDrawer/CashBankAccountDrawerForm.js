@@ -8,6 +8,7 @@ import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 import { useQuery } from "@tanstack/react-query";
 import { DatePicker, Form, Input, Radio, Select, Switch } from "antd";
 import { useMemo } from "react";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -33,20 +34,20 @@ export default function CashBankAccountDrawerForm({ form, readOnly, t }) {
   const currencyOptions = useMemo(
     () =>
       (Array.isArray(currenciesQuery.data) ? currenciesQuery.data : []).map((c) => ({
-        value: Number(c.id),
+        value: toId(c.id),
         label: [c.code, c.name].filter(Boolean).join(" — "),
       })),
     [currenciesQuery.data],
   );
   const currencyCode = useMemo(() => {
     const list = Array.isArray(currenciesQuery.data) ? currenciesQuery.data : [];
-    return list.find((c) => Number(c.id) === Number(currencyId))?.code ?? "";
+    return list.find((c) => toId(c.id) === toId(currencyId))?.code ?? "";
   }, [currenciesQuery.data, currencyId]);
   const accountOptions = useMemo(
     () =>
       (accountsQuery.data ?? [])
         .filter((a) => a && a.is_group !== true)
-        .map((a) => ({ value: Number(a.id), label: [a.code, a.name].filter(Boolean).join(" — ") })),
+        .map((a) => ({ value: toId(a.id), label: [a.code, a.name].filter(Boolean).join(" — ") })),
     [accountsQuery.data],
   );
 

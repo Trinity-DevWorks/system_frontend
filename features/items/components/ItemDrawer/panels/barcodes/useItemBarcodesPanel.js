@@ -1,4 +1,5 @@
 "use client";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Barcodes tab — queries, mutations, inline edit state, and table column config.
@@ -57,7 +58,7 @@ export function useItemBarcodesPanel({ itemId, readOnly, t, tApiErrors, active, 
   const itemUomOptions = useMemo(
     () =>
       (itemUoms ?? []).map((row) => ({
-        value: Number(row.id),
+        value: toId(row.id),
         label: row.uom?.name ?? row.uom?.code ?? String(row.id),
       })),
     [itemUoms],
@@ -130,7 +131,7 @@ export function useItemBarcodesPanel({ itemId, readOnly, t, tApiErrors, active, 
   };
 
   const startCreateRow = () => setInlineEdit({ key: "new", values: defaultBarcodeInlineValues() });
-  const startEditRow = (row) => setInlineEdit({ key: Number(row.id), values: rowToBarcodeInlineValues(row) });
+  const startEditRow = (row) => setInlineEdit({ key: toId(row.id), values: rowToBarcodeInlineValues(row) });
   const cancelInline = () => setInlineEdit(null);
 
   const saveInline = () => {

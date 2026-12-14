@@ -27,6 +27,7 @@ import {
   mapSrvLinesFromApi,
   mapSrvRecordToForm,
 } from "../../utils/stockRevaluationDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { useStockRevaluationDrawerData } from "../../queries/useStockRevaluationDrawerData";
 import { useStockRevaluationDrawerMutations } from "../../queries/useStockRevaluationDrawerMutations";
 
@@ -307,7 +308,7 @@ export default function StockRevaluationDocumentDrawer({
       <StockRevaluationLineEditor
         lines={lines.length > 0 ? lines : [getEmptySrvLine()]}
         readOnly={readOnly || submitting}
-        warehouseId={watchedWarehouseId != null ? Number(watchedWarehouseId) : undefined}
+        warehouseId={watchedWarehouseId != null ? toId(watchedWarehouseId) : undefined}
         itemOptions={drawerData.itemOptions}
         itemsPending={drawerData.itemsPending}
         onPatchLine={patchLine}

@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { toId } from "@/shared/utils/id";
 
 export function emptyLine(documentType) {
   return documentType === "expense_voucher"
@@ -116,13 +117,13 @@ export function toPayload(values) {
     lines: lines.map((line) =>
       type === "expense_voucher"
         ? {
-            account_id: Number(line.account_id),
+            account_id: toId(line.account_id),
             description: trim(line.description),
             amount: num(line.amount),
-            vat_group_id: line.vat_group_id ? Number(line.vat_group_id) : null,
+            vat_group_id: line.vat_group_id ? toId(line.vat_group_id) : null,
           }
         : {
-            account_id: Number(line.account_id),
+            account_id: toId(line.account_id),
             description: trim(line.description),
             debit: num(line.debit) ?? 0,
             credit: num(line.credit) ?? 0,

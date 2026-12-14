@@ -13,6 +13,7 @@ import { Alert, App, Button, Card, DatePicker, Select, Spin, Switch, Table, Tag,
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { Suspense, useState, useSyncExternalStore } from "react";
+import { toId } from "@/shared/utils/id";
 
 const RUNS_KEY = ["tenant", "depreciation-runs"];
 
@@ -51,9 +52,9 @@ function DepreciationRunView() {
   // Runs are per branch: "already posted" applies to the branch being looked at.
   const alreadyPosted =
     selectedBranchId != null &&
-    runs.some((run) => String(run.month).slice(0, 7) === month.format("YYYY-MM") && run.status !== "undone" && Number(run.branch_id) === Number(selectedBranchId));
+    runs.some((run) => String(run.month).slice(0, 7) === month.format("YYYY-MM") && run.status !== "undone" && toId(run.branch_id) === toId(selectedBranchId));
   const multipleBranches = accessibleBranches.length > 1;
-  const selectedBranchName = accessibleBranches.find((row) => Number(row.id) === Number(selectedBranchId))?.name ?? "";
+  const selectedBranchName = accessibleBranches.find((row) => toId(row.id) === toId(selectedBranchId))?.name ?? "";
 
   const onError = (titleKey) => (error) => notification.error({ title: t(titleKey), description: getLocalizedApiErrorMessage(tApiErrors, error) });
   const refresh = () => {
@@ -69,7 +70,7 @@ function DepreciationRunView() {
     onError: onError("postError"),
   });
   const undo = useMutation({
-    mutationFn: (run) => undoDepreciation(String(run.month).slice(0, 10), Number(run.branch_id)),
+    mutationFn: (run) => undoDepreciation(String(run.month).slice(0, 10), toId(run.branch_id)),
     onSuccess: () => {
       message.success(t("undoSuccess"));
       refresh();
@@ -130,7 +131,7 @@ function DepreciationRunView() {
               value={selectedBranchId}
               onChange={(value) => setBranchId(value ?? undefined)}
               loading={branchesPending}
-              options={accessibleBranches.map((row) => ({ value: Number(row.id), label: String(row.name ?? row.id) }))}
+              options={accessibleBranches.map((row) => ({ value: toId(row.id), label: String(row.name ?? row.id) }))}
             />
           </label>
         ) : null}

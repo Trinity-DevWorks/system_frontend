@@ -11,6 +11,7 @@ import {
   rowAllCheckState,
   rowAllowsFlag,
 } from "../utils/permissionsMatrixUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -56,7 +57,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
   }, [resourceName, rows, search]);
 
   const filteredIdSet = useMemo(
-    () => new Set(filteredRows.map((r) => Number(r.permission_id))),
+    () => new Set(filteredRows.map((r) => toId(r.permission_id))),
     [filteredRows],
   );
 
@@ -64,7 +65,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
     if (readOnly) return;
     onChange(
       rows.map((row) =>
-        Number(row.permission_id) === Number(permissionId)
+        toId(row.permission_id) === toId(permissionId)
           ? applyFlagToRow(row, flag, checked)
           : row,
       ),
@@ -74,7 +75,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
   const setFlagForFiltered = (flag, checked) => {
     if (readOnly) return;
     const next = rows.map((row) =>
-      filteredIdSet.has(Number(row.permission_id))
+      filteredIdSet.has(toId(row.permission_id))
         ? applyFlagToRow(row, flag, checked)
         : row,
     );
@@ -85,7 +86,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
     if (readOnly) return;
     onChange(
       rows.map((row) =>
-        Number(row.permission_id) === Number(permissionId)
+        toId(row.permission_id) === toId(permissionId)
           ? applyAllFlagsToRow(row, checked)
           : row,
       ),
@@ -96,7 +97,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
     if (readOnly) return;
     onChange(
       rows.map((row) =>
-        filteredIdSet.has(Number(row.permission_id))
+        filteredIdSet.has(toId(row.permission_id))
           ? applyAllFlagsToRow(row, checked)
           : row,
       ),
@@ -150,7 +151,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
             aria-label={t("selectAllRow", {
               resource: resourceName(record),
             })}
-            onChange={(e) => setAllForRow(Number(record.permission_id), e.target.checked)}
+            onChange={(e) => setAllForRow(toId(record.permission_id), e.target.checked)}
           />
         );
       },
@@ -183,7 +184,7 @@ export default function PermissionMatrixTable({ rows, readOnly, search, onChange
               disabled={readOnly}
               aria-label={`${resourceName(record)} — ${t(`action_${flag}`)}`}
               onChange={(e) =>
-                setFlag(Number(record.permission_id), flag, e.target.checked)
+                setFlag(toId(record.permission_id), flag, e.target.checked)
               }
             />
           ) : (

@@ -13,6 +13,7 @@ import {
   stockFilterFieldRowClassName,
   useStockTableFilters,
 } from "@/features/stock/components/StockTableFilters/StockTableFilters";
+import { toId } from "@/shared/utils/id";
 import { useQuery } from "@tanstack/react-query";
 import { useSendDocumentEmail } from "@/features/document-email/hooks/useSendDocumentEmail";
 import { MailOutlined } from "@ant-design/icons";
@@ -166,7 +167,7 @@ function PartyLedgerTable({ config }) {
   const currencyOptions = useMemo(
     () =>
       (currenciesQuery.data ?? []).map((currency) => ({
-        value: Number(currency.id),
+        value: toId(currency.id),
         label: String(currency.code ?? currency.name ?? currency.id),
       })),
     [currenciesQuery.data],

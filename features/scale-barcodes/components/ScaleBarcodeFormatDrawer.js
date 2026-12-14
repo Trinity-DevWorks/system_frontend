@@ -26,6 +26,7 @@ import {
   testScaleBarcode,
   updateScaleBarcodeFormat,
 } from "../api/scaleBarcodes.api";
+import { toId } from "@/shared/utils/id";
 import {
   PRESETS,
   SYMBOLOGIES,
@@ -230,9 +231,9 @@ export default function ScaleBarcodeFormatDrawer({ open, mode, formatId, tableSe
     setTestResult(null);
   };
 
-  const unitOptions = (Array.isArray(units.data) ? units.data : []).map((u) => ({ value: Number(u.id), label: [u.code, u.name].filter(Boolean).join(" — ") }));
-  const currencyOptions = (Array.isArray(currencies.data) ? currencies.data : []).map((c) => ({ value: Number(c.id), label: [c.code, c.name].filter(Boolean).join(" — ") }));
-  const branchOptions = (Array.isArray(branches.data) ? branches.data : []).map((b) => ({ value: Number(b.id), label: b.name }));
+  const unitOptions = (Array.isArray(units.data) ? units.data : []).map((u) => ({ value: toId(u.id), label: [u.code, u.name].filter(Boolean).join(" — ") }));
+  const currencyOptions = (Array.isArray(currencies.data) ? currencies.data : []).map((c) => ({ value: toId(c.id), label: [c.code, c.name].filter(Boolean).join(" — ") }));
+  const branchOptions = (Array.isArray(branches.data) ? branches.data : []).map((b) => ({ value: toId(b.id), label: b.name }));
   const numberField = (name, label, help, { min = 1, max = 80, rules = undefined } = {}) => (
     <Form.Item name={name} label={label} tooltip={help} rules={rules}>
       <TenantNumberInput kind="integer" min={min} max={max} className="w-full" />

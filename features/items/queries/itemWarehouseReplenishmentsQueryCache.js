@@ -1,5 +1,6 @@
 import { fetchItemWarehouseReplenishments } from "../api/itemWarehouseReplenishments.api";
 import { ITEMS_LIST_QUERY_KEY } from "./itemsQueryKeys";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {number} itemId
@@ -25,11 +26,11 @@ export function setItemWarehouseReplenishmentInCache(queryClient, itemId, saved)
   const key = itemWarehouseReplenishmentsQueryKey(itemId);
   queryClient.setQueryData(key, (prev) => {
     const list = Array.isArray(prev) ? [...prev] : [];
-    const id = Number(saved.id);
-    const idx = list.findIndex((r) => Number(r?.id) === id);
+    const id = toId(saved.id);
+    const idx = list.findIndex((r) => toId(r?.id) === id);
     if (idx >= 0) list[idx] = saved;
     else list.push(saved);
-    return list.sort((a, b) => Number(a.warehouse_id) - Number(b.warehouse_id));
+    return list.sort((a, b) => String(a.warehouse_id ?? "").localeCompare(String(b.warehouse_id ?? "")));
   });
 }
 
@@ -42,6 +43,6 @@ export function removeItemWarehouseReplenishmentFromCache(queryClient, itemId, d
   const key = itemWarehouseReplenishmentsQueryKey(itemId);
   queryClient.setQueryData(key, (prev) => {
     if (!Array.isArray(prev)) return prev;
-    return prev.filter((r) => Number(r?.id) !== Number(deletedId));
+    return prev.filter((r) => toId(r?.id) !== toId(deletedId));
   });
 }

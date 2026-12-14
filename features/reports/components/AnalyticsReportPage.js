@@ -22,6 +22,7 @@ import {
   stockFilterFieldRowClassName,
   useStockTableFilters,
 } from "@/features/stock/components/StockTableFilters/StockTableFilters";
+import { toId } from "@/shared/utils/id";
 import TableExportMenu from "@/shared/components/tables/TableExportMenu";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, App, Checkbox, DatePicker, Form, Input, InputNumber, Select, Space, Spin, Table, Typography } from "antd";
@@ -301,7 +302,7 @@ function AnalyticsReportView({ config }) {
   );
 
   const range = get("from") || get("to") ? [get("from") ? dayjs(get("from")) : null, get("to") ? dayjs(get("to")) : null] : report?.meta?.from && report?.meta?.to ? [dayjs(report.meta.from), dayjs(report.meta.to)] : null;
-  const branchOptions = branch.accessibleBranches.map((b) => ({ value: Number(b.id), label: String(b.name ?? b.id) }));
+  const branchOptions = branch.accessibleBranches.map((b) => ({ value: toId(b.id), label: String(b.name ?? b.id) }));
   const warehouseOptions = (Array.isArray(warehousesQuery.data) ? warehousesQuery.data : []).map((w) => ({ value: String(w.id), label: w.name }));
 
   const dateRangeEl = has("dateRange") ? (

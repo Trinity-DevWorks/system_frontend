@@ -13,6 +13,7 @@ import {
   suggestedDueOn,
   toIsoDate,
 } from "@/features/sales-invoices/utils/salesInvoiceDrawerUtils";
+import { toId } from "@/shared/utils/id";
 
 export { mergeLookupOptions, salesInvoiceSelectFilter as purchaseInvoiceSelectFilter, suggestedDueOn };
 
@@ -325,9 +326,9 @@ export function mapPurchaseInvoiceLinesFromApi(lines, exchangeRate = 1) {
       ),
       barcode: typeof line.item_uom?.barcode === "string" ? line.item_uom.barcode : "",
       quantity: line.quantity != null ? Number(line.quantity) : undefined,
-      item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : PI_BASE_UOM,
-      warehouse_id: line.warehouse_id != null ? Number(line.warehouse_id) : undefined,
-      lot_id: line.lot_id != null ? Number(line.lot_id) : undefined,
+      item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : PI_BASE_UOM,
+      warehouse_id: line.warehouse_id != null ? toId(line.warehouse_id) : undefined,
+      lot_id: line.lot_id != null ? toId(line.lot_id) : undefined,
       lot_number:
         line.lot && typeof line.lot === "object" && line.lot.lot_number != null
           ? String(line.lot.lot_number)
@@ -373,7 +374,7 @@ export function mapPurchaseInvoiceLinesFromApi(lines, exchangeRate = 1) {
  */
 export function seedLinesFromGoodsReceipt(grn, pricing = {}) {
   const headerWarehouse =
-    grn.warehouse_id != null ? Number(grn.warehouse_id) : undefined;
+    grn.warehouse_id != null ? toId(grn.warehouse_id) : undefined;
   const grnLines = Array.isArray(grn.lines) ? grn.lines : [];
   if (grnLines.length === 0) return [getEmptyPurchaseInvoiceLine()];
   return grnLines.map((grnLine) => {
@@ -394,9 +395,9 @@ export function seedLinesFromGoodsReceipt(grn, pricing = {}) {
       grn_quantity: grnLine.quantity != null ? Number(grnLine.quantity) : undefined,
       ...linePriceFromPrimary(grnLine.unit_cost, pricing.rate ?? 1, pricing.priceDecimals ?? 2, "document"),
       grn_unit_cost: grnLine.unit_cost != null ? Number(grnLine.unit_cost) : undefined,
-      item_uom_id: grnLine.item_uom_id != null ? Number(grnLine.item_uom_id) : PI_BASE_UOM,
+      item_uom_id: grnLine.item_uom_id != null ? toId(grnLine.item_uom_id) : PI_BASE_UOM,
       warehouse_id: headerWarehouse,
-      lot_id: grnLine.lot_id != null ? Number(grnLine.lot_id) : undefined,
+      lot_id: grnLine.lot_id != null ? toId(grnLine.lot_id) : undefined,
       lot_number: lot?.lot_number != null ? String(lot.lot_number) : undefined,
       expiry_date: typeof lot?.expiry_date === "string" ? lot.expiry_date : undefined,
       conversion_factor: grnLine.item_uom?.conversion_factor ?? 1,
@@ -422,7 +423,7 @@ export function seedLinesFromGoodsReceipt(grn, pricing = {}) {
  * @returns {PurchaseInvoiceLineFormRow[]}
  */
 export function seedLinesFromPurchaseOrder(order, pricing = {}) {
-  const headerWarehouse = order.warehouse_id != null ? Number(order.warehouse_id) : undefined;
+  const headerWarehouse = order.warehouse_id != null ? toId(order.warehouse_id) : undefined;
   const orderLines = Array.isArray(order.lines) ? order.lines : [];
   if (orderLines.length === 0) return [getEmptyPurchaseInvoiceLine()];
   return orderLines.map((orderLine) => {
@@ -446,7 +447,7 @@ export function seedLinesFromPurchaseOrder(order, pricing = {}) {
         "document",
       ),
       po_unit_price: orderLine.unit_price != null ? Number(orderLine.unit_price) : undefined,
-      item_uom_id: orderLine.item_uom_id != null ? Number(orderLine.item_uom_id) : PI_BASE_UOM,
+      item_uom_id: orderLine.item_uom_id != null ? toId(orderLine.item_uom_id) : PI_BASE_UOM,
       warehouse_id: headerWarehouse,
       conversion_factor: orderLine.item_uom?.conversion_factor ?? 1,
       track_inventory: Boolean(orderLine.item?.track_inventory),
@@ -482,19 +483,19 @@ export function getValidPurchaseInvoiceLines(lines) {
       unit_price: Number(line.unit_price),
     };
     if (line.goods_receipt_line_id != null && line.goods_receipt_line_id !== "") {
-      row.goods_receipt_line_id = Number(line.goods_receipt_line_id);
+      row.goods_receipt_line_id = toId(line.goods_receipt_line_id);
     }
     if (line.purchase_order_line_id != null && line.purchase_order_line_id !== "") {
-      row.purchase_order_line_id = Number(line.purchase_order_line_id);
+      row.purchase_order_line_id = toId(line.purchase_order_line_id);
     }
     if (line.item_uom_id != null && line.item_uom_id !== PI_BASE_UOM) {
-      row.item_uom_id = Number(line.item_uom_id);
+      row.item_uom_id = toId(line.item_uom_id);
     }
     if (line.warehouse_id != null) {
-      row.warehouse_id = Number(line.warehouse_id);
+      row.warehouse_id = toId(line.warehouse_id);
     }
     if (line.lot_id != null) {
-      row.lot_id = Number(line.lot_id);
+      row.lot_id = toId(line.lot_id);
     }
     // Lines from a goods receipt show its serials; only other lines send them.
     if (line.track_serials && (line.goods_receipt_line_id == null || line.goods_receipt_line_id === "")) {
@@ -590,7 +591,7 @@ export function purchaseInvoiceLinePatchFromBarcodeLookup(
     barcode: scannedBarcode,
     item_id: itemId,
     item_label: purchaseInvoiceItemCodeLabel(item),
-    item_uom_id: itemUom?.id != null ? Number(itemUom.id) : PI_BASE_UOM,
+    item_uom_id: itemUom?.id != null ? toId(itemUom.id) : PI_BASE_UOM,
     conversion_factor: itemUom?.conversion_factor != null ? itemUom.conversion_factor : 1,
     ...linePriceFromPrimary(unitCost, options.rate ?? 1, options.priceDecimals ?? 2),
     description,

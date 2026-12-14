@@ -27,6 +27,7 @@ import {
   mapAdjLinesFromApi,
   mapAdjRecordToForm,
 } from "../../utils/stockAdjustmentDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { useStockAdjustmentDrawerData } from "../../queries/useStockAdjustmentDrawerData";
 import { useStockAdjustmentDrawerMutations } from "../../queries/useStockAdjustmentDrawerMutations";
 
@@ -331,7 +332,7 @@ export default function StockAdjustmentDocumentDrawer({
       <StockAdjustmentLineEditor
         lines={lines.length > 0 ? lines : [getEmptyAdjLine()]}
         readOnly={readOnly || submitting}
-        warehouseId={watchedWarehouseId != null ? Number(watchedWarehouseId) : undefined}
+        warehouseId={watchedWarehouseId != null ? toId(watchedWarehouseId) : undefined}
         reasonDirection={reasonDirection}
         itemOptions={drawerData.itemOptions}
         itemsPending={drawerData.itemsPending}

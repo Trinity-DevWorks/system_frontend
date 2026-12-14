@@ -12,6 +12,7 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { Suspense, useMemo, useState } from "react";
 import { bounceCustomerCheque, clearCustomerCheque, fetchCustomerCheques } from "../api/customerCheques.api";
+import { toId } from "@/shared/utils/id";
 
 const QUERY_KEY = ["tenant", "customer-cheques"];
 const STATUS_COLORS = { in_hand: "gold", cleared: "green", bounced: "red", cancelled: "default" };
@@ -54,8 +55,8 @@ function CustomerChequesView() {
   const bankOptions = useMemo(
     () =>
       (Array.isArray(accountsQuery.data) ? accountsQuery.data : [])
-        .filter((a) => a && a.is_active !== false && clearing != null && Number(a.currency_id) === Number(clearing.currency_id))
-        .map((a) => ({ value: Number(a.id), label: `${a.code} — ${a.name}` })),
+        .filter((a) => a && a.is_active !== false && clearing != null && toId(a.currency_id) === toId(clearing.currency_id))
+        .map((a) => ({ value: toId(a.id), label: `${a.code} — ${a.name}` })),
     [accountsQuery.data, clearing],
   );
 
@@ -65,7 +66,7 @@ function CustomerChequesView() {
   };
 
   const clear = useMutation({
-    mutationFn: () => clearCustomerCheque(String(clearing?.id), { cash_bank_account_id: Number(bankId), date: clearDate?.format("YYYY-MM-DD") }),
+    mutationFn: () => clearCustomerCheque(String(clearing?.id), { cash_bank_account_id: toId(bankId), date: clearDate?.format("YYYY-MM-DD") }),
     onSuccess: () => {
       message.success(t("clearSuccess"));
       setClearing(null);

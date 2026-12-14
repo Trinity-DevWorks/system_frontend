@@ -19,6 +19,7 @@ import {
   fetchPurchaseOrder,
   markPurchaseOrderAsSent,
 } from "../../api/purchaseOrders.api";
+import { toId } from "@/shared/utils/id";
 import { useDocumentPdfDownload } from "@/shared/hooks/useDocumentPdfDownload";
 import { useSendDocumentEmail } from "@/features/document-email/hooks/useSendDocumentEmail";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -238,7 +239,7 @@ export default function PurchaseOrderDrawer({
   const exchangeRateLocked =
     currencyId == null ||
     drawerData.primaryCurrencyId == null ||
-    Number(currencyId) === Number(drawerData.primaryCurrencyId);
+    toId(currencyId) === toId(drawerData.primaryCurrencyId);
   const headerRate = exchangeRateLocked ? 1 : positiveRate(formValuesWatch?.exchange_rate);
   const documentCurrencySymbol = drawerData.currencySymbol(currencyId);
   const primaryCurrencyCode = drawerData.currencyCode(drawerData.primaryCurrencyId);
@@ -528,10 +529,10 @@ export default function PurchaseOrderDrawer({
     if (!changed || typeof changed !== "object") return;
     if ("currency_id" in changed) {
       const nextId = changed.currency_id;
-      if (nextId == null || primaryCurrencyId == null || Number(nextId) === Number(primaryCurrencyId)) {
+      if (nextId == null || primaryCurrencyId == null || toId(nextId) === toId(primaryCurrencyId)) {
         form.setFieldsValue({ exchange_rate: 1 });
       } else {
-        const rate = drawerData.rateFromPrimary(Number(nextId));
+        const rate = drawerData.rateFromPrimary(toId(nextId));
         form.setFieldsValue({ exchange_rate: rate != null && rate > 0 ? rate : undefined });
       }
     }

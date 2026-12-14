@@ -22,6 +22,7 @@ import {
   fetchScaleExport,
   fetchScaleExports,
 } from "../api/scaleExports.api";
+import { toId } from "@/shared/utils/id";
 import { useScaleExportStatus } from "../hooks/useScaleExportStatus";
 
 /** @param {{ row: Record<string, any>; t: any; canExport: boolean; onDownload: (onlyChanged: boolean) => void; busy: string | null }} props */
@@ -175,7 +176,7 @@ function ExportHistory() {
         fixed: "end",
         width: 72,
         align: "center",
-        render: (_, r) => <Button type="text" size="small" icon={<EyeOutlined />} aria-label={t("actionView")} onClick={() => setOpenId(Number(r.id))} />,
+        render: (_, r) => <Button type="text" size="small" icon={<EyeOutlined />} aria-label={t("actionView")} onClick={() => setOpenId(toId(r.id))} />,
       },
     ],
     [t],
@@ -193,7 +194,7 @@ function ExportHistory() {
         onRetry={() => table.refetch()}
         emptyText={t("historyEmpty")}
         toolbar={{ showSearch: false, showAdd: false, showRefresh: true, onRefresh: () => table.refetch() }}
-        onRow={(record) => ({ onDoubleClick: () => setOpenId(Number(record.id)) })}
+        onRow={(record) => ({ onDoubleClick: () => setOpenId(toId(record.id)) })}
         stickyHeader
         scrollX={1260}
         pagination={table.pagination}

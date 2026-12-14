@@ -25,6 +25,7 @@ import {
   previewScaleLabel,
   updateScaleLabelTemplate,
 } from "../api/scaleLabels.api";
+import { toId } from "@/shared/utils/id";
 import { LABEL_FIELDS, SIZE_PRESETS, toFormValues, toPayload } from "../utils/labelTemplate";
 
 const SAVE_INTENT_KEY = "scaleLabelTemplateDrawer:createSaveIntent";
@@ -161,7 +162,7 @@ export default function ScaleLabelTemplateDrawer({ open, mode, templateId, table
   };
 
   const formatRows = Array.isArray(formats.data?.rows) ? formats.data.rows : Array.isArray(formats.data?.data) ? formats.data.data : Array.isArray(formats.data) ? formats.data : [];
-  const formatOptions = formatRows.map((f) => ({ value: Number(f.id), label: f.name }));
+  const formatOptions = formatRows.map((f) => ({ value: toId(f.id), label: f.name }));
   const mm = (name, label, help, { min = 0, max = 300 } = {}) => (
     <Form.Item name={name} label={label} tooltip={help} rules={required(label)}>
       <TenantNumberInput kind="quantity" min={min} max={max} className="w-full" />

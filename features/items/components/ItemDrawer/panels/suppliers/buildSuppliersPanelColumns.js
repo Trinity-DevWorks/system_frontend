@@ -7,6 +7,7 @@ import { CheckOutlined, CloseOutlined, DeleteOutlined, EditOutlined } from "@ant
 import { Button, Input, InputNumber, Radio, Select, Space } from "antd";
 import { PANEL_ACTIONS_CELL_STYLE } from "../shared/panelTableStyles";
 import { SUPPLIER_DRAFT_ROW_ID } from "./supplierPanelConstants";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {Record<string, unknown>} ctx
@@ -203,7 +204,7 @@ export function buildSuppliersPanelColumns(ctx) {
                     closeConfirmOnError(
                       deleteMutation.mutateAsync({
                         supplierId: normalizeEntityId(r.supplier_id ?? r.supplier?.id),
-                        id: Number(r.id),
+                        id: toId(r.id),
                       }),
                     ),
                 })

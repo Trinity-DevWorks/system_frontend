@@ -5,6 +5,7 @@ import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { COLOR_MODE_BOOT_SCRIPT, resolvedColorModeFromCookieStore } from "@/lib/color-mode";
 import { DRAWER_BACK_BOOT_SCRIPT } from "@/lib/drawer/drawerBackBootScript";
 import { SIDEBAR_COLLAPSE_BOOT_SCRIPT } from "@/lib/sidebar-collapse";
+import { runtimeConfigScript } from "@/lib/runtime-config";
 import { cookies } from "next/headers";
 import "./globals.css";
 import Providers from "./providers";
@@ -16,6 +17,8 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en" className={isDark ? "dark" : undefined} suppressHydrationWarning>
       <head>
+        {/* Runtime settings (local install tenant, API port) — first, before any app code. */}
+        <script dangerouslySetInnerHTML={{ __html: runtimeConfigScript() }} />
         <script
           dangerouslySetInnerHTML={{ __html: COLOR_MODE_BOOT_SCRIPT }}
         />

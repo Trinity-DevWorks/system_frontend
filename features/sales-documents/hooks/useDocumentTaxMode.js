@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { tenantRequest } from "@/lib/axios";
 import { tenantPricesIncludeTax } from "@/lib/company-settings";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Do this sales document's prices include VAT?
@@ -31,7 +32,7 @@ export function useDocumentTaxMode({ record, customerId, currencyId, date, setti
       tenantRequest("GET", "pricing/tax-mode", undefined, {
         params: {
           customer_id: customerId ? String(customerId) : undefined,
-          currency_id: currencyId != null && currencyId !== "" ? Number(currencyId) : undefined,
+          currency_id: currencyId != null && currencyId !== "" ? toId(currencyId) : undefined,
           date: dateString ?? undefined,
         },
       }),

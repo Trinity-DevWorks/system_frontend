@@ -25,6 +25,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import {
   useSalesInvoiceDrawerKeyboard,
 } from "./salesInvoiceDrawerKeyboard";
+import { toId } from "@/shared/utils/id";
 import { isSalesInvoiceDraft, salesInvoiceHasCreditableBalance } from "../../utils/salesInvoiceStatuses";
 import SalesInvoiceDrawerFooter from "./SalesInvoiceDrawerFooter";
 import SalesInvoiceDrawerForm from "./SalesInvoiceDrawerForm";
@@ -350,8 +351,8 @@ export default function SalesInvoiceDrawer({
       // The customer's own method, else the branch default.
       payment_method_id: customer.payment_method_id ?? drawerData.branchDefaultPaymentMethodId,
       payment_terms_id: customer.payment_terms_id ?? undefined,
-      billing_address_id: billing?.id != null ? Number(billing.id) : undefined,
-      shipping_address_id: shipping?.id != null ? Number(shipping.id) : undefined,
+      billing_address_id: billing?.id != null ? toId(billing.id) : undefined,
+      shipping_address_id: shipping?.id != null ? toId(shipping.id) : undefined,
       billing_address: mapAddressSnapshot(billing),
       shipping_address: mapAddressSnapshot(shipping),
     });
@@ -402,7 +403,7 @@ export default function SalesInvoiceDrawer({
   const exchangeRateLocked =
     currencyId == null ||
     drawerData.primaryCurrencyId == null ||
-    Number(currencyId) === Number(drawerData.primaryCurrencyId);
+    toId(currencyId) === toId(drawerData.primaryCurrencyId);
 
   const headerRate = exchangeRateLocked ? 1 : positiveRate(formValuesWatch?.exchange_rate);
   const primaryCode = drawerData.currencyCode(drawerData.primaryCurrencyId);
@@ -478,7 +479,7 @@ export default function SalesInvoiceDrawer({
 
   const paymentTermDueDays = useMemo(() => {
     const termId = formValuesWatch?.payment_terms_id;
-    const term = drawerData.paymentTermOptions.find((row) => Number(row.value) === Number(termId));
+    const term = drawerData.paymentTermOptions.find((row) => Number(row.value) === toId(termId));
     return term?.due_days ?? 0;
   }, [drawerData.paymentTermOptions, formValuesWatch?.payment_terms_id]);
 
@@ -864,7 +865,7 @@ export default function SalesInvoiceDrawer({
     if ("currency_id" in changed) {
       const nextId = changed.currency_id;
       const primaryId = drawerData.primaryCurrencyId;
-      if (nextId == null || primaryId == null || Number(nextId) === Number(primaryId)) {
+      if (nextId == null || primaryId == null || toId(nextId) === toId(primaryId)) {
         form.setFieldsValue({ exchange_rate: 1 });
         return;
       }

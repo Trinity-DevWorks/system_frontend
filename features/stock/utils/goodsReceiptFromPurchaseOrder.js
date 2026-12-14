@@ -8,6 +8,7 @@ import { buildResourceDrawerHref, DRAWER_FROM_PO_PARAM } from "@/lib/drawer/draw
 import { normalizeEntityId } from "@/lib/entityId";
 import { PO_BASE_UOM } from "./purchaseOrderDrawerUtils";
 import { getGoodsReceiptDefaults } from "./goodsReceiptDrawerUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {string | number | null | undefined} orderId
@@ -63,7 +64,7 @@ export function mapPurchaseOrderToGrnCreateSeed(order) {
     const uom = itemUom?.uom && typeof itemUom.uom === "object" ? itemUom.uom : null;
 
     lines.push({
-      purchase_order_line_id: line.id != null ? Number(line.id) : undefined,
+      purchase_order_line_id: line.id != null ? toId(line.id) : undefined,
       item_id: normalizeEntityId(line.item_id) ?? undefined,
       item_label: formatItemOptionLabel(
         item && typeof item === "object"
@@ -71,7 +72,7 @@ export function mapPurchaseOrderToGrnCreateSeed(order) {
           : { id: line.item_id },
       ),
       quantity: open,
-      item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : PO_BASE_UOM,
+      item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : PO_BASE_UOM,
       // Server-side default: net PO price converted to the primary currency at the PO rate.
       unit_cost:
         line.primary_unit_cost != null
@@ -98,7 +99,7 @@ export function mapPurchaseOrderToGrnCreateSeed(order) {
     header: {
       ...getGoodsReceiptDefaults(),
       purchase_order_id: orderId,
-      warehouse_id: order.warehouse_id != null ? Number(order.warehouse_id) : undefined,
+      warehouse_id: order.warehouse_id != null ? toId(order.warehouse_id) : undefined,
       supplier_id: order.supplier_id ?? undefined,
       received_date: dayjs(),
     },

@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { fetchAccounts } from "../api/accounting.api";
 import { accountLabel } from "../accountingUtils";
 import { POSTABLE_ACCOUNTS_QUERY_KEY } from "./accountingQueryKeys";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Active posting accounts as Select options, optionally narrowed.
@@ -27,7 +28,7 @@ export function usePostableAccounts({ enabled = true, filter } = {}) {
       (query.data ?? [])
         .filter((account) => (filter ? filter(account) : true))
         .map((account) => ({
-          value: Number(account.id),
+          value: toId(account.id),
           label: accountLabel(account, locale),
           account,
         })),

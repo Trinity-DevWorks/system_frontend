@@ -3,6 +3,7 @@ import { isPersistedEntityId } from "@/lib/entityId";
 import { fetchStockRevaluationBalanceHint } from "../api/stockRevaluations.api";
 import { stockRevaluationBalanceHintQueryKey } from "./stockQueryKeys";
 import { useQuery } from "@tanstack/react-query";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * Balance hint (qty + current unit cost) for a revaluation line.
@@ -23,8 +24,8 @@ export function useStockRevaluationBalanceHint({
   enabled = true,
 }) {
   const hasItem = isPersistedEntityId(itemId);
-  const hasWarehouse = warehouseId != null && Number(warehouseId) > 0;
-  const resolvedLotId = lotId != null && lotId !== "" ? Number(lotId) : null;
+  const hasWarehouse = warehouseId != null && isId(warehouseId);
+  const resolvedLotId = lotId != null && lotId !== "" ? toId(lotId) : null;
   const waitingOnLot = Boolean(trackLots) && resolvedLotId == null;
   const queryEnabled = Boolean(enabled) && hasItem && hasWarehouse && !waitingOnLot;
 

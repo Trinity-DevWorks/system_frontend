@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /**
  * Bundle and recipe line editors — validation, serialization, save eligibility.
  *
@@ -61,7 +62,7 @@ export function getValidRecipeLines(lines) {
     .map((l) => ({
       item_id: String(l.item_id),
       quantity: Number(l.quantity),
-      uom_id: Number(l.uom_id),
+      uom_id: toId(l.uom_id),
     }));
 }
 
@@ -104,7 +105,7 @@ function serializeRecipeLines(lines) {
 export function isRecipeHeaderDirty(header, initialHeader) {
   return (
     Number(header?.yield_quantity) !== Number(initialHeader?.yield_quantity) ||
-    Number(header?.uom_id) !== Number(initialHeader?.uom_id)
+    toId(header?.uom_id) !== toId(initialHeader?.uom_id)
   );
 }
 
@@ -138,12 +139,12 @@ export function mapItemUomsToRecipeUomOptions(itemUoms) {
     if (!row || typeof row !== "object") continue;
     const r = /** @type {{ uom?: { id?: number; code?: string; name?: string }; uom_id?: number; is_base?: boolean }} */ (row);
     const uomId = r.uom?.id ?? r.uom_id;
-    if (uomId == null || seen.has(Number(uomId))) continue;
-    seen.add(Number(uomId));
+    if (uomId == null || seen.has(toId(uomId))) continue;
+    seen.add(toId(uomId));
     const name = typeof r.uom?.name === "string" ? r.uom.name.trim() : "";
     const code = typeof r.uom?.code === "string" ? r.uom.code.trim() : "";
     const label = name && code && name !== code ? `${name} (${code})` : name || code || `UOM #${uomId}`;
-    options.push({ value: Number(uomId), label, is_base: Boolean(r.is_base) });
+    options.push({ value: toId(uomId), label, is_base: Boolean(r.is_base) });
   }
 
   return options;

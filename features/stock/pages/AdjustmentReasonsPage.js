@@ -11,6 +11,7 @@ import { Suspense, useCallback, useMemo } from "react";
 import { getAdjustmentReasonTableColumns } from "../components/AdjustmentReasonsTable/getAdjustmentReasonTableColumns";
 import { useStockAdjustmentReasonMutations } from "../queries/useStockAdjustmentReasonMutations";
 import { useStockAdjustmentReasonsTableQuery } from "../queries/useStockAdjustmentReasonsTableQuery";
+import { toId, isId } from "@/shared/utils/id";
 
 function AdjustmentReasonsTable() {
   const t = useTranslations("Stock");
@@ -44,8 +45,8 @@ function AdjustmentReasonsTable() {
   const handleDelete = useCallback(
     (record) => {
       if (record?.is_system) return;
-      const id = Number(record?.id);
-      if (!Number.isFinite(id)) return;
+      const id = toId(record?.id);
+      if (!isId(id)) return;
       modal.confirm({
         title: t("adjReasonDeleteConfirmTitle"),
         content: t("adjReasonDeleteConfirmContent", { name: record?.name ?? record?.code ?? id }),

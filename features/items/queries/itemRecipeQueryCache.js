@@ -1,5 +1,6 @@
 import { normalizeEntityId } from "@/lib/entityId";
 import { ITEMS_LIST_QUERY_KEY } from "./itemsQueryKeys";
+import { toId } from "@/shared/utils/id";
 
 /** @param {string} itemId */
 export function itemRecipeQueryKey(itemId) {
@@ -28,7 +29,7 @@ export function recipeRowsToEditorLines(rows) {
   return rows.map((r) => ({
     item_id: normalizeEntityId(r.item_id) ?? undefined,
     quantity: Number(r.quantity),
-    uom_id: Number(r.uom_id),
+    uom_id: toId(r.uom_id),
   }));
 }
 

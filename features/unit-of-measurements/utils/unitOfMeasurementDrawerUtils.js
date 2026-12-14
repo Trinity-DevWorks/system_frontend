@@ -1,3 +1,4 @@
+import { toId, isId } from "@/shared/utils/id";
 /*
  * Plain helper functions and small constants for the unit of measurement drawer (no React).
  */
@@ -39,14 +40,14 @@ export function isCreateDirtyVsDefaults(form, defaults) {
  */
 export function isEditDirtyVsLoaded(form, row) {
   const v = form.getFieldsValue(true);
-  const unitGroupId = Number(v.unit_group_id);
+  const unitGroupId = toId(v.unit_group_id);
   const code = String(v.code ?? "").trim().toUpperCase();
   const name = String(v.name ?? "").trim();
   const symbol = String(v.symbol ?? "").trim();
   const decimalPlaces = Number(v.decimal_places);
   const isActive = v.is_active !== false;
 
-  if (unitGroupId !== Number(row.unit_group_id)) return true;
+  if (unitGroupId !== toId(row.unit_group_id)) return true;
   if (code !== String(row.code ?? "").trim().toUpperCase()) return true;
   if (name !== String(row.name ?? "").trim()) return true;
   if (symbol !== String(row.symbol ?? "").trim()) return true;
@@ -62,7 +63,7 @@ export function isEditDirtyVsLoaded(form, row) {
  * @param {number | string} decimalPlaces
  */
 export function requiredFieldsValid(unitGroupId, code, name, decimalPlaces) {
-  if (unitGroupId == null || !Number.isFinite(Number(unitGroupId))) return false;
+  if (unitGroupId == null || !isId(unitGroupId)) return false;
   const c = String(code ?? "").trim().toUpperCase();
   const n = String(name ?? "").trim();
   const d = Number(decimalPlaces);
@@ -103,7 +104,7 @@ export function sortUnitOfMeasurementsByName(list) {
 export function unitOfMeasurementFormValuesToPayload(values) {
   const rawSymbol = String(values.symbol ?? "").trim();
   return {
-    unit_group_id: Number(values.unit_group_id),
+    unit_group_id: toId(values.unit_group_id),
     code: String(values.code ?? "").trim().toUpperCase(),
     name: String(values.name ?? "").trim(),
     symbol: rawSymbol === "" ? null : rawSymbol,

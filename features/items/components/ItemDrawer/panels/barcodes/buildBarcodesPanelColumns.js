@@ -4,6 +4,7 @@ import { CheckOutlined, CloseOutlined, DeleteOutlined, EditOutlined } from "@ant
 import { Button, Input, Radio, Select, Space } from "antd";
 import { PANEL_ACTIONS_CELL_STYLE } from "../shared/panelTableStyles";
 import { BARCODE_DRAFT_ROW_ID } from "./barcodePanelConstants";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -107,7 +108,7 @@ export function buildBarcodesPanelColumns(ctx) {
           <Radio
             checked={Boolean(r.is_primary)}
             disabled={readOnly || Boolean(inlineEdit)}
-            onChange={() => patchPrimary(Number(r.id))}
+            onChange={() => patchPrimary(toId(r.id))}
           />
         );
       },
@@ -165,7 +166,7 @@ export function buildBarcodesPanelColumns(ctx) {
               onClick={() =>
                 modal.confirm({
                   title: t("panelDeleteConfirm"),
-                  onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(Number(r.id))),
+                  onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(toId(r.id))),
                 })
               }
             />

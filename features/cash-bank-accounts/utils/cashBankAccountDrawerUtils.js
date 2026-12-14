@@ -3,6 +3,7 @@
  */
 
 import dayjs from "dayjs";
+import { toId } from "@/shared/utils/id";
 
 /** @typedef {"keep" | "new" | "close"} CashBankAccountCreateSaveIntent */
 
@@ -98,8 +99,8 @@ export function cashBankAccountFormValuesToPayload(values) {
     code: String(values.code ?? "").trim().toUpperCase(),
     name: String(values.name ?? "").trim(),
     type: values.type === "bank" ? "bank" : "cash",
-    currency_id: values.currency_id == null ? null : Number(values.currency_id),
-    account_id: values.account_id == null ? null : Number(values.account_id),
+    currency_id: values.currency_id == null ? null : toId(values.currency_id),
+    account_id: values.account_id == null ? null : toId(values.account_id),
     bank_name: trimOrNull(values.bank_name),
     iban: trimOrNull(values.iban),
     account_number: trimOrNull(values.account_number),

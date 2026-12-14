@@ -1,6 +1,7 @@
 "use client";
 
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Units & pricing tab — UOM cards, UOM CRUD, and embedded barcodes per UOM.
@@ -192,20 +193,20 @@ export function useItemUomsPanel({ itemId, unitGroupId, readOnly, t, tApiErrors,
   const baseRow = useMemo(() => rows.find((r) => r.is_base), [rows]);
   const baseUnitLabel = baseRow?.uom?.name ?? baseRow?.uom?.code ?? "—";
 
-  const resolvedUnitGroupId = unitGroupId != null && unitGroupId !== "" ? Number(unitGroupId) : null;
+  const resolvedUnitGroupId = unitGroupId != null && unitGroupId !== "" ? toId(unitGroupId) : null;
 
   const usedUomIds = useMemo(() => {
     const ids = new Set();
     for (const r of rows) {
       const uomId = r.uom?.id ?? r.uom_id;
-      if (uomId != null) ids.add(Number(uomId));
+      if (uomId != null) ids.add(toId(uomId));
     }
     return ids;
   }, [rows]);
 
   const uomOptions = useMemo(() => {
     let options = (uomsQuery.data ?? [])
-      .filter((u) => resolvedUnitGroupId == null || Number(u.unit_group_id) === resolvedUnitGroupId)
+      .filter((u) => resolvedUnitGroupId == null || toId(u.unit_group_id) === resolvedUnitGroupId)
       .map((u) => ({
         value: u.id,
         label: `${u.name ?? u.code} (${u.code})`,
@@ -249,7 +250,7 @@ export function useItemUomsPanel({ itemId, unitGroupId, readOnly, t, tApiErrors,
     });
   };
 
-  const startEditRow = (row) => setInlineEdit({ key: Number(row.id), values: rowToUomInlineValues(row) });
+  const startEditRow = (row) => setInlineEdit({ key: toId(row.id), values: rowToUomInlineValues(row) });
   const cancelInline = () => setInlineEdit(null);
 
   const saveInline = () => {
@@ -283,7 +284,7 @@ export function useItemUomsPanel({ itemId, unitGroupId, readOnly, t, tApiErrors,
     modal.confirm({
       title: t("variantCardDeleteConfirm"),
       okType: "danger",
-      onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(Number(row.id))),
+      onOk: () => closeConfirmOnError(deleteMutation.mutateAsync(toId(row.id))),
     });
   };
 

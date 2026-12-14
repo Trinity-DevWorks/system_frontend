@@ -3,6 +3,7 @@
  */
 
 import dayjs from "dayjs";
+import { toId } from "@/shared/utils/id";
 
 /** @typedef {"keep" | "new" | "close"} PriceListCreateSaveIntent */
 
@@ -36,7 +37,7 @@ function snapshot(v) {
     code: String(v.code ?? "").trim().toUpperCase(),
     name: String(v.name ?? "").trim(),
     name_ar: String(v.name_ar ?? "").trim(),
-    currency_id: v.currency_id == null ? null : Number(v.currency_id),
+    currency_id: v.currency_id == null ? null : toId(v.currency_id),
     valid_from: dateString(v.valid_from),
     valid_to: dateString(v.valid_to),
     is_default: v.is_default === true,
@@ -46,7 +47,7 @@ function snapshot(v) {
       const r = /** @type {Record<string, unknown>} */ (row ?? {});
       return [
         r.item_id == null ? null : String(r.item_id),
-        r.item_uom_id == null ? null : Number(r.item_uom_id),
+        r.item_uom_id == null ? null : toId(r.item_uom_id),
         Number(r.min_quantity ?? 0),
         r.price === null || r.price === undefined || r.price === "" ? null : Number(r.price),
         String(r.reason ?? "").trim(),
@@ -152,7 +153,7 @@ export function priceListFormValuesToPayload(values) {
     code: String(values.code ?? "").trim().toUpperCase(),
     name: String(values.name ?? "").trim(),
     name_ar: String(values.name_ar ?? "").trim() || null,
-    currency_id: values.currency_id == null ? null : Number(values.currency_id),
+    currency_id: values.currency_id == null ? null : toId(values.currency_id),
     valid_from: dateString(values.valid_from),
     valid_to: dateString(values.valid_to),
     is_default: values.is_default === true,
@@ -163,7 +164,7 @@ export function priceListFormValuesToPayload(values) {
       .filter((row) => row.item_id && row.item_uom_id)
       .map((row) => ({
         item_id: String(row.item_id),
-        item_uom_id: Number(row.item_uom_id),
+        item_uom_id: toId(row.item_uom_id),
         min_quantity: decimalString(row.min_quantity) ?? "0",
         price: decimalString(row.price) ?? "0",
         ...(String(row.reason ?? "").trim() ? { reason: String(row.reason).trim() } : {}),

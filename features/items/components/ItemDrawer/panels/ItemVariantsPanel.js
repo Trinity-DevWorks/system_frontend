@@ -14,6 +14,7 @@ import {
   fetchItemVariants,
   generateItemVariants,
 } from "../../../api/itemVariants.api";
+import { toId } from "@/shared/utils/id";
 import { ITEMS_LIST_QUERY_KEY } from "../../../queries/itemsQueryKeys";
 
 /**
@@ -49,7 +50,7 @@ export default function ItemVariantsPanel({ itemId, readOnly, active }) {
     mutationFn: () =>
       generateItemVariants(
         id,
-        selection.filter((s) => s.attribute_id != null && s.value_ids.length > 0).map((s) => ({ attribute_id: Number(s.attribute_id), value_ids: s.value_ids })),
+        selection.filter((s) => s.attribute_id != null && s.value_ids.length > 0).map((s) => ({ attribute_id: toId(s.attribute_id), value_ids: s.value_ids })),
       ),
     onSuccess: (data) => {
       queryClient.setQueryData([...ITEM_VARIANTS_QUERY_KEY, id], { attributes: data?.attributes ?? [], variants: data?.variants ?? [] });

@@ -13,6 +13,7 @@ import {
   StockWarehouseViewSwitch,
   useWarehouseGroupedTable,
 } from "../components/StockWarehouseGroupView";
+import { toId } from "@/shared/utils/id";
 import { getStockBalanceTableColumns } from "../components/StockBalancesTable/getStockBalanceTableColumns";
 import { useStockBalancesTableQuery } from "../queries/useStockBalancesTableQuery";
 import { fetchWarehouseNames } from "@/features/warehouses/index";
@@ -103,10 +104,10 @@ function StockBalancesTable() {
         onAdjust: access.canAdd
           ? (record) =>
               openAdjustment({
-                warehouse_id: record?.warehouse_id != null ? Number(record.warehouse_id) : undefined,
+                warehouse_id: record?.warehouse_id != null ? toId(record.warehouse_id) : undefined,
                 item_id: record?.item_id != null ? String(record.item_id) : undefined,
                 item_label: typeof record?.item?.name === "string" ? record.item.name : undefined,
-                lot_id: record?.lot_id != null ? Number(record.lot_id) : undefined,
+                lot_id: record?.lot_id != null ? toId(record.lot_id) : undefined,
                 track_lots: Boolean(record?.item?.track_lots || record?.lot_id),
                 track_serials: Boolean(record?.item?.track_serials),
               })

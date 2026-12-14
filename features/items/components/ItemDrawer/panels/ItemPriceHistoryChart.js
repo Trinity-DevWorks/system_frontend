@@ -5,6 +5,7 @@ import { theme } from "antd";
 import dayjs from "dayjs";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
+import { toId } from "@/shared/utils/id";
 
 // The chart library draws on a canvas in the browser only.
 const Line = dynamic(() => import("@ant-design/plots").then((mod) => mod.Line), { ssr: false });
@@ -39,7 +40,7 @@ export default function ItemPriceHistoryChart({ rows, seriesLabel }) {
       .sort(
         (a, b) =>
           new Date(a.effective_at).getTime() - new Date(b.effective_at).getTime() ||
-          Number(a.id ?? 0) - Number(b.id ?? 0),
+          String(a.id ?? "").localeCompare(String(b.id ?? "")),
       )
       .forEach((row) => {
         const name = seriesLabel(row);

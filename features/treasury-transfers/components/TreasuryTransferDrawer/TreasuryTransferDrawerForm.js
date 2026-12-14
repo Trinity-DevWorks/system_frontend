@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { DatePicker, Form, Input, Select } from "antd";
 import dayjs from "dayjs";
 import { useMemo } from "react";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -31,7 +32,7 @@ export default function TreasuryTransferDrawerForm({ form, readOnly, t }) {
   const options = useMemo(
     () =>
       accounts.map((a) => ({
-        value: Number(a.id),
+        value: toId(a.id),
         label: `${a.code} — ${a.name} (${a.currency_code ?? ""})`,
         disabled: a.is_active === false,
       })),
@@ -41,9 +42,9 @@ export default function TreasuryTransferDrawerForm({ form, readOnly, t }) {
   const fromId = Form.useWatch("from_account_id", form);
   const toId = Form.useWatch("to_account_id", form);
   const amountFrom = Form.useWatch("amount_from", form);
-  const from = accounts.find((a) => Number(a.id) === Number(fromId));
-  const to = accounts.find((a) => Number(a.id) === Number(toId));
-  const crossCurrency = Boolean(from && to && Number(from.currency_id) !== Number(to.currency_id));
+  const from = accounts.find((a) => toId(a.id) === toId(fromId));
+  const to = accounts.find((a) => toId(a.id) === toId(toId));
+  const crossCurrency = Boolean(from && to && toId(from.currency_id) !== toId(to.currency_id));
 
   return (
     <Form form={form} layout="vertical" requiredMark={false} disabled={readOnly}>

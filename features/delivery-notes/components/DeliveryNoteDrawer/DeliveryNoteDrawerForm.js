@@ -20,6 +20,7 @@ import {
   defaultSaleUom,
   fetchSaleItemOptionsPage,
 } from "@/shared/components/selects/ItemPickers";
+import { toId } from "@/shared/utils/id";
 import ServerSearchSelect from "@/shared/components/selects/ServerSearchSelect";
 import { CUSTOMERS_LIST_QUERY_KEY } from "@/features/customers";
 import {
@@ -49,7 +50,7 @@ function LotSelect({ itemId, warehouseId, value, onChange, disabled, placeholder
   const options = useMemo(
     () =>
       (query.data ?? []).map((lot) => ({
-        value: Number(lot.id),
+        value: toId(lot.id),
         label: [lot.lot_number, lot.expiry_date].filter(Boolean).join(" · "),
       })),
     [query.data],
@@ -288,7 +289,7 @@ export default function DeliveryNoteDrawerForm({ form, readOnly, t }) {
     [customersQuery.data],
   );
   const warehouseOptions = useMemo(
-    () => (Array.isArray(warehousesQuery.data) ? warehousesQuery.data : []).map((w) => ({ value: Number(w.id), label: w.name })),
+    () => (Array.isArray(warehousesQuery.data) ? warehousesQuery.data : []).map((w) => ({ value: toId(w.id), label: w.name })),
     [warehousesQuery.data],
   );
 

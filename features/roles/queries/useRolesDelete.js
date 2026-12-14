@@ -6,6 +6,7 @@ import { useCallback } from "react";
 import { deleteRole } from "../api/roles.api";
 import { isSystemRoleName } from "../utils/roleDrawerUtils";
 import { ROLES_LIST_QUERY_KEY } from "./rolesQueryKeys";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -64,7 +65,7 @@ export function useRolesDelete({
 
   const openBulkDeleteConfirm = useCallback(() => {
     const hasProtected = selectedRowKeys.some((key) => {
-      const row = tableData.find((r) => Number(r.id) === Number(key));
+      const row = tableData.find((r) => toId(r.id) === Number(key));
       return row && isSystemRoleName(row.name);
     });
     if (hasProtected) {

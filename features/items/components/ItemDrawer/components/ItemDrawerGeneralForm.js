@@ -1,4 +1,5 @@
 "use client";
+import { toId } from "@/shared/utils/id";
 
 /**
  * General tab form — name, type, category, brand, UOM, VAT, pricing, and related fields.
@@ -360,7 +361,7 @@ export default function ItemDrawerGeneralForm({
           <Select
             showSearch
             optionFilterProp="label"
-            options={(categories.data?.rows ?? []).map((row) => ({ value: Number(row.id), label: `${row.code} — ${row.name}` }))}
+            options={(categories.data?.rows ?? []).map((row) => ({ value: toId(row.id), label: `${row.code} — ${row.name}` }))}
           />
         </Form.Item>
       ) : null}

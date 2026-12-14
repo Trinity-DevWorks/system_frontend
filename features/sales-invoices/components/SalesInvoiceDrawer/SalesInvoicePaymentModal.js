@@ -11,6 +11,7 @@ import {
   rateFromPrimary,
   roundCashAmount,
 } from "@/lib/currency/documentExchangeRate";
+import { toId } from "@/shared/utils/id";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 import { dayjsDatePattern, formatTenantMoneyWithSymbol } from "@/lib/tenant-format";
 import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
@@ -119,15 +120,15 @@ export default function SalesInvoicePaymentModal({
     () => (Array.isArray(methodsQuery.data) ? methodsQuery.data : []).filter((m) => m && m.is_active !== false && m.type !== "credit"),
     [methodsQuery.data],
   );
-  const methodById = useMemo(() => new Map(methods.map((m) => [Number(m.id), m])), [methods]);
+  const methodById = useMemo(() => new Map(methods.map((m) => [toId(m.id), m])), [methods]);
   const accounts = useMemo(() => (Array.isArray(accountsQuery.data) ? accountsQuery.data : []), [accountsQuery.data]);
   const currencies = useMemo(() => (Array.isArray(currenciesQuery.data) ? currenciesQuery.data : []), [currenciesQuery.data]);
-  const currencyById = useMemo(() => new Map(currencies.map((c) => [Number(c.id), c])), [currencies]);
+  const currencyById = useMemo(() => new Map(currencies.map((c) => [toId(c.id), c])), [currencies]);
   const currencyOptions = useMemo(
     () =>
       currencies
-        .filter((c) => c && (c.is_active !== false || Number(c.id) === Number(currencyId)))
-        .map((c) => ({ value: Number(c.id), label: String(c.code ?? c.name ?? c.id) })),
+        .filter((c) => c && (c.is_active !== false || toId(c.id) === toId(currencyId)))
+        .map((c) => ({ value: toId(c.id), label: String(c.code ?? c.name ?? c.id) })),
     [currencies, currencyId],
   );
 
@@ -144,11 +145,11 @@ export default function SalesInvoicePaymentModal({
   const invoiceRate = positiveRate(exchangeRate) ?? 1;
   // Across currencies the invoice side uses today's rate, the same rule as the backend.
   const invoiceTodayRate = rateFromPrimary(pairRates, settings.primaryCurrencyId, currencyId) ?? invoiceRate;
-  const isInvoiceCurrency = (cid) => cid == null || cid === "" || Number(cid) === Number(currencyId);
+  const isInvoiceCurrency = (cid) => cid == null || cid === "" || toId(cid) === toId(currencyId);
   const todayRateFor = (cid) => (isInvoiceCurrency(cid) ? invoiceRate : rateFromPrimary(pairRates, settings.primaryCurrencyId, cid));
   const symbolFor = (cid) => {
     if (isInvoiceCurrency(cid)) return currencySymbol;
-    const c = currencyById.get(Number(cid));
+    const c = currencyById.get(toId(cid));
     return String(c?.symbol || c?.code || "");
   };
 
@@ -168,28 +169,28 @@ export default function SalesInvoicePaymentModal({
     const same = isInvoiceCurrency(cid);
     const exact = paymentAmountForInvoiceOpen(invoiceAmount, rate, invoiceTodayRate, same, decimals);
     if (exact == null) return undefined;
-    const currency = currencyById.get(Number(same ? currencyId : cid));
+    const currency = currencyById.get(toId(same ? currencyId : cid));
     return roundCashAmount(exact, currency?.smallest_unit, currency?.round_limit, decimals);
   };
 
   const due = Number(amountDue) || 0;
-  const invoiceCurrency = currencyById.get(Number(currencyId));
+  const invoiceCurrency = currencyById.get(toId(currencyId));
   const money = (value, symbol = currencySymbol) => formatTenantMoneyWithSymbol(value, symbol) || "—";
   const summary = salesInvoicePaymentSummary(list, due, toInvoice, invoiceCurrency?.allowed_difference_in_receipt);
   const changes = salesInvoicePaymentChanges(list);
   const restFor = (index) => Math.max(0, due - list.reduce((sum, r, i) => (i === index ? sum : sum + toInvoice(r)), 0));
 
   // The invoice's own method first (unless it is "on credit"), then the default method.
-  const defaultMethodId = methodById.has(Number(invoiceMethodId))
-    ? Number(invoiceMethodId)
+  const defaultMethodId = methodById.has(toId(invoiceMethodId))
+    ? toId(invoiceMethodId)
     : Number(methods.find((m) => m.is_default)?.id ?? methods[0]?.id) || undefined;
   const accountFor = (methodId, cid) =>
-    defaultPaymentAccountId(methodById.get(Number(methodId)), accounts, branchId, isInvoiceCurrency(cid) ? currencyId : cid);
+    defaultPaymentAccountId(methodById.get(toId(methodId)), accounts, branchId, isInvoiceCurrency(cid) ? currencyId : cid);
 
   /** A new row in the invoice currency for `invoiceAmount` (undefined = empty amount). */
   const newRow = (invoiceAmount) => ({
     payment_method_id: defaultMethodId,
-    currency_id: currencyId == null ? undefined : Number(currencyId),
+    currency_id: currencyId == null ? undefined : toId(currencyId),
     exchange_rate: invoiceRate,
     cash_bank_account_id: accountFor(defaultMethodId, currencyId),
     // Nothing left to pay → leave it empty so the placeholder can show the rest later.
@@ -216,27 +217,27 @@ export default function SalesInvoicePaymentModal({
     const changeRate = todayRateFor(changeCurrencyId);
     if (rowRate == null || changeRate == null) return { change_amount: undefined, change_rate: undefined };
     const exact = (extra / rowRate) * changeRate;
-    const currency = currencyById.get(Number(changeCurrencyId));
+    const currency = currencyById.get(toId(changeCurrencyId));
     return {
       change_amount: roundCashAmount(exact, currency?.smallest_unit, currency?.round_limit, decimals),
       change_rate: changeRate,
     };
   };
-  const rowCurrencyId = (row) => (isInvoiceCurrency(row?.currency_id) ? Number(currencyId) : Number(row.currency_id));
+  const rowCurrencyId = (row) => (isInvoiceCurrency(row?.currency_id) ? toId(currencyId) : toId(row.currency_id));
   /** The currency after `cid` in the list, wrapping back to the first. */
   const nextCurrencyId = (cid) => {
     const ids = currencyOptions.map((o) => o.value);
-    const at = ids.indexOf(Number(cid));
+    const at = ids.indexOf(toId(cid));
     return ids[(at + 1) % ids.length];
   };
   const changeRowChangeCurrency = (index, cid) => {
     const row = list[index] ?? {};
-    const foreign = cid != null && Number(cid) !== rowCurrencyId(row);
+    const foreign = cid != null && toId(cid) !== rowCurrencyId(row);
     patchRow(index, foreign ? { change_currency_id: cid, ...changeIn(row, cid) } : { change_currency_id: undefined, change_amount: undefined, change_rate: undefined });
   };
   const changeRowTendered = (index, tendered) => {
     const row = { ...(list[index] ?? {}), tendered };
-    const foreign = row.change_currency_id != null && Number(row.change_currency_id) !== rowCurrencyId(row);
+    const foreign = row.change_currency_id != null && toId(row.change_currency_id) !== rowCurrencyId(row);
     patchRow(index, foreign ? { tendered, ...changeIn(row, row.change_currency_id) } : { tendered });
   };
 
@@ -271,7 +272,7 @@ export default function SalesInvoicePaymentModal({
   // When the invoice is "on credit", the amount is cleared so it still posts on account.
   const invoiceMethodIsCredit =
     invoiceMethodId != null &&
-    (Array.isArray(methodsQuery.data) ? methodsQuery.data : []).some((m) => Number(m?.id) === Number(invoiceMethodId) && m?.type === "credit");
+    (Array.isArray(methodsQuery.data) ? methodsQuery.data : []).some((m) => toId(m?.id) === toId(invoiceMethodId) && m?.type === "credit");
   const lookupsReady = !methodsQuery.isPending && !accountsQuery.isPending;
   const lookupsAppliedRef = useRef(false);
   useEffect(() => {
@@ -282,7 +283,7 @@ export default function SalesInvoicePaymentModal({
       const current = form.getFieldValue("payments");
       if (!Array.isArray(current) || current.length === 0) {
         const row = newRow(invoiceMethodIsCredit ? undefined : due);
-        if (row.payment_method_id == null && !lookupsReady && invoiceMethodId != null) row.payment_method_id = Number(invoiceMethodId);
+        if (row.payment_method_id == null && !lookupsReady && invoiceMethodId != null) row.payment_method_id = toId(invoiceMethodId);
         form.setFieldValue("payments", [row]);
       }
     }
@@ -295,7 +296,7 @@ export default function SalesInvoicePaymentModal({
       current.map((row, i) => {
         if (isCreditRow(row)) return row;
         const next = { ...row };
-        if (!methodById.has(Number(next.payment_method_id))) next.payment_method_id = defaultMethodId;
+        if (!methodById.has(toId(next.payment_method_id))) next.payment_method_id = defaultMethodId;
         if (next.cash_bank_account_id == null) next.cash_bank_account_id = accountFor(next.payment_method_id, next.currency_id);
         if (i === 0 && invoiceMethodIsCredit) next.amount = undefined;
         return next;
@@ -317,7 +318,7 @@ export default function SalesInvoicePaymentModal({
   };
 
   const anyForeignRow = list.some((r) => !isCreditRow(r) && !isInvoiceCurrency(r?.currency_id));
-  const accountCode = (id) => accounts.find((a) => Number(a?.id) === Number(id))?.code;
+  const accountCode = (id) => accounts.find((a) => toId(a?.id) === toId(id))?.code;
   const columns = [
     { key: "payment_method_id", label: t("method"), width: "minmax(120px, 1.1fr)" },
     // Narrow unless a line is in another currency and needs room for its rate.
@@ -389,7 +390,7 @@ export default function SalesInvoicePaymentModal({
           canRemoveLine
           renderField={(_line, index, columnKey) => {
             const row = list[index] ?? {};
-            const method = methodById.get(Number(row.payment_method_id));
+            const method = methodById.get(toId(row.payment_method_id));
             const rowCurrency = isInvoiceCurrency(row.currency_id) ? currencyId : row.currency_id;
             const foreign = !isInvoiceCurrency(row.currency_id);
             const rowSymbol = symbolFor(row.currency_id);
@@ -428,7 +429,7 @@ export default function SalesInvoicePaymentModal({
                     optionFilterProp="label"
                     className="w-full"
                     loading={methodsQuery.isPending}
-                    options={methods.map((m) => ({ value: Number(m.id), label: String(m.name) }))}
+                    options={methods.map((m) => ({ value: toId(m.id), label: String(m.name) }))}
                     labelRender={(selected) => (selected.label == null && methodsQuery.isPending ? <Spin size="small" /> : selected.label)}
                     onChange={(value) => form.setFieldValue(["payments", index, "cash_bank_account_id"], accountFor(value, row.currency_id))}
                   />
@@ -568,7 +569,7 @@ export default function SalesInvoicePaymentModal({
         </span>
         {changes.map((c) => {
           // Clicking the currency gives the change back in the next currency instead.
-          const changeCurrencyId = isInvoiceCurrency(c.currencyId) ? Number(currencyId) : Number(c.currencyId);
+          const changeCurrencyId = isInvoiceCurrency(c.currencyId) ? toId(currencyId) : toId(c.currencyId);
           const code = currencyById.get(changeCurrencyId)?.code ?? "";
           return (
             <span key={c.index} className="inline-flex items-center gap-1">

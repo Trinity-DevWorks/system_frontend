@@ -12,6 +12,7 @@ import {
   cancelTenantListQueries,
   invalidateTenantListQueries,
 } from "@/lib/tables/tenantListCache";
+import { toId } from "@/shared/utils/id";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import {
@@ -34,7 +35,7 @@ function mergeCurrencyBalancesForCache(oldRow, patchBalances) {
     const row = /** @type {Record<string, unknown>} */ (p && typeof p === "object" ? p : {});
     const prev = oldB.find(
       (b) =>
-        Number(/** @type {{ currency_id?: unknown }} */ (b).currency_id) === Number(row.currency_id),
+        toId(/** @type {{ currency_id?: unknown }} */ (b).currency_id) === toId(row.currency_id),
     );
     return {
       ...row,

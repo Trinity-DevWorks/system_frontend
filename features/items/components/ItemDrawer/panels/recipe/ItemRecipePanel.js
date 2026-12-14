@@ -2,6 +2,7 @@
 
 import { formatStockQuantity } from "@/features/stock/utils/formatStockQuantity";
 import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Recipe tab — read-only table or editable recipe line editor.
@@ -101,7 +102,7 @@ export function ItemRecipePanel({ itemId, readOnly, t, tApiErrors, active, baseU
     return rows.map((r) => ({
       item_id: normalizeEntityId(r.item_id) ?? undefined,
       quantity: Number(r.quantity),
-      uom_id: Number(r.uom_id),
+      uom_id: toId(r.uom_id),
     }));
   }, [recipeItemsQuery.data]);
 

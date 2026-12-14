@@ -15,6 +15,7 @@ import {
   salesInvoiceUomCodeLabel,
   salesInvoiceWarehouseCodeLabel,
 } from "../utils/salesInvoiceDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { fetchItemInvoiceLineSetup } from "@/features/items/index";
 import { fetchDocumentCustomer } from "@/features/customers/index";
 import { fetchWarehouseNames } from "@/features/warehouses/index";
@@ -192,7 +193,7 @@ export function useSalesInvoiceDrawerData({ open, t, customerId = null, invoiceL
    */
   function currencyCode(currencyId) {
     if (currencyId == null) return "";
-    const row = (currenciesQuery.data ?? []).find((c) => Number(c.id) === Number(currencyId));
+    const row = (currenciesQuery.data ?? []).find((c) => toId(c.id) === toId(currencyId));
     return String(row?.code ?? row?.name ?? "");
   }
 
@@ -201,7 +202,7 @@ export function useSalesInvoiceDrawerData({ open, t, customerId = null, invoiceL
    */
   function currencySymbol(currencyId) {
     if (currencyId == null) return "";
-    const row = (currenciesQuery.data ?? []).find((c) => Number(c.id) === Number(currencyId));
+    const row = (currenciesQuery.data ?? []).find((c) => toId(c.id) === toId(currencyId));
     return String(row?.symbol ?? "").trim();
   }
 
@@ -212,7 +213,7 @@ export function useSalesInvoiceDrawerData({ open, t, customerId = null, invoiceL
     currencyOptions,
     paymentMethodOptions: paymentMethodSelectable ? allPaymentMethodOptions : paymentMethodOptions,
     paymentMethodSelectable,
-    branchDefaultPaymentMethodId: branchDefaultMethod?.id != null ? Number(branchDefaultMethod.id) : undefined,
+    branchDefaultPaymentMethodId: branchDefaultMethod?.id != null ? toId(branchDefaultMethod.id) : undefined,
     paymentTermOptions,
     salesmanOptions,
     primaryCurrencyId,

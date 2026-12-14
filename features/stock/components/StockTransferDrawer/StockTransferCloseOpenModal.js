@@ -6,6 +6,7 @@ import { Button, Input, Modal, Select, Table } from "antd";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import SerialNumbersField from "../SerialNumbersField";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {unknown} value
@@ -131,7 +132,7 @@ function StockTransferCloseOpenModalBody({
 
   const payloadLines = openLines
     .map((line) => {
-      const id = Number(line.id);
+      const id = toId(line.id);
       const key = String(line.id);
       const qty = toQty(qtyById[key]);
       const reasonId = reasonById[key];

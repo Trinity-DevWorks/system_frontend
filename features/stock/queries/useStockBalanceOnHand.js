@@ -3,6 +3,7 @@ import { isPersistedEntityId } from "@/lib/entityId";
 import { fetchStockBalance } from "../api/stock.api";
 import { stockBalanceShowQueryKey } from "./stockQueryKeys";
 import { useQuery } from "@tanstack/react-query";
+import { isId } from "@/shared/utils/id";
 
 /**
  * On-hand for one item + warehouse (+ lot when lot-tracked).
@@ -23,7 +24,7 @@ export function useStockBalanceOnHand({
   newLot = false,
 }) {
   const hasItem = isPersistedEntityId(itemId);
-  const hasWarehouse = warehouseId != null && Number(warehouseId) > 0;
+  const hasWarehouse = warehouseId != null && isId(warehouseId);
   const resolvedLotId = lotId != null && lotId !== "" ? lotId : null;
   const waitingOnLot = Boolean(trackLots) && resolvedLotId == null && !newLot;
   const enabled = hasItem && hasWarehouse && !waitingOnLot && !newLot;

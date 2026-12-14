@@ -5,6 +5,7 @@
 
 import dayjs from "dayjs";
 import { tenantMoneyFixed } from "@/lib/tenant-format";
+import { toId } from "@/shared/utils/id";
 
 /** @param {unknown} value */
 function dateKey(value) {
@@ -48,7 +49,7 @@ export function openingDocumentsFingerprint(rows) {
       const r = /** @type {Record<string, unknown>} */ (raw && typeof raw === "object" ? raw : {});
       return [
         r.id ?? null,
-        r.currency_id == null || r.currency_id === "" ? null : Number(r.currency_id),
+        r.currency_id == null || r.currency_id === "" ? null : toId(r.currency_id),
         String(r.original_number ?? "").trim(),
         dateKey(r.document_date),
         dateKey(r.due_on),
@@ -74,7 +75,7 @@ export function openingDocumentsToPayload(rows) {
     const due = dateKey(r.due_on);
     /** @type {Record<string, unknown>} */
     const row = {
-      currency_id: Number(r.currency_id),
+      currency_id: toId(r.currency_id),
       original_number: original === "" ? null : original.slice(0, 64),
       document_date: dateKey(r.document_date) || dayjs().format("YYYY-MM-DD"),
       due_on: due === "" ? null : due,
@@ -98,7 +99,7 @@ export function openingTotalsByCurrency(rows) {
     const r = /** @type {Record<string, unknown>} */ (raw && typeof raw === "object" ? raw : {});
     const amount = Number(r.amount ?? 0);
     if (r.currency_id == null || r.currency_id === "" || !Number.isFinite(amount)) continue;
-    const id = Number(r.currency_id);
+    const id = toId(r.currency_id);
     totals.set(id, (totals.get(id) ?? 0) + amount);
   }
   return totals;

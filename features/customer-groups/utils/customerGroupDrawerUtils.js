@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /*
  * Plain helper functions and small constants for the customer group drawer (no React).
  */
@@ -85,6 +86,6 @@ export function customerGroupFormValuesToPayload(values) {
     code: String(values.code ?? "").trim().toUpperCase(),
     name: String(values.name ?? "").trim(),
     is_active: values.is_active !== false,
-    ...(values.price_list_id !== undefined ? { price_list_id: values.price_list_id == null ? null : Number(values.price_list_id) } : {}),
+    ...(values.price_list_id !== undefined ? { price_list_id: values.price_list_id == null ? null : toId(values.price_list_id) } : {}),
   };
 }

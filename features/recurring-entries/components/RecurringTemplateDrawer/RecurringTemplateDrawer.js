@@ -15,6 +15,7 @@ import {
   formatTenantDate,
   formatTenantMoneyWithSymbol,
 } from "@/lib/tenant-format";
+import { toId } from "@/shared/utils/id";
 import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
 import ResourceCrudDrawer from "@/shared/components/resource-drawer/ResourceCrudDrawer";
 import ResourceDrawerFieldLabel from "@/shared/components/resource-drawer/ResourceDrawerFieldLabel";
@@ -265,28 +266,28 @@ export default function RecurringTemplateDrawer({
             (documentType !== "expense_voucher" || account.type === "expense"),
         )
         .map((account) => ({
-          value: Number(account.id),
+          value: toId(account.id),
           label: `${account.code} — ${account.name}`,
         })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [accounts.data, documentType],
   );
   const cashOptions = list(cash).map((a) => ({
-    value: Number(a.id),
+    value: toId(a.id),
     label: `${a.code} — ${a.name}${a.currency_code ? ` (${a.currency_code})` : ""}`,
     disabled: a.is_active === false,
   }));
   const vatOptions = list(vatGroups).map((v) => ({
-    value: Number(v.id),
+    value: toId(v.id),
     label: `${v.name ?? v.abrv} (${Number(v.percentage ?? 0)}%)`,
   }));
   const currencyMark =
     documentType === "expense_voucher"
-      ? (list(cash).find((a) => Number(a.id) === Number(cashId))
+      ? (list(cash).find((a) => toId(a.id) === toId(cashId))
           ?.currency_code ??
         record?.currency?.symbol ??
         "")
-      : (list(currencies).find((c) => Number(c.id) === Number(currencyId))
+      : (list(currencies).find((c) => toId(c.id) === toId(currencyId))
           ?.code ??
         record?.currency?.symbol ??
         "");
@@ -760,7 +761,7 @@ export default function RecurringTemplateDrawer({
                           >
                             <Select
                               options={list(currencies).map((c) => ({
-                                value: Number(c.id),
+                                value: toId(c.id),
                                 label: c.code ?? c.name,
                               }))}
                               loading={currencies.isPending}

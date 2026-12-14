@@ -10,6 +10,7 @@ import {
   fetchFixedAsset,
   reverseFixedAssetDisposal,
 } from "@/features/fixed-assets/api/fixedAssets.api";
+import { toId } from "@/shared/utils/id";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { useCompanySettings } from "@/lib/company-settings";
 import TenantNumberInput from "@/shared/components/inputs/TenantNumberInput";
@@ -351,7 +352,7 @@ export function useFixedAssetActions() {
             <Form.Item name="cash_bank_account_id" label={t("cashAccount")} rules={required(t("cashAccount"))}>
               <Select
                 loading={cashAccounts.isPending}
-                options={(Array.isArray(cashAccounts.data) ? cashAccounts.data : []).map((row) => ({ value: Number(row.id), label: row.name }))}
+                options={(Array.isArray(cashAccounts.data) ? cashAccounts.data : []).map((row) => ({ value: toId(row.id), label: row.name }))}
               />
             </Form.Item>
           ) : null}

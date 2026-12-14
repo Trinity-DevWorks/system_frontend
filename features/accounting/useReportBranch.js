@@ -4,6 +4,7 @@ import { QUERY_STALE_TIME } from "@/lib/queryStaleTime";
 import { BRANCH_CONTEXT_QUERY_KEY } from "@/lib/active-branch";
 import { fetchBranchContext } from "@/lib/api/branchContext";
 import { useQuery } from "@tanstack/react-query";
+import { toId, isId } from "@/shared/utils/id";
 
 /**
  * Branch filter shared by the ledger reports.
@@ -22,10 +23,10 @@ export function useReportBranch(requestedBranchId) {
     ? branchContext.data.accessible_branches
     : []
   ).filter((branch) => branch.is_active !== false);
-  const lockedBranchId = accessibleBranches.length === 1 ? Number(accessibleBranches[0].id) : undefined;
-  const requested = requestedBranchId == null || !Number.isFinite(Number(requestedBranchId))
+  const lockedBranchId = accessibleBranches.length === 1 ? toId(accessibleBranches[0].id) : undefined;
+  const requested = requestedBranchId == null || !isId(requestedBranchId)
     ? undefined
-    : Number(requestedBranchId);
+    : toId(requestedBranchId);
   const selectedBranchId = lockedBranchId ?? requested;
 
   return {

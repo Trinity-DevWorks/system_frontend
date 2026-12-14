@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import InboundLotFields from "../InboundLotFields";
 import SerialNumbersField from "../SerialNumbersField";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -142,7 +143,7 @@ export default function ProductionDrawerForm({
           <Form.Item label={t("prdFieldLot")}>
             <InboundLotFields
               itemId={itemId}
-              warehouseId={warehouseId != null ? Number(warehouseId) : undefined}
+              warehouseId={warehouseId != null ? toId(warehouseId) : undefined}
               lotId={lotId}
               lotNumber={typeof lotNumber === "string" ? lotNumber : ""}
               expiryDate={typeof expiryDate === "string" ? expiryDate : ""}

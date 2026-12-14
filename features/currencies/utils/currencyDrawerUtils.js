@@ -1,3 +1,4 @@
+import { toId } from "@/shared/utils/id";
 /*
  * Plain helpers for the currency drawer (no React).
  */
@@ -159,11 +160,11 @@ export function currencyFormValuesToPayload(values, ctx) {
     const fromId = values.from_currency_id;
     if (Number.isFinite(rate) && rate > 0 && fromId != null && fromId !== "") {
       base.rate = rate;
-      base.from_currency_id = Number(fromId);
+      base.from_currency_id = toId(fromId);
       const toId = values.to_currency_id;
       if (toId != null && toId !== "" && ctx.mode === "edit" && ctx.currencyId != null) {
-        const toNum = Number(toId);
-        if (toNum !== Number(ctx.currencyId)) {
+        const toNum = toId(toId);
+        if (toNum !== toId(ctx.currencyId)) {
           base.to_currency_id = toNum;
         }
       }

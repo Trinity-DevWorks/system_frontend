@@ -13,6 +13,7 @@ import { Button, Select } from "antd";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { setupComponents } from "../utils/bundleComponents";
+import { toId } from "@/shared/utils/id";
 
 /** @typedef {import("../utils/bundleComponents").BundleComponentRow} BundleComponentRow */
 /** @typedef {import("../utils/bundleComponents").BundleComponentSetup} BundleComponentSetup */
@@ -31,16 +32,16 @@ function LotSelect({ itemId, warehouseId, sold, current, taken, readOnly, placeh
   });
   const options = useMemo(() => {
     const rows = sold
-      ? sold.filter((r) => r.lot_id != null).map((r) => ({ value: Number(r.lot_id), label: String(r.lot_number ?? r.lot_id), number: String(r.lot_number ?? "") }))
+      ? sold.filter((r) => r.lot_id != null).map((r) => ({ value: toId(r.lot_id), label: String(r.lot_number ?? r.lot_id), number: String(r.lot_number ?? "") }))
       : (query.data ?? []).map((lot) => ({
-          value: Number(lot.id),
+          value: toId(lot.id),
           label: [lot.lot_number, lot.expiry_date].filter(Boolean).join(" · "),
           number: String(lot.lot_number ?? ""),
         }));
-    if (current.lot_id != null && !rows.some((r) => r.value === Number(current.lot_id))) {
-      rows.unshift({ value: Number(current.lot_id), label: String(current.lot_number ?? current.lot_id), number: String(current.lot_number ?? "") });
+    if (current.lot_id != null && !rows.some((r) => r.value === toId(current.lot_id))) {
+      rows.unshift({ value: toId(current.lot_id), label: String(current.lot_number ?? current.lot_id), number: String(current.lot_number ?? "") });
     }
-    return rows.filter((r) => r.value === Number(current.lot_id) || !taken.includes(r.value));
+    return rows.filter((r) => r.value === toId(current.lot_id) || !taken.includes(r.value));
   }, [sold, query.data, current.lot_id, current.lot_number, taken]);
 
   return (
@@ -114,7 +115,7 @@ export default function BundleComponentsField({ itemId, value, baseQuantity, war
             {shown.map((row, index) => {
               const quantity = shown.length === 1 && !(readOnly && !setup) ? needed : Number(row.quantity) || 0;
               const choices = soldRows
-                ? soldRows.filter((s) => !component.track_lots || Number(s.lot_id) === Number(row.lot_id)).flatMap((s) => s.serial_numbers ?? [])
+                ? soldRows.filter((s) => !component.track_lots || toId(s.lot_id) === toId(row.lot_id)).flatMap((s) => s.serial_numbers ?? [])
                 : undefined;
               return (
                 <span key={row.lot_id ?? `new-${index}`} className="inline-flex items-center gap-1.5">
@@ -124,7 +125,7 @@ export default function BundleComponentsField({ itemId, value, baseQuantity, war
                       warehouseId={warehouseId}
                       sold={soldRows}
                       current={row}
-                      taken={shown.filter((_, i) => i !== index).map((r) => Number(r.lot_id))}
+                      taken={shown.filter((_, i) => i !== index).map((r) => toId(r.lot_id))}
                       readOnly={readOnly}
                       placeholder={t("lot")}
                       onChange={(lot) => patch(index, { lot_id: lot?.id ?? null, lot_number: lot?.number ?? null, serial_numbers: [] })}

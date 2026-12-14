@@ -38,6 +38,7 @@ import {
   mapCommercialHeader,
   mapCommercialLines,
 } from "../utils/commercialDocumentUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @param {{
@@ -234,7 +235,7 @@ export default function CommercialDocumentDrawer({ open, mode, recordId, onClose
       rateTouchedRef.current = currencyId != null;
       return;
     }
-    const id = currencyId != null ? Number(currencyId) : null;
+    const id = currencyId != null ? toId(currencyId) : null;
     if (id == null) return;
     const primary = primaryCurrencyIdRef.current != null && id === Number(primaryCurrencyIdRef.current);
     const rate = primary ? 1 : rateFromPrimaryRef.current(id);
@@ -259,7 +260,7 @@ export default function CommercialDocumentDrawer({ open, mode, recordId, onClose
     boundCustomerRef.current = current;
     form.setFieldsValue({
       salesman_id: customer.salesman_id ?? undefined,
-      payment_terms_id: customer.payment_terms_id != null ? Number(customer.payment_terms_id) : undefined,
+      payment_terms_id: customer.payment_terms_id != null ? toId(customer.payment_terms_id) : undefined,
     });
   }, [customerId, drawerData.customerDetail, drawerData.customerDetailPending, editable, form, open]);
 
@@ -454,12 +455,12 @@ export default function CommercialDocumentDrawer({ open, mode, recordId, onClose
     headerDiscount: headerDiscountPreview({ header_discount_type: headerDiscountType, header_discount_value: headerDiscountValue }),
     settings,
   });
-  const symbol = drawerData.currencySymbol(currencyId != null ? Number(currencyId) : drawerData.primaryCurrencyId);
+  const symbol = drawerData.currencySymbol(currencyId != null ? toId(currencyId) : drawerData.primaryCurrencyId);
   const display = editable ? totals : savedTotals;
   const titleBase = mode === "create" ? t("drawerCreateTitle") : mode === "view" || !editable ? t("drawerViewTitle") : t("drawerEditTitle");
   const title = number ? `${titleBase} # ${number}` : titleBase;
   const currencyLocked =
-    drawerData.primaryCurrencyId != null && currencyId != null && Number(currencyId) === Number(drawerData.primaryCurrencyId);
+    drawerData.primaryCurrencyId != null && currencyId != null && toId(currencyId) === toId(drawerData.primaryCurrencyId);
 
   const runAction = (action) => actionMutation.mutate(action);
   const confirmCancel = () => {

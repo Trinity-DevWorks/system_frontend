@@ -26,6 +26,7 @@ import {
   mapOsLinesFromApi,
   mapOsRecordToForm,
 } from "../../utils/openingStockDrawerUtils";
+import { toId } from "@/shared/utils/id";
 import { useOpeningStockDrawerData } from "../../queries/useOpeningStockDrawerData";
 import { useOpeningStockDrawerMutations } from "../../queries/useOpeningStockDrawerMutations";
 
@@ -304,7 +305,7 @@ export default function OpeningStockDrawer({
       <OpeningStockLineEditor
         lines={lines.length > 0 ? lines : [getEmptyOsLine()]}
         readOnly={readOnly || submitting}
-        warehouseId={watchedWarehouseId != null ? Number(watchedWarehouseId) : undefined}
+        warehouseId={watchedWarehouseId != null ? toId(watchedWarehouseId) : undefined}
         itemOptions={drawerData.itemOptions}
         itemsPending={drawerData.itemsPending}
         onPatchLine={patchLine}

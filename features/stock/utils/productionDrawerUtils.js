@@ -5,6 +5,7 @@
 import dayjs from "dayjs";
 import { normalizeEntityId } from "@/lib/entityId";
 import { assignNewLotExpiry, expiryDatePayload } from "./stockLotUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @typedef {{
@@ -117,12 +118,12 @@ export function scaleRecipeToLines(recipe, produceQty, previousLines = []) {
  */
 export function mapPrdRecordToForm(record) {
   return {
-    warehouse_id: record.warehouse_id != null ? Number(record.warehouse_id) : undefined,
+    warehouse_id: record.warehouse_id != null ? toId(record.warehouse_id) : undefined,
     item_id: normalizeEntityId(record.item_id) ?? undefined,
     quantity: record.quantity != null ? Number(record.quantity) : undefined,
     production_date: record.production_date ?? undefined,
     notes: record.notes ?? "",
-    lot_id: record.lot_id != null ? Number(record.lot_id) : undefined,
+    lot_id: record.lot_id != null ? toId(record.lot_id) : undefined,
     lot_number: typeof record.lot?.lot_number === "string" ? record.lot.lot_number : "",
     expiry_date: typeof record.lot?.expiry_date === "string" ? record.lot.expiry_date : undefined,
     serial_numbers: Array.isArray(record.serial_numbers) ? record.serial_numbers.map(String) : [],
@@ -139,8 +140,8 @@ export function mapPrdLinesFromApi(lines) {
     item_label: typeof line.item?.name === "string" ? line.item.name : "",
     quantity: line.quantity != null ? Number(line.quantity) : undefined,
     theoretical_quantity: line.theoretical_quantity != null ? Number(line.theoretical_quantity) : undefined,
-    item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : undefined,
-    lot_id: line.lot_id != null ? Number(line.lot_id) : undefined,
+    item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : undefined,
+    lot_id: line.lot_id != null ? toId(line.lot_id) : undefined,
     lot_number: typeof line.lot?.lot_number === "string" ? line.lot.lot_number : "",
     track_lots: Boolean(line.item?.track_lots),
     track_serials: Boolean(line.item?.track_serials),
@@ -184,8 +185,8 @@ function toPrdLinePayload(line) {
     quantity: Number(line.quantity),
   };
   if (line.theoretical_quantity != null) row.theoretical_quantity = Number(line.theoretical_quantity);
-  if (line.item_uom_id != null) row.item_uom_id = Number(line.item_uom_id);
-  if (line.lot_id != null) row.lot_id = Number(line.lot_id);
+  if (line.item_uom_id != null) row.item_uom_id = toId(line.item_uom_id);
+  if (line.lot_id != null) row.lot_id = toId(line.lot_id);
   if (line.track_serials) row.serial_numbers = Array.isArray(line.serial_numbers) ? line.serial_numbers : [];
   const notes = typeof line.notes === "string" ? line.notes.trim() : "";
   if (notes) row.notes = notes;
@@ -285,7 +286,7 @@ export function prdHeaderToPayload(values) {
           : undefined,
     notes: typeof values.notes === "string" && values.notes.trim() ? values.notes.trim() : null,
   };
-  if (values.lot_id != null) payload.lot_id = Number(values.lot_id);
+  if (values.lot_id != null) payload.lot_id = toId(values.lot_id);
   const lotNumber = typeof values.lot_number === "string" ? values.lot_number.trim() : "";
   if (lotNumber && values.lot_id == null) payload.lot_number = lotNumber;
   assignNewLotExpiry(payload, values);

@@ -3,6 +3,7 @@
  */
 
 import dayjs from "dayjs";
+import { toId } from "@/shared/utils/id";
 
 /** An empty expense line. */
 export function getEmptyExpenseLine() {
@@ -110,10 +111,10 @@ export function expenseVoucherFormValuesToPayload(values) {
     lines: lines
       .filter((l) => l && l.account_id != null && numberOrNull(l.amount) != null)
       .map((l) => ({
-        account_id: Number(l.account_id),
+        account_id: toId(l.account_id),
         description: trimOrNull(l.description),
         amount: numberOrNull(l.amount),
-        vat_group_id: l.vat_group_id == null || l.vat_group_id === "" ? null : Number(l.vat_group_id),
+        vat_group_id: l.vat_group_id == null || l.vat_group_id === "" ? null : toId(l.vat_group_id),
         deferral_start_date: l.spread && Array.isArray(l.deferral_period) ? dateString(l.deferral_period[0]) : null,
         deferral_end_date: l.spread && Array.isArray(l.deferral_period) ? dateString(l.deferral_period[1]) : null,
         deferral_recognition_account_id: l.spread ? numberOrNull(l.deferral_recognition_account_id) : null,

@@ -6,7 +6,7 @@ import AppDataTable from "@/shared/components/tables/AppDataTable";
 import { PURCHASE_ORDERS_QUERY_KEY } from "../queries/stockQueryKeys";
 import { useGlobalDrawer } from "@/lib/drawer/GlobalDrawerContext";
 import { usePageDrawer } from "@/lib/drawer/usePageDrawer";
-import { parseNumericEntityId } from "@/lib/entityId";
+import { normalizeEntityId } from "@/lib/entityId";
 import { useResourceAccess } from "@/lib/permissions";
 import { App, Button, Checkbox, Form, Select, Spin } from "antd";
 import { useTranslations } from "next-intl";
@@ -215,7 +215,7 @@ function PurchasingAlertsTable() {
 
   const handleViewAlert = useCallback(
     (record) => {
-      const replenishmentId = parseNumericEntityId(record?.replenishment_id);
+      const replenishmentId = normalizeEntityId(record?.replenishment_id);
       if (replenishmentId == null) return;
       openViewDrawer(
         {

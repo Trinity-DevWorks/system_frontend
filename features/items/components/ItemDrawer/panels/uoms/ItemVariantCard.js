@@ -10,6 +10,7 @@ import { CheckOutlined, CloseOutlined, DeleteOutlined, EditOutlined } from "@ant
 import { Button, Checkbox, Input, Radio, Select, Tooltip, Typography } from "antd";
 import { UOM_DRAFT_ROW_ID } from "./uomsPanelConstants";
 import { APP_DISMISS_BUTTON_PROPS } from "@/shared/components/buttons/appDismissButtonProps";
+import { isId, toId } from "@/shared/utils/id";
 
 /**
  * @param {Record<string, unknown>} values
@@ -111,8 +112,8 @@ export default function ItemVariantCard({
     uomName && uomCode && uomName.toUpperCase() !== uomCode.toUpperCase()
       ? `${uomName} (${uomCode})`
       : uomName || uomCode || (isNew ? (forceBaseUnit ? t("variantCardNewBaseTitle") : t("variantCardNewTitle")) : "—");
-  const rowId = Number(row.id);
-  const isPersisted = !isNew && rowId > 0 && row.id !== UOM_DRAFT_ROW_ID;
+  const rowId = toId(row.id);
+  const isPersisted = !isNew && isId(rowId) && row.id !== UOM_DRAFT_ROW_ID;
   const flagsDisabled = readOnly || inlineBlocked || isEditing;
   const canDelete = isPersisted && !row.is_base;
 

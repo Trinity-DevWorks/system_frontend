@@ -1,6 +1,7 @@
 import { headerDiscountPayload, headerDiscountToForm } from "./headerDiscount";
 import dayjs from "dayjs";
 import { SI_BASE_UOM, toIsoDate } from "@/features/sales-invoices/utils/salesInvoiceDrawerUtils";
+import { toId } from "@/shared/utils/id";
 
 /**
  * @typedef {{
@@ -62,10 +63,10 @@ export function mapCommercialHeader(record, dateField, extraDateField) {
   const extra = extraDateField ? record[extraDateField] : null;
   return {
     customer_id: record.customer_id ?? undefined,
-    warehouse_id: record.warehouse_id != null ? Number(record.warehouse_id) : undefined,
-    currency_id: record.currency_id != null ? Number(record.currency_id) : undefined,
+    warehouse_id: record.warehouse_id != null ? toId(record.warehouse_id) : undefined,
+    currency_id: record.currency_id != null ? toId(record.currency_id) : undefined,
     salesman_id: record.salesman_id ?? undefined,
-    payment_terms_id: record.payment_terms_id != null ? Number(record.payment_terms_id) : undefined,
+    payment_terms_id: record.payment_terms_id != null ? toId(record.payment_terms_id) : undefined,
     [dateField]: date ? dayjs(String(date).slice(0, 10)) : dayjs(),
     ...(extraDateField ? { [extraDateField]: extra ? dayjs(String(extra).slice(0, 10)) : undefined } : {}),
     exchange_rate: record.exchange_rate != null ? Number(record.exchange_rate) : 1,
@@ -86,7 +87,7 @@ export function mapCommercialLines(lines) {
         ? String(line.item.item_code || line.item.name || line.item_id || "")
         : String(line.item_id ?? ""),
     quantity: line.quantity != null ? Number(line.quantity) : undefined,
-    item_uom_id: line.item_uom_id != null ? Number(line.item_uom_id) : SI_BASE_UOM,
+    item_uom_id: line.item_uom_id != null ? toId(line.item_uom_id) : SI_BASE_UOM,
     unit_price: line.unit_price != null ? Number(line.unit_price) : undefined,
     discount_percent: line.discount_percent != null ? Number(line.discount_percent) : 0,
     description: typeof line.description === "string" ? line.description : "",
@@ -111,7 +112,7 @@ export function commercialLinesPayload(lines) {
         discount_percent: Number(line.discount_percent ?? 0),
       };
       if (line.item_uom_id != null && line.item_uom_id !== SI_BASE_UOM) {
-        row.item_uom_id = Number(line.item_uom_id);
+        row.item_uom_id = toId(line.item_uom_id);
       }
       const description = typeof line.description === "string" ? line.description.trim() : "";
       if (description) row.description = description;

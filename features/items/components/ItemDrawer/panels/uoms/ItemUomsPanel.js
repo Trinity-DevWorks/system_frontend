@@ -1,4 +1,5 @@
 "use client";
+import { toId } from "@/shared/utils/id";
 
 /**
  * Units & pricing tab — UOM cards with per-UOM pricing and barcodes.
@@ -149,7 +150,7 @@ export function ItemUomsPanel({ itemId, unitGroupId, readOnly, t, tApiErrors, ac
                 onCancel={cancelInline}
                 onEdit={() => startEditRow(row)}
                 onDelete={() => requestDelete(row)}
-                onPatchFlag={(body) => patchFlag(Number(row.id), body)}
+                onPatchFlag={(body) => patchFlag(toId(row.id), body)}
               />
             );
           })}
