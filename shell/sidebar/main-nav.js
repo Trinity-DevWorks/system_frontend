@@ -107,7 +107,8 @@ function toNavLeaf(t, feature) {
  *   can?: (resource: string, action: string) => boolean,
  *   sections?: ReadonlyArray<import("@/features/registry").NavSection>,
  *   features?: ReadonlyArray<import("@/features/registry").FeatureEntry>,
- * }} [options] `sections` / `features` default to the tenant registry (central passes its own)
+ *   syncRole?: string | null,
+ * }} [options] `syncRole`: offline-mode role of this company (pages marked `syncHubOnly` need "hub"); `sections` / `features` default to the tenant registry (central passes its own)
  * @returns {import("antd").MenuProps["items"]}
  */
 export function buildMainNavItems(t, options = {}) {
@@ -119,7 +120,11 @@ export function buildMainNavItems(t, options = {}) {
   for (const section of sections) {
     const localInstall = isLocalInstall();
     const pages = features.filter(
-      (f) => f.section === section.id && f.nav !== false && (!f.localInstallOnly || localInstall),
+      (f) =>
+        f.section === section.id &&
+        f.nav !== false &&
+        (!f.localInstallOnly || localInstall) &&
+        (!f.syncHubOnly || options.syncRole === "hub"),
     );
     if (!pages.length) continue;
 

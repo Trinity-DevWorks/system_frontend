@@ -232,7 +232,8 @@
     "navPrintScaleLabels": "Print scale labels",
     "navWaste": "Waste",
     "navNegativeStock": "Negative stock",
-    "navLicence": "Licence"
+    "navLicence": "Licence",
+    "navShopAdditions": "Shop additions"
   },
   "Notifications": {
     "markAllRead": "Mark all as read",
@@ -5314,7 +5315,11 @@
       "LICENCE_REFUSED": "This licence file was refused.",
       "LICENCE_NOT_REQUIRED": "This server does not use a licence file.",
       "RATES_OFFLINE": "No internet connection to get rates. Enter the rates by hand.",
-      "LOCAL_TENANT_NOT_FOUND": "This server is not set up for a company yet."
+      "LOCAL_TENANT_NOT_FOUND": "This server is not set up for a company yet.",
+      "HQ_OWNED": "Head office manages this and the cloud cannot be reached. You can add new brands, categories, groups, units and items now (head office reviews them); changing existing ones needs the internet.",
+      "NOT_PENDING_REVIEW": "This is not waiting for review any more.",
+      "SYNC_FORWARD_USER_UNKNOWN": "Your user is not in the cloud yet. Try again after the next sync.",
+      "SYNC_FORWARD_REFUSED": "This change cannot be sent to the cloud."
     },
     "roles": {
       "receivable": "Customer receivables",
@@ -9385,5 +9390,43 @@
     "notRequired": "This server does not use a licence file (cloud).",
     "loadError": "Could not load the licence.",
     "retry": "Retry"
+  },
+  "Sync": {
+    "chipLabel": "Cloud",
+    "chipOffline": "Offline",
+    "chipLate": "Not synced",
+    "chipAria": "Cloud connection: {state}",
+    "offlineTitle": "No connection to the cloud",
+    "lateTitle": "Not synced for a while",
+    "lastSync": "Last synced: {time}",
+    "neverSynced": "Not synced yet",
+    "offlineText": "You can keep selling. New brands, categories, groups, units and items are saved here and head office reviews them. Changing existing head-office data needs the internet.",
+    "lateText": "This shop has not reached the cloud recently. Work continues here and is sent when the connection is back.",
+    "lastError": "Last error: {error}",
+    "pageEmpty": "Nothing is waiting for review.",
+    "notHub": "This company has no shop servers, so there is nothing to review.",
+    "colType": "List",
+    "colCode": "Code",
+    "colName": "Name",
+    "colBranch": "Added by",
+    "colAddedOn": "Added on",
+    "colDuplicate": "Possible duplicate",
+    "colActions": "Actions",
+    "duplicateHelp": "Head office already has a row with this name or code. If it is the same thing, change or delete the new one in its own list instead of approving it.",
+    "actionApprove": "Approve",
+    "actionOpenList": "Open the list",
+    "actionMenu": "Actions",
+    "approved": "Approved.",
+    "approveFailed": "Could not approve.",
+    "filterType": "List",
+    "allTypes": "All lists",
+    "type_items": "Item",
+    "type_brands": "Brand",
+    "type_categories": "Category",
+    "type_customer_groups": "Customer group",
+    "type_supplier_groups": "Supplier group",
+    "type_unit_groups": "Unit group",
+    "type_unit_of_measurements": "Unit",
+    "savedInCloud": "Saved in the cloud."
   }
 }

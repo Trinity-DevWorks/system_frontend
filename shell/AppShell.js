@@ -16,6 +16,7 @@ import { disconnectEcho } from "@/lib/echo";
 import { clearActiveBranchId } from "@/lib/active-branch";
 import { clearQueryCacheOnAuthChange } from "@/lib/clear-query-cache-on-auth";
 import { useTenantModules } from "@/lib/tenant-modules";
+import { useSyncStatus } from "@/features/sync";
 import { usePermissions } from "@/lib/permissions";
 import { useCompanySettings } from "@/lib/company-settings";
 import { usePlatformBranding } from "@/lib/platform-branding";
@@ -55,6 +56,7 @@ export default function AppShell({ children, initialCollapsed = false }) {
   } = antdTheme.useToken();
 
   const { moduleSet, isError } = useTenantModules();
+  const { data: syncStatus } = useSyncStatus();
   const { can: canPermission } = usePermissions();
   const { settings, isReady: settingsReady } = useCompanySettings();
   const { profile } = useCompanyProfile();
@@ -89,8 +91,9 @@ export default function AppShell({ children, initialCollapsed = false }) {
       buildMainNavItems(t, {
         moduleSet: effectiveModuleSet,
         can: canPermission,
+        syncRole: syncStatus?.role ?? null,
       }),
-    [t, effectiveModuleSet, canPermission],
+    [t, effectiveModuleSet, canPermission, syncStatus?.role],
   );
 
   const [searchQuery, setSearchQuery] = useState("");

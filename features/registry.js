@@ -17,6 +17,7 @@
  */
 
 import {
+  CloudSyncOutlined,
   FileProtectOutlined,
   ToolOutlined,
   ContainerOutlined,
@@ -285,6 +286,8 @@ export const FEATURES = [
   { id: "settingsSubscription", path: "/main/settings/subscription", section: "settings", labelKey: "navSubscription", icon: CrownOutlined, groupKey: "settingsCompanyGroup", module: CORE_MODULE, permission: "subscription" },
   // Shop servers only (local install): the cloud has no licence file.
   { id: "settingsLicence", path: "/main/settings/licence", section: "settings", labelKey: "navLicence", icon: FileProtectOutlined, groupKey: "settingsCompanyGroup", module: CORE_MODULE, permission: "company_settings", localInstallOnly: true },
+  // The cloud of a company with shop servers: what shops added while offline, waiting for review.
+  { id: "settingsShopAdditions", path: "/main/settings/shop-additions", section: "settings", labelKey: "navShopAdditions", icon: CloudSyncOutlined, groupKey: "settingsCompanyGroup", module: CORE_MODULE, permission: "company_settings", syncHubOnly: true },
   { id: "scaleBarcodeFormats", path: "/main/settings/scale-barcodes", section: "settings", labelKey: "navScaleBarcodes", icon: BarcodeOutlined, groupKey: "settingsInventoryGroup", module: "inventory", permission: "scale_barcode_formats" },
   { id: "scaleExportTemplates", path: "/main/settings/scale-export-templates", section: "settings", labelKey: "navScaleExportTemplates", icon: FileTextOutlined, groupKey: "settingsInventoryGroup", module: "inventory", permission: "scale_barcode_formats" },
   { id: "scaleLabelTemplates", path: "/main/settings/scale-label-templates", section: "settings", labelKey: "navScaleLabelTemplates", icon: TagOutlined, groupKey: "settingsInventoryGroup", module: "inventory", permission: "scale_barcode_formats" },
