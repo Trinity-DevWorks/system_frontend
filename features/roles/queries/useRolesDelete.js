@@ -65,7 +65,7 @@ export function useRolesDelete({
 
   const openBulkDeleteConfirm = useCallback(() => {
     const hasProtected = selectedRowKeys.some((key) => {
-      const row = tableData.find((r) => toId(r.id) === Number(key));
+      const row = tableData.find((r) => toId(r.id) === toId(key));
       return row && isSystemRoleName(row.name);
     });
     if (hasProtected) {

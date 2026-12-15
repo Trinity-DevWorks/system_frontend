@@ -3,6 +3,7 @@
  */
 
 import { bundleComponentsFromApi, bundleComponentsPayload } from "@/features/sales-documents/utils/bundleComponents";
+import { toId } from "@/shared/utils/id";
 import dayjs from "dayjs";
 
 export const DELIVERY_NOTE_CREATE_SAVE_INTENT_KEY = "deliveryNoteDrawer:createSaveIntent";
@@ -27,17 +28,17 @@ function snapshot(v) {
   const lines = Array.isArray(v?.lines) ? v.lines : [];
   return JSON.stringify([
     v?.customer_id ?? null,
-    numberOrNull(v?.warehouse_id),
+    toId(v?.warehouse_id),
     dateString(v?.delivery_date),
     String(v?.notes ?? "").trim(),
     lines.map((l) => [
       l?.item_id ?? null,
-      numberOrNull(l?.item_uom_id),
+      toId(l?.item_uom_id),
       numberOrNull(l?.quantity),
-      numberOrNull(l?.lot_id),
+      toId(l?.lot_id),
       Array.isArray(l?.serial_numbers) ? l.serial_numbers : [],
       bundleComponentsPayload(l?.components),
-      numberOrNull(l?.sales_order_line_id),
+      toId(l?.sales_order_line_id),
     ]),
   ]);
 }
@@ -118,17 +119,17 @@ export function deliveryNoteFormValuesToPayload(values) {
   const lines = Array.isArray(values.lines) ? values.lines : [];
   return {
     customer_id: values.customer_id ?? null,
-    warehouse_id: numberOrNull(values.warehouse_id),
+    warehouse_id: toId(values.warehouse_id),
     delivery_date: dateString(values.delivery_date),
     sales_order_id: values.sales_order_id ?? null,
     notes: String(values.notes ?? "").trim() || null,
     lines: lines
       .filter((l) => l && l.item_id && numberOrNull(l.quantity) != null)
       .map((l) => ({
-        sales_order_line_id: numberOrNull(l.sales_order_line_id),
+        sales_order_line_id: toId(l.sales_order_line_id),
         item_id: String(l.item_id),
-        item_uom_id: numberOrNull(l.item_uom_id),
-        lot_id: numberOrNull(l.lot_id),
+        item_uom_id: toId(l.item_uom_id),
+        lot_id: toId(l.lot_id),
         ...(l.track_serials ? { serial_numbers: Array.isArray(l.serial_numbers) ? l.serial_numbers : [] } : {}),
         ...(bundleComponentsPayload(l.components).length > 0 ? { components: bundleComponentsPayload(l.components) } : {}),
         quantity: numberOrNull(l.quantity),

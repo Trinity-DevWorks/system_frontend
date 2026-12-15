@@ -136,7 +136,7 @@ export default function StockCountDrawer({
     const next = watchedWarehouseId != null ? toId(watchedWarehouseId) : undefined;
     const prev = warehouseIdRef.current;
     warehouseIdRef.current = next;
-    if (prev == null || next == null || Number(prev) === Number(next)) return;
+    if (prev == null || next == null || prev === next) return;
     setLines([getEmptyCntLine()]);
   }, [open, readOnly, watchedWarehouseId]);
 

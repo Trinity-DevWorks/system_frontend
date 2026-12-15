@@ -237,7 +237,7 @@ export default function CommercialDocumentDrawer({ open, mode, recordId, onClose
     }
     const id = currencyId != null ? toId(currencyId) : null;
     if (id == null) return;
-    const primary = primaryCurrencyIdRef.current != null && id === Number(primaryCurrencyIdRef.current);
+    const primary = primaryCurrencyIdRef.current != null && id === toId(primaryCurrencyIdRef.current);
     const rate = primary ? 1 : rateFromPrimaryRef.current(id);
     if (rate != null) form.setFieldValue("exchange_rate", rate);
   }, [currencyId, form, open]);

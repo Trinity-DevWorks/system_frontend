@@ -791,7 +791,7 @@ export default function PaymentDocumentDrawer({
   const paymentCap = (invoiceCurrencyId, netToPay, rate, paymentCurrencyId) => {
     const paymentRate = positiveRate(rate ?? form.getFieldValue("exchange_rate")) ?? 1;
     const paymentCurrency = paymentCurrencyId ?? form.getFieldValue("currency_id");
-    const same = toId(invoiceCurrencyId) === Number(paymentCurrency);
+    const same = toId(invoiceCurrencyId) === toId(paymentCurrency);
     const invoiceRate = same
       ? paymentRate
       : rateFromPrimary(pairRatesQuery.data ?? [], settings.primaryCurrencyId, invoiceCurrencyId);
@@ -803,7 +803,7 @@ export default function PaymentDocumentDrawer({
 
   const roundPaymentCash = (amount) => {
     const currency = (currenciesQuery.data ?? []).find(
-      (row) => toId(row.id) === Number(form.getFieldValue("currency_id")),
+      (row) => toId(row.id) === toId(form.getFieldValue("currency_id")),
     );
     return roundCashAmount(amount, currency?.smallest_unit, currency?.round_limit, priceDecimals);
   };

@@ -42,12 +42,12 @@ function snapshot(v) {
   const lines = Array.isArray(v?.lines) ? v.lines : [];
   return JSON.stringify([
     dateString(v?.voucher_date),
-    numberOrNull(v?.cash_bank_account_id),
+    toId(v?.cash_bank_account_id),
     numberOrNull(v?.exchange_rate),
     String(v?.payee ?? "").trim(),
     String(v?.reference ?? "").trim(),
     String(v?.notes ?? "").trim(),
-    lines.map((l) => [numberOrNull(l?.account_id), String(l?.description ?? "").trim(), numberOrNull(l?.amount), numberOrNull(l?.vat_group_id), Boolean(l?.spread), dateString(Array.isArray(l?.deferral_period) ? l.deferral_period[0] : null), dateString(Array.isArray(l?.deferral_period) ? l.deferral_period[1] : null), numberOrNull(l?.deferral_recognition_account_id), l?.deferral_method ?? null]),
+    lines.map((l) => [toId(l?.account_id), String(l?.description ?? "").trim(), numberOrNull(l?.amount), toId(l?.vat_group_id), Boolean(l?.spread), dateString(Array.isArray(l?.deferral_period) ? l.deferral_period[0] : null), dateString(Array.isArray(l?.deferral_period) ? l.deferral_period[1] : null), toId(l?.deferral_recognition_account_id), l?.deferral_method ?? null]),
   ]);
 }
 
@@ -103,7 +103,7 @@ export function expenseVoucherFormValuesToPayload(values) {
   const lines = Array.isArray(values.lines) ? values.lines : [];
   return {
     voucher_date: dateString(values.voucher_date),
-    cash_bank_account_id: numberOrNull(values.cash_bank_account_id),
+    cash_bank_account_id: toId(values.cash_bank_account_id),
     exchange_rate: numberOrNull(values.exchange_rate),
     payee: trimOrNull(values.payee),
     reference: trimOrNull(values.reference),
@@ -117,7 +117,7 @@ export function expenseVoucherFormValuesToPayload(values) {
         vat_group_id: l.vat_group_id == null || l.vat_group_id === "" ? null : toId(l.vat_group_id),
         deferral_start_date: l.spread && Array.isArray(l.deferral_period) ? dateString(l.deferral_period[0]) : null,
         deferral_end_date: l.spread && Array.isArray(l.deferral_period) ? dateString(l.deferral_period[1]) : null,
-        deferral_recognition_account_id: l.spread ? numberOrNull(l.deferral_recognition_account_id) : null,
+        deferral_recognition_account_id: l.spread ? toId(l.deferral_recognition_account_id) : null,
         deferral_method: l.spread ? l.deferral_method || "straight_line_monthly" : null,
       })),
   };

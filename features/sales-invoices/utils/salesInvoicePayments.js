@@ -40,14 +40,14 @@ export function salesInvoicePaymentsPayload(rows, invoiceCurrencyId = null) {
   if (!Array.isArray(rows)) return [];
   return rows.filter(isFilledRow).map((r) => {
     if (isCreditRow(r)) return { kind: "credit", amount: Number(r.amount) };
-    const currencyId = numberOrNull(r.currency_id);
+    const currencyId = toId(r.currency_id);
     const sameCurrency = currencyId == null || (invoiceCurrencyId != null && currencyId === toId(invoiceCurrencyId));
-    const changeCurrencyId = numberOrNull(r.change_currency_id);
+    const changeCurrencyId = toId(r.change_currency_id);
     const foreignChange = changeCurrencyId != null && changeCurrencyId !== (currencyId ?? toId(invoiceCurrencyId));
     return {
       kind: "payment",
       payment_method_id: toId(r.payment_method_id),
-      cash_bank_account_id: numberOrNull(r.cash_bank_account_id),
+      cash_bank_account_id: toId(r.cash_bank_account_id),
       currency_id: currencyId,
       exchange_rate: sameCurrency ? null : numberOrNull(r.exchange_rate),
       amount: Number(r.amount),

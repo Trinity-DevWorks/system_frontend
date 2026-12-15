@@ -225,7 +225,7 @@ function PurchaseInvoiceLineWarehouseField({
         return `${option.label} (${formatTenantNumber(onHand, { decimals: 6, trimTrailingZeros: true })})`;
       }}
       labelRender={(props) => {
-        const matched = options.find((row) => Number(row.value) === Number(props.value));
+        const matched = options.find((row) => toId(row.value) === toId(props.value));
         const onHand = matched?.on_hand;
         if (onHand == null || onHand === "") return props.label;
         return `${matched.label} (${formatTenantNumber(onHand, { decimals: 6, trimTrailingZeros: true })})`;

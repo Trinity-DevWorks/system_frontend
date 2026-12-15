@@ -3,6 +3,7 @@
  */
 
 import dayjs from "dayjs";
+import { toId } from "@/shared/utils/id";
 
 /** Form defaults for a new transfer. */
 export function getTreasuryTransferDefaults() {
@@ -37,8 +38,8 @@ function numberOrNull(value) {
 function snapshot(v) {
   return JSON.stringify([
     dateString(v?.transfer_date),
-    numberOrNull(v?.from_account_id),
-    numberOrNull(v?.to_account_id),
+    toId(v?.from_account_id),
+    toId(v?.to_account_id),
     numberOrNull(v?.amount_from),
     numberOrNull(v?.amount_to),
     numberOrNull(v?.exchange_rate),
@@ -92,8 +93,8 @@ export function treasuryTransferFormValuesToPayload(values) {
   };
   return {
     transfer_date: dateString(values.transfer_date),
-    from_account_id: numberOrNull(values.from_account_id),
-    to_account_id: numberOrNull(values.to_account_id),
+    from_account_id: toId(values.from_account_id),
+    to_account_id: toId(values.to_account_id),
     amount_from: numberOrNull(values.amount_from),
     amount_to: numberOrNull(values.amount_to),
     exchange_rate: numberOrNull(values.exchange_rate),

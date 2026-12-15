@@ -8,6 +8,7 @@
  */
 
 import LinesGrid from "@/shared/components/lines-grid/LinesGrid";
+import { toId } from "@/shared/utils/id";
 import ResourceDrawerFieldLabel from "@/shared/components/resource-drawer/ResourceDrawerFieldLabel";
 import ResourceDrawerPanelHeader from "@/shared/components/resource-drawer/ResourceDrawerPanelHeader";
 import { drawerSelectGetPopup } from "@/shared/components/resource-drawer/drawerFormUtils";
@@ -34,7 +35,7 @@ function RecipeLineUomField({ itemId, value, t, onChange }) {
 
   useEffect(() => {
     if (!isPersistedEntityId(itemId) || pending || options.length === 0) return;
-    if (value != null && options.some((o) => o.value === Number(value))) return;
+    if (value != null && options.some((o) => toId(o.value) === toId(value))) return;
     if (preferredUomId != null) onChange(preferredUomId);
   }, [itemId, pending, options, value, preferredUomId, onChange]);
 
