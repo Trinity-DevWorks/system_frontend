@@ -1,11 +1,13 @@
 "use client";
 
 import AuthCanvasBackground from "./AuthCanvasBackground";
+import AuthConsoleBackground from "./AuthConsoleBackground";
 import { useThemeMode } from "@/shared/components/AntdAppProvider";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import {
   GlobalOutlined,
+  LockOutlined,
   MoonOutlined,
   SettingOutlined,
   SunOutlined,
@@ -86,14 +88,22 @@ export default function AuthSplitShell({
   }, [colorMode, t, tShell]);
 
   const themeIcon = isDark ? <MoonOutlined /> : <SunOutlined />;
-  const displayName = isCentral ? t("leftBadgeCentral") : tenantLabel;
+  const displayName = tenantLabel;
 
   return (
-    <div className="login-page relative flex min-h-dvh flex-1 flex-col overflow-hidden">
-      <AuthCanvasBackground
-        isDark={isDark}
-        className="pointer-events-none fixed inset-0 z-0"
-      />
+    <div
+      className={`login-page relative flex min-h-dvh flex-1 flex-col overflow-hidden${
+        isCentral ? " login-page--central" : ""
+      }`}
+    >
+      {isCentral ? (
+        <AuthConsoleBackground className="pointer-events-none fixed inset-0 z-0" />
+      ) : (
+        <AuthCanvasBackground
+          isDark={isDark}
+          className="pointer-events-none fixed inset-0 z-0"
+        />
+      )}
 
       <div className="login-anim-in absolute end-4 top-4 z-20 sm:end-6 sm:top-6">
         <Space size={8} wrap={false} className="items-center">
@@ -132,41 +142,91 @@ export default function AuthSplitShell({
       </div>
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 px-4 py-16 md:grid-cols-[1fr_1.22fr] md:py-8">
-        <div className="login-anim-in hidden md:block">
-          <div className="space-y-6">
-            <h1 className="m-0 text-4xl font-bold leading-tight text-gray-900 dark:text-gray-100">
-              {t.rich("heroWelcome", {
-                tenant: displayName,
-                highlight: (chunks) => (
-                  <span className="login-hero-name">{chunks}</span>
-                ),
-              })}
-            </h1>
-            <div className="login-brand-wordmark" dir="ltr">
-              <div className="login-brand-wordmark-row">
-                <span className="login-brand-mark" aria-hidden>
-                  <span />
-                  <span />
-                </span>
-                <span className="login-brand-name" dir="auto">{platformName}</span>
+        {isCentral ? (
+          <div className="login-anim-in hidden md:block">
+            <div className="space-y-6">
+              <span className="login-console-badge">
+                <span className="login-console-badge-dot" aria-hidden />
+                {t("centralBadge")}
+              </span>
+              <h1 className="m-0 text-4xl font-bold leading-tight text-[var(--app-page-fg)]">
+                {t.rich("heroWelcomeCentral", {
+                  highlight: (chunks) => (
+                    <span className="login-hero-name">{chunks}</span>
+                  ),
+                })}
+              </h1>
+              <div className="login-brand-wordmark" dir="ltr">
+                <div className="login-brand-wordmark-row">
+                  <span className="login-brand-mark" aria-hidden>
+                    <span />
+                    <span />
+                  </span>
+                  <span className="login-brand-name" dir="auto">{platformName}</span>
+                </div>
+                <span className="login-brand-wordmark-rule" aria-hidden />
               </div>
-              <span className="login-brand-wordmark-rule" aria-hidden />
-            </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-gray-600 dark:text-gray-300">
-              <span className="inline-flex items-center gap-2">
-                <span className="login-hero-dot" aria-hidden />
-                {t("heroFeatureRealtime")}
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="login-hero-dot" aria-hidden />
-                {t("heroFeatureAnalytics")}
-              </span>
+              <ul className="login-console-features m-0 list-none space-y-3 p-0 pt-2">
+                <li>
+                  <span className="login-hero-dot" aria-hidden />
+                  {t("heroFeatureTenants")}
+                </li>
+                <li>
+                  <span className="login-hero-dot" aria-hidden />
+                  {t("heroFeatureMonitoring")}
+                </li>
+                <li>
+                  <span className="login-hero-dot" aria-hidden />
+                  {t("heroFeatureSecurity")}
+                </li>
+              </ul>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="login-anim-in hidden md:block">
+            <div className="space-y-6">
+              <h1 className="m-0 text-4xl font-bold leading-tight text-gray-900 dark:text-gray-100">
+                {t.rich("heroWelcome", {
+                  tenant: displayName,
+                  highlight: (chunks) => (
+                    <span className="login-hero-name">{chunks}</span>
+                  ),
+                })}
+              </h1>
+              <div className="login-brand-wordmark" dir="ltr">
+                <div className="login-brand-wordmark-row">
+                  <span className="login-brand-mark" aria-hidden>
+                    <span />
+                    <span />
+                  </span>
+                  <span className="login-brand-name" dir="auto">{platformName}</span>
+                </div>
+                <span className="login-brand-wordmark-rule" aria-hidden />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-gray-600 dark:text-gray-300">
+                <span className="inline-flex items-center gap-2">
+                  <span className="login-hero-dot" aria-hidden />
+                  {t("heroFeatureRealtime")}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="login-hero-dot" aria-hidden />
+                  {t("heroFeatureAnalytics")}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
-        <div className="login-card-enter login-form-card relative z-10 w-full overflow-hidden rounded-2xl bg-[var(--ant-color-bg-container)] px-8 py-6 shadow-xl dark:shadow-black/40 md:ms-8 sm:px-9 sm:py-6">
-          {children}
+        <div className="relative z-10 w-full md:ms-8">
+          <div className="login-card-enter login-form-card relative w-full overflow-hidden rounded-2xl bg-[var(--ant-color-bg-container)] px-8 py-6 shadow-xl dark:shadow-black/40 sm:px-9 sm:py-6">
+            {children}
+          </div>
+          {isCentral ? (
+            <p className="login-console-note login-anim-in login-anim-delay-3">
+              <LockOutlined aria-hidden />
+              {t("centralRestrictedNote")}
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

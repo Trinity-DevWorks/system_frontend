@@ -44,6 +44,30 @@ html.dark {
   --app-scrollbar-thumb-active: color-mix(in srgb, var(--app-brand-accent) 58%, transparent);
 }
 
+/* Platform console (central domain) — mirrors CENTRAL_PALETTE in lib/app-theme.js. */
+html[data-surface="central"] {
+  --app-page-bg: #faf8ff;
+  --app-page-fg: #1c1030;
+  --app-brand: #6d28d9;
+  --app-brand-accent: #7c3aed;
+  --app-navy: #1e1033;
+  --app-navy-deep: #140a24;
+  --app-sky: #e879f9;
+  --app-rail-bg: #1e1033;
+  --app-rail-active-bg: #7c3aed;
+  --app-scrollbar-thumb: color-mix(in srgb, #1e1033 26%, transparent);
+}
+
+html.dark[data-surface="central"] {
+  --app-page-bg: #0d0a14;
+  --app-page-fg: #f5f3ff;
+  --app-brand: #8b5cf6;
+  --app-brand-accent: #a78bfa;
+  --app-rail-bg: #140a24;
+  --app-rail-active-bg: #8b5cf6;
+  --app-scrollbar-thumb: color-mix(in srgb, #f5f3ff 20%, transparent);
+}
+
 html {
   background-color: var(--app-page-bg);
   color: var(--app-page-fg);

@@ -5,6 +5,7 @@ import {
 import { PlatformBrandingProvider } from "@/lib/platform-branding";
 import { FALLBACK_PLATFORM_LOGO, platformLogoUrl } from "@/lib/platform-branding-shape";
 import { fetchPlatformBranding } from "@/lib/server/fetchPlatformBranding";
+import { getHostSurface } from "@/lib/server/hostSurface";
 import AntdAppProvider from "@/shared/components/AntdAppProvider";
 import LocaleHtmlLang from "@/shared/components/LocaleHtmlLang";
 import { routing } from "@/i18n/routing";
@@ -44,6 +45,7 @@ export default async function LocaleLayout({ children, params }) {
   const initialColorMode = colorModeFromCookieStore(jar);
   const initialResolvedColorMode = resolvedColorModeFromCookieStore(jar);
   const branding = await fetchPlatformBranding();
+  const surface = await getHostSurface();
 
   return (
     <NextIntlClientProvider messages={messages}>
@@ -51,6 +53,7 @@ export default async function LocaleLayout({ children, params }) {
         <AntdAppProvider
           initialColorMode={initialColorMode}
           initialResolvedColorMode={initialResolvedColorMode}
+          surface={surface}
         >
           <LocaleHtmlLang />
           {children}
