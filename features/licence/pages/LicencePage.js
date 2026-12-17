@@ -92,6 +92,7 @@ export default function LicencePage() {
   const [tagColor, tagKey] = endingSoon ? ["orange", "stateEndingSoon"] : (STATE_TAG[state] ?? ["red", "stateInvalid"]);
   const hasLicence = state !== "missing" && state !== "invalid";
   const branchIds = Array.isArray(data.branch_ids) ? data.branch_ids : null;
+  const modules = Array.isArray(data.modules) ? data.modules : null;
 
   /** Problem text shown above the details (none while everything is fine). */
   const notice = {
@@ -138,6 +139,22 @@ export default function LicencePage() {
           />
         ) : null}
 
+        {data.installation_id ? (
+          <div className="!mt-4 rounded-lg border border-dashed border-[var(--ant-color-border)] px-4 py-3">
+            <Typography.Text type="secondary" className="text-xs">
+              {t("installationId")}
+            </Typography.Text>
+            <div>
+              <Typography.Text strong copyable={{ text: data.installation_id }} className="font-mono text-base">
+                {data.installation_id}
+              </Typography.Text>
+            </div>
+            <Typography.Text type="secondary" className="text-xs">
+              {t("installationIdHint")}
+            </Typography.Text>
+          </div>
+        ) : null}
+
         {hasLicence ? (
           <Descriptions className="!mt-4" column={1} size="small" bordered>
             <Descriptions.Item label={t("endsOn")}>
@@ -151,6 +168,21 @@ export default function LicencePage() {
             </Descriptions.Item>
             <Descriptions.Item label={t("branches")}>
               {branchIds == null ? "—" : branchIds.length === 0 ? t("allBranches") : t("branchCount", { count: branchIds.length })}
+            </Descriptions.Item>
+            <Descriptions.Item label={t("modules")}>
+              {modules == null ? (
+                "—"
+              ) : modules.length === 0 ? (
+                t("allModules")
+              ) : (
+                <div className="flex flex-wrap gap-1">
+                  {modules.map((code) => (
+                    <Tag key={code} className="!m-0">
+                      {code}
+                    </Tag>
+                  ))}
+                </div>
+              )}
             </Descriptions.Item>
             <Descriptions.Item label={t("issuedOn")}>{data.issued_at ? formatTenantDate(data.issued_at) : "—"}</Descriptions.Item>
             <Descriptions.Item label={t("licenceId")}>

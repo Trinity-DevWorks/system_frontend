@@ -25,10 +25,11 @@ import {
   MonitorOutlined,
   NotificationOutlined,
   SafetyCertificateOutlined,
+  SafetyOutlined,
   SettingOutlined,
   ShopOutlined,
-  ToolOutlined,
   TeamOutlined,
+  ToolOutlined,
 } from "@ant-design/icons";
 
 /**
@@ -50,6 +51,7 @@ export const CENTRAL_FEATURES = [
   { id: "centralTenants", path: "/central/tenants", section: "platform", labelKey: "navTenants", icon: ShopOutlined, permission: "tenants" },
   { id: "centralModules", path: "/central/modules", section: "platform", labelKey: "navModules", icon: AppstoreOutlined, permission: "modules" },
   { id: "centralPlans", path: "/central/plans", section: "platform", labelKey: "navPlans", icon: CreditCardOutlined, permission: "plans" },
+  { id: "centralLicences", path: "/central/licences", section: "platform", labelKey: "navLicences", icon: SafetyOutlined, permission: "licences" },
   { id: "centralAnnouncements", path: "/central/announcements", section: "platform", labelKey: "navAnnouncements", icon: NotificationOutlined, permission: "announcements" },
   { id: "centralUsage", path: "/central/usage", section: "platform", labelKey: "navUsage", icon: FundOutlined, permission: "tenant_usage" },
 
