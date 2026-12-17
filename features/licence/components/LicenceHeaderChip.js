@@ -3,6 +3,7 @@
 import { LICENCE_CHANGED_EVENT } from "@/lib/licence-events";
 import { usePermissions } from "@/lib/permissions";
 import { formatTenantDate } from "@/lib/tenant-format";
+import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { SafetyCertificateOutlined, UploadOutlined } from "@ant-design/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Popover, Typography, Upload } from "antd";
@@ -22,6 +23,7 @@ const WARN_DAYS = 14;
  */
 export default function LicenceHeaderChip() {
   const t = useTranslations("Licence");
+  const tApiErrors = useTranslations("ApiErrors");
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const { can } = usePermissions();
@@ -48,7 +50,7 @@ export default function LicenceHeaderChip() {
       // Everything that failed while locked can load now.
       queryClient.invalidateQueries();
     },
-    onError: (error) => message.error(error?.message || t("installFailed")),
+    onError: (error) => message.error(getLocalizedApiErrorMessage(tApiErrors, error) || t("installFailed")),
   });
 
   const state = data?.state;
