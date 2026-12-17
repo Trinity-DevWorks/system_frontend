@@ -27,7 +27,12 @@
     "heroFeatureAnalytics": "تحليلات ذكية",
     "leftMarketingLead": "إدارة المبيعات والمخزون والعملاء والتقارير—كل ذلك في نظام واحد قوي.",
     "leftCentralDisplayName": "الإدارة المركزية",
-    "leftBadgeCentral": "مركزي",
+    "centralBadge": "لوحة تحكم المنصة",
+    "heroWelcomeCentral": "أدِر جميع مساحات العمل من <highlight>لوحة تحكم واحدة</highlight>",
+    "heroFeatureTenants": "المستأجرون والخطط والوحدات",
+    "heroFeatureMonitoring": "مراقبة صحة النظام والاستخدام",
+    "heroFeatureSecurity": "الأدوار والصلاحيات وسجل التدقيق",
+    "centralRestrictedNote": "منطقة مقيدة · لمسؤولي المنصة فقط",
     "leftFeatureRealtimeTitle": "رؤى آنية",
     "leftFeatureRealtimeBody": "تابع المبيعات والأداء لحظة بلحظة.",
     "leftFeatureInventoryTitle": "إدارة المخزون",
@@ -5596,6 +5601,7 @@
     "logout": "خروج"
   },
   "CentralShell": {
+    "consoleTag": "لوحة تحكم المنصة",
     "breadcrumbRoot": "الإدارة المركزية",
     "navOverview": "نظرة عامة",
     "navPlatform": "المنصة",

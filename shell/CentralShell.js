@@ -28,10 +28,9 @@ import AppHeader from "@/shell/header/AppHeader";
 import CentralBreadcrumb from "@/shell/header/CentralBreadcrumb";
 import CentralProfileIdentity, { CentralProfileAvatar } from "@/shell/header/CentralProfileIdentity";
 import { SidebarCollapseProvider } from "@/shell/SidebarCollapseContext";
-import AppSidebar from "@/shell/sidebar/AppSidebar";
+import CentralSidebar from "@/shell/central/CentralSidebar";
 import {
   buildMainNavItems,
-  findModuleKeyForPath,
   findNavLabelForPath,
   selectedKeysForPath,
 } from "@/shell/sidebar/main-nav";
@@ -48,8 +47,9 @@ const CENTRAL_FEATURE_REGISTRY = {
 };
 
 /**
- * Platform admin shell: same sidebar / header / drawer host as the tenant
- * `AppShell`, without modules, branches, notifications or company settings.
+ * Platform admin shell: its own single console sidebar, plus the tenant
+ * `AppShell` header and drawer host, without modules, branches, notifications
+ * or company settings.
  */
 export default function CentralShell({ children, initialCollapsed = false }) {
   const t = useTranslations("CentralShell");
@@ -114,17 +114,25 @@ export default function CentralShell({ children, initialCollapsed = false }) {
     setBookmarks(clearAllSidebarBookmarks());
   }, []);
 
+  const sidebarLabels = useMemo(
+    () => ({
+      nav: tShell("modulesNavAria"),
+      pinned: tShell("bookmarks"),
+      clearAll: tShell("clearAllBookmarks"),
+      searchResults: tShell("searchResults"),
+      searchPlaceholder: tShell("searchNavPlaceholder"),
+      searchAria: tShell("searchNavAria"),
+      noResults: tShell("searchNoResults"),
+      addBookmark: tShell("bookmarkAriaAdd"),
+      removeBookmark: tShell("bookmarkAriaRemove"),
+    }),
+    [tShell],
+  );
+
   const selectedKeys = useMemo(
     () => selectedKeysForPath(pathname, menuItems),
     [menuItems, pathname],
   );
-
-  const routeModuleKey = useMemo(
-    () => findModuleKeyForPath(pathname, menuItems),
-    [menuItems, pathname],
-  );
-
-  const activeModuleKey = routeModuleKey ?? menuItems?.[0]?.key ?? null;
 
   const handleNavigate = useCallback(
     (path) => {
@@ -136,23 +144,6 @@ export default function CentralShell({ children, initialCollapsed = false }) {
   const handleBrandClick = useCallback(() => {
     router.push(CENTRAL_HOME_PATH);
   }, [router]);
-
-  const sidebarLabels = useMemo(
-    () => ({
-      pinned: tShell("bookmarks"),
-      pages: tShell("navPages"),
-      clearAll: tShell("clearAllBookmarks"),
-      searchResults: tShell("searchResults"),
-      searchPlaceholder: tShell("searchNavPlaceholder"),
-      searchAria: tShell("searchNavAria"),
-      noResults: tShell("searchNoResults"),
-      addBookmark: tShell("bookmarkAriaAdd"),
-      removeBookmark: tShell("bookmarkAriaRemove"),
-      modulesNav: tShell("modulesNavAria"),
-      pagesNav: tShell("pagesNavAria"),
-    }),
-    [tShell],
-  );
 
   const handleLogout = async () => {
     await centralRequest("POST", "logout").catch(() => {});
@@ -170,21 +161,21 @@ export default function CentralShell({ children, initialCollapsed = false }) {
     <App>
       <GlobalDrawerProvider registry={CENTRAL_FEATURE_REGISTRY}>
         <SidebarCollapseProvider initialCollapsed={initialCollapsed}>
-          <Layout hasSider className="h-dvh overflow-hidden">
-            <AppSidebar
+          <Layout hasSider className="shell--central h-dvh overflow-hidden">
+            <CentralSidebar
               navItems={menuItems}
-              activeModuleKey={activeModuleKey}
               selectedPath={selectedKeys[0] ?? null}
+              onNavigate={handleNavigate}
+              brand={platformName}
+              consoleLabel={t("consoleTag")}
+              onBrandClick={handleBrandClick}
+              isRtl={isRtlLocale(locale)}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               bookmarks={bookmarks}
               bookmarkedPaths={bookmarkedPaths}
               onToggleBookmark={handleToggleBookmark}
               onClearBookmarks={handleClearBookmarks}
-              onNavigate={handleNavigate}
-              brand={platformName}
-              onBrandClick={handleBrandClick}
-              isRtl={isRtlLocale(locale)}
               labels={sidebarLabels}
             />
             <Layout className="min-h-0 min-w-0 flex-1 overflow-hidden">

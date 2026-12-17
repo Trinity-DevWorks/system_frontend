@@ -96,6 +96,7 @@ export default function AntdAppProvider({
   children,
   initialColorMode = COLOR_MODE_SYSTEM,
   initialResolvedColorMode = COLOR_MODE_LIGHT,
+  surface = "tenant",
 }) {
   const locale = useLocale();
   const direction = isRtlLocale(locale) ? "rtl" : "ltr";
@@ -128,9 +129,9 @@ export default function AntdAppProvider({
 
   useEffect(() => {
     if (!hydrated) return;
-    applyAppThemeToDocument(resolvedColorMode === COLOR_MODE_DARK);
+    applyAppThemeToDocument(resolvedColorMode === COLOR_MODE_DARK, surface);
     saveColorMode(colorMode, resolvedColorMode);
-  }, [hydrated, colorMode, resolvedColorMode]);
+  }, [hydrated, colorMode, resolvedColorMode, surface]);
 
   const setColorMode = useCallback(
     (mode) => {
@@ -150,8 +151,8 @@ export default function AntdAppProvider({
   }, [colorMode, systemPrefersDark]);
 
   const themeConfig = useMemo(
-    () => getAntdThemeConfig(resolvedColorMode === COLOR_MODE_DARK),
-    [resolvedColorMode],
+    () => getAntdThemeConfig(resolvedColorMode === COLOR_MODE_DARK, surface),
+    [resolvedColorMode, surface],
   );
 
   const themeContextValue = useMemo(
@@ -160,8 +161,9 @@ export default function AntdAppProvider({
       resolvedColorMode,
       setColorMode,
       toggleColorMode,
+      surface,
     }),
-    [colorMode, resolvedColorMode, setColorMode, toggleColorMode],
+    [colorMode, resolvedColorMode, setColorMode, toggleColorMode, surface],
   );
 
   return (

@@ -27,7 +27,12 @@
     "heroFeatureAnalytics": "Smart analytics",
     "leftMarketingLead": "Manage sales, inventory, customers, and reports—all in one powerful system.",
     "leftCentralDisplayName": "Central administration",
-    "leftBadgeCentral": "Central",
+    "centralBadge": "Platform Console",
+    "heroWelcomeCentral": "Run every workspace from <highlight>one console</highlight>",
+    "heroFeatureTenants": "Tenants, plans and modules",
+    "heroFeatureMonitoring": "System health and usage monitoring",
+    "heroFeatureSecurity": "Roles, permissions and audit trail",
+    "centralRestrictedNote": "Restricted area · platform administrators only",
     "leftFeatureRealtimeTitle": "Real-time insights",
     "leftFeatureRealtimeBody": "Track sales and performance in real time.",
     "leftFeatureInventoryTitle": "Inventory management",
@@ -5596,6 +5601,7 @@
     "logout": "Sign out"
   },
   "CentralShell": {
+    "consoleTag": "Platform Console",
     "breadcrumbRoot": "Central administration",
     "navOverview": "Overview",
     "navPlatform": "Platform",
