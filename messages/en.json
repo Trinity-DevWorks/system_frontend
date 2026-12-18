@@ -8510,7 +8510,8 @@
     "status_queued": "Queued",
     "status_sending": "Sending",
     "emailStatement": "Email statement",
-    "sendingDisabled": "Email sending is turned off. Turn on \"Send emails\" in Settings → Email."
+    "sendingDisabled": "Email sending is turned off. Turn on \"Send emails\" in Settings → Email.",
+    "offlineWillWait": "No internet connection right now. The email waits and is sent when the connection is back (up to one day)."
   },
   "DrawerActions": {
     "more": "More"

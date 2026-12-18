@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncStatus } from "@/features/sync/hooks/useSyncStatus";
 import { Link } from "@/i18n/navigation";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { formatTenantDateTime } from "@/lib/tenant-format";
@@ -57,6 +58,8 @@ export default function SendDocumentEmailDialog({ target, onClose, onQueued }) {
   const [form] = Form.useForm();
   const [locale, setLocale] = useState(uiLocale === "ar" ? "ar" : "en");
   const open = target != null;
+  // Shop PC without internet: the email waits and is sent when the connection is back.
+  const offline = useSyncStatus().data?.offline === true;
 
   const params = target
     ? {
@@ -176,6 +179,9 @@ export default function SendDocumentEmailDialog({ target, onClose, onQueued }) {
       ) : null}
       {data && data.configured && !data.sendable ? (
         <Alert className="!mb-4" type="warning" showIcon title={t("notSendable")} />
+      ) : null}
+      {data && data.configured && offline ? (
+        <Alert className="!mb-4" type="info" showIcon title={t("offlineWillWait")} />
       ) : null}
 
       <Spin spinning={defaults.isFetching}>
