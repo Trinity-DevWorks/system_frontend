@@ -184,6 +184,14 @@ export default function LicencePage() {
                 </div>
               )}
             </Descriptions.Item>
+            {data.limits ? (
+              <Descriptions.Item label={t("limits")}>
+                {t("limitsValue", {
+                  users: data.limits.users ?? t("unlimited"),
+                  branches: data.limits.branches ?? t("unlimited"),
+                })}
+              </Descriptions.Item>
+            ) : null}
             <Descriptions.Item label={t("issuedOn")}>{data.issued_at ? formatTenantDate(data.issued_at) : "—"}</Descriptions.Item>
             <Descriptions.Item label={t("licenceId")}>
               <Typography.Text copyable={data.licence_id ? { text: data.licence_id } : false} className="font-mono text-xs">

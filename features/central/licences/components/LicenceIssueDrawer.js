@@ -138,6 +138,8 @@ function LicenceIssueForm({ form, from, modules, companies, onSubmit }) {
         modules: previous,
         expires_on: dayjs().add(1, "year"),
         grace_days: from?.grace_days ?? 14,
+        max_users: from?.max_users ?? null,
+        max_branches: from?.max_branches ?? null,
         notes: "",
       }}
       onFinish={(v) =>
@@ -147,6 +149,8 @@ function LicenceIssueForm({ form, from, modules, companies, onSubmit }) {
           modules: allModules ? [] : (v.modules ?? []),
           expires_on: v.expires_on.format("YYYY-MM-DD"),
           grace_days: v.grace_days ?? 0,
+          max_users: v.max_users || null,
+          max_branches: v.max_branches || null,
           notes: v.notes?.trim() || null,
         })
       }
@@ -275,6 +279,34 @@ function LicenceIssueForm({ form, from, modules, companies, onSubmit }) {
           tooltip={t("fieldGraceHint")}
         >
           <InputNumber className="!w-full" min={0} max={90} />
+        </Form.Item>
+      </div>
+
+      <Typography.Text strong>{t("sectionLimits")}</Typography.Text>
+      <div className="mt-2 grid gap-x-4 sm:grid-cols-2">
+        <Form.Item
+          name="max_users"
+          label={t("fieldMaxUsers")}
+          tooltip={t("fieldLimitsHint")}
+        >
+          <InputNumber
+            className="!w-full"
+            min={1}
+            max={100000}
+            placeholder={t("noLimit")}
+          />
+        </Form.Item>
+        <Form.Item
+          name="max_branches"
+          label={t("fieldMaxBranches")}
+          tooltip={t("fieldLimitsHint")}
+        >
+          <InputNumber
+            className="!w-full"
+            min={1}
+            max={10000}
+            placeholder={t("noLimit")}
+          />
         </Form.Item>
       </div>
       <Form.Item name="notes" label={t("fieldNotes")}>

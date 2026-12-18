@@ -5215,6 +5215,7 @@
       "SCALE_BARCODE_UNKNOWN_LOT": "Lot {lot} of {item} is not in the lot records.",
       "SCALE_BARCODE_WEIGHTS_DISAGREE": "The label weights disagree: {kg} kg and {lb} lb. Reprint the label.",
       "PLAN_IN_USE": "Tenants are on this plan. Move them to another plan before deleting it.",
+      "LICENCE_LIMIT_REACHED": "{limit, select, users {Your licence allows up to {max} active users.} other {Your licence allows up to {max} branches.}} Ask your provider for a new licence.",
       "PLAN_LIMIT_REACHED": "{limit, select, users {Your plan allows up to {max} active users.} branches {Your plan allows up to {max} branches.} warehouses {Your plan allows up to {max} warehouses.} emails_per_month {Your plan allows up to {max} emails a month.} other {Your plan allows up to {max} MB of file storage.}} Contact your provider to upgrade.",
       "TENANT_USER_NOT_FOUND": "This user no longer exists in the tenant.",
       "TENANT_USER_INACTIVE": "This user is inactive. Ask the tenant's admin to activate it first.",
@@ -9406,7 +9407,10 @@
     "installNoPermission": "Only users who can edit company settings can install a licence.",
     "notRequired": "This server does not use a licence file (cloud).",
     "loadError": "Could not load the licence.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "limits": "Limits",
+    "limitsValue": "{users} users, {branches} branches",
+    "unlimited": "no limit"
   },
   "Sync": {
     "chipLabel": "Cloud",
@@ -9489,6 +9493,14 @@
     "issue": "Sign and download",
     "issuedMsg": "Licence signed. The file is downloading.",
     "issueError": "Could not sign the licence.",
-    "required": "Required"
+    "required": "Required",
+    "sectionLimits": "Limits",
+    "fieldMaxUsers": "Max active users",
+    "fieldMaxBranches": "Max branches",
+    "fieldLimitsHint": "For a new company (standalone shop). Empty = no limit. A branch of a cloud company follows the cloud plan.",
+    "noLimit": "No limit",
+    "colLimits": "Limits",
+    "limitUsers": "{max} users",
+    "limitBranches": "{max} branches"
   }
 }

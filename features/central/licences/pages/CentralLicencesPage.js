@@ -107,6 +107,24 @@ function CentralLicencesTable() {
           ),
       },
       {
+        title: t("colLimits"),
+        key: "limits",
+        width: 150,
+        render: (_v, r) =>
+          r.max_users || r.max_branches ? (
+            <div className="flex flex-col text-xs">
+              {r.max_users ? (
+                <span>{t("limitUsers", { max: r.max_users })}</span>
+              ) : null}
+              {r.max_branches ? (
+                <span>{t("limitBranches", { max: r.max_branches })}</span>
+              ) : null}
+            </div>
+          ) : (
+            <Typography.Text type="secondary">{t("noLimit")}</Typography.Text>
+          ),
+      },
+      {
         title: t("colEndsOn"),
         dataIndex: "expires_on",
         width: 150,
