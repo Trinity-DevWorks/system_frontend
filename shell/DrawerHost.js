@@ -46,6 +46,7 @@ import {
 } from "@/lib/drawer/drawerUrl";
 import { normalizeEntityId } from "@/lib/entityId";
 import { usePathname } from "@/i18n/navigation";
+import RecordLockGate from "@/shell/RecordLockGate";
 import { App } from "antd";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -281,13 +282,49 @@ export default function DrawerHost({ drawerRegistry, access }) {
   const renderState = hostState ?? (exiting ? hold : null);
   if (!renderState) return null;
 
+  return (
+    <RecordLockGate
+      featureId={renderState.featureId}
+      recordId={renderState.recordId}
+      mode={renderState.mode}
+      open={hostState != null}
+    >
+      {(lockedMode, reloadKey) => (
+        <HostDrawerBody
+          drawerRegistry={drawerRegistry}
+          renderState={renderState}
+          mode={lockedMode}
+          reloadKey={reloadKey}
+          open={hostState != null}
+          onClose={closeDrawer}
+          afterOpenChange={handleAfterOpenChange}
+          stackDepth={stack.filter((e) => e.open).length}
+        />
+      )}
+    </RecordLockGate>
+  );
+}
+
+/**
+ * @param {{
+ *   drawerRegistry: Readonly<Record<string, import("@/lib/drawer/drawerRegistration").DrawerRegistration>>,
+ *   renderState: HostDrawerState,
+ *   mode: "create" | "edit" | "view",
+ *   reloadKey: number,
+ *   open: boolean,
+ *   onClose: () => void,
+ *   afterOpenChange: (visible: boolean) => void,
+ *   stackDepth: number,
+ * }} props
+ */
+function HostDrawerBody({ drawerRegistry, renderState, mode, reloadKey, open, onClose, afterOpenChange, stackDepth }) {
   const rendered = renderDrawerFromRegistry(drawerRegistry, renderState.featureId, {
-    open: hostState != null,
-    mode: renderState.mode,
+    open,
+    mode,
     recordId: renderState.recordId,
     tableSeed: renderState.tableSeed,
     createSeed: renderState.createSeed,
-    onClose: closeDrawer,
+    onClose,
     onCreated: renderState.onCreated,
     extras: renderState.extras,
   });
@@ -296,11 +333,11 @@ export default function DrawerHost({ drawerRegistry, access }) {
 
   const { Component, props } = rendered;
   return (
-    <DrawerHostPresenceProvider afterOpenChange={handleAfterOpenChange}>
-      <DrawerStackDepthProvider depth={stack.filter((e) => e.open).length}>
+    <DrawerHostPresenceProvider afterOpenChange={afterOpenChange}>
+      <DrawerStackDepthProvider depth={stackDepth}>
         {/* Record id is not in the key so Save (keep) can change ?drawer=new → ?drawer=:id without remounting. */}
         <Component
-          key={`${renderState.featureId}:${renderState.remountKey}`}
+          key={`${renderState.featureId}:${renderState.remountKey}:${reloadKey}`}
           {...props}
         />
       </DrawerStackDepthProvider>

@@ -66,6 +66,18 @@
     "missingToken": "This reset link is missing or invalid. Request a new one from the forgot password page.",
     "backToLogin": "Back to sign in"
   },
+  "RecordLock": {
+    "someone": "someone",
+    "lockedBy": "Being edited by {name} since {since}",
+    "lockedHint": "You can look, but not change it until they finish. Their screen frees it by itself about 2 minutes after it closes.",
+    "lockedByYou": "You are editing this in another tab or window",
+    "lockedByYouHint": "Save or close it there, or take over here. The other tab then becomes read-only.",
+    "takeOver": "Edit here instead",
+    "tryAgain": "Try again",
+    "changedTitle": "Someone else changed this while you were away",
+    "changedHint": "Your screen lost its hold on this record for a while (sleep or no internet), and it was saved by someone else. Reload to see their changes before you edit.",
+    "reload": "Reload"
+  },
   "Shell": {
     "navOverview": "Overview",
     "navMasterData": "Master Data",
@@ -5215,6 +5227,8 @@
       "SCALE_BARCODE_UNKNOWN_LOT": "Lot {lot} of {item} is not in the lot records.",
       "SCALE_BARCODE_WEIGHTS_DISAGREE": "The label weights disagree: {kg} kg and {lb} lb. Reprint the label.",
       "PLAN_IN_USE": "Tenants are on this plan. Move them to another plan before deleting it.",
+      "RECORD_LOCKED": "{same_user, select, yes {You are editing this in another tab or window. Save or close it there first.} other {Being edited by {name}. Try again when they finish.}}",
+      "RECORD_CHANGED": "Someone else changed this after you opened it. Reload to see their changes, then edit again.",
       "LICENCE_LIMIT_REACHED": "{limit, select, users {Your licence allows up to {max} active users.} other {Your licence allows up to {max} branches.}} Ask your provider for a new licence.",
       "PLAN_LIMIT_REACHED": "{limit, select, users {Your plan allows up to {max} active users.} branches {Your plan allows up to {max} branches.} warehouses {Your plan allows up to {max} warehouses.} emails_per_month {Your plan allows up to {max} emails a month.} other {Your plan allows up to {max} MB of file storage.}} Contact your provider to upgrade.",
       "TENANT_USER_NOT_FOUND": "This user no longer exists in the tenant.",

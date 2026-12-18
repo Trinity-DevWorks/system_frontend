@@ -11,6 +11,7 @@ import ResourceDrawerHeader from "@/shared/components/resource-drawer/ResourceDr
 import { useDrawerBackButton } from "@/shared/components/resource-drawer/useDrawerBackButton";
 import { focusFirstDrawerField } from "@/shared/components/resource-drawer/focusFirstDrawerField";
 import DocumentBranchTag from "@/shared/components/document-branch/DocumentBranchTag";
+import RecordLockBanner from "@/shared/components/record-lock/RecordLockBanner";
 
 /** "Pushed back" look when other drawers are stacked on top (per level above). */
 const STACK_SCALE_STEP = 0.04;
@@ -214,7 +215,10 @@ export default function ResourceCrudDrawer({
             <Spin size="large" />
           </div>
         ) : (
-          <div ref={bodyRef} className="relative min-h-[120px]">{children}</div>
+          <div ref={bodyRef} className="relative min-h-[120px]">
+            <RecordLockBanner />
+            {children}
+          </div>
         )
       )}
     </Drawer>

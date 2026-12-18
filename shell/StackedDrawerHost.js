@@ -13,6 +13,7 @@ import { MAX_STACKED_DRAWERS, useGlobalDrawer } from "@/lib/drawer/GlobalDrawerC
 import { normalizeEntityId } from "@/lib/entityId";
 import { usePermissions } from "@/lib/permissions";
 import { useTenantModules } from "@/lib/tenant-modules";
+import RecordLockGate from "@/shell/RecordLockGate";
 import { App } from "antd";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -25,7 +26,35 @@ import { useEffect, useRef } from "react";
  * }} props
  */
 function StackedDrawer({ entry, closeStackedDrawer, updateStackedDrawer }) {
-  const { key, featureId, mode, id, seed, extras, onCreated, open } = entry;
+  const { featureId, mode, id, open } = entry;
+  const isCreate = mode === "create";
+
+  return (
+    <RecordLockGate featureId={featureId} recordId={isCreate ? null : id} mode={mode} open={open}>
+      {(lockedMode, reloadKey) => (
+        <StackedDrawerBody
+          entry={entry}
+          mode={lockedMode}
+          reloadKey={reloadKey}
+          closeStackedDrawer={closeStackedDrawer}
+          updateStackedDrawer={updateStackedDrawer}
+        />
+      )}
+    </RecordLockGate>
+  );
+}
+
+/**
+ * @param {{
+ *   entry: import("@/lib/drawer/GlobalDrawerContext").StackedDrawerEntry,
+ *   mode: "create" | "edit" | "view",
+ *   reloadKey: number,
+ *   closeStackedDrawer: (key: number) => void,
+ *   updateStackedDrawer: (key: number, patch: Record<string, unknown>) => void,
+ * }} props
+ */
+function StackedDrawerBody({ entry, mode, reloadKey, closeStackedDrawer, updateStackedDrawer }) {
+  const { key, featureId, id, seed, extras, onCreated, open } = entry;
   const isCreate = mode === "create";
 
   const rendered = renderRegisteredDrawer(featureId, {
@@ -48,7 +77,7 @@ function StackedDrawer({ entry, closeStackedDrawer, updateStackedDrawer }) {
   if (!rendered) return null;
 
   const { Component, props } = rendered;
-  return <Component {...props} />;
+  return <Component key={reloadKey} {...props} />;
 }
 
 export default function StackedDrawerHost() {
