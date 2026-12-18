@@ -9448,7 +9448,9 @@
     "type_supplier_groups": "Supplier group",
     "type_unit_groups": "Unit group",
     "type_unit_of_measurements": "Unit",
-    "savedInCloud": "Saved in the cloud."
+    "savedInCloud": "Saved in the cloud.",
+    "pendingReviewTag": "Waiting for review",
+    "pendingReviewHint": "Added at a shop while it was offline. Head office checks it under Shop additions; until then it can be used but not edited."
   },
   "CentralLicences": {
     "hint": "Licence files for shop installs. The licence decides which modules the shop has. Send the downloaded file to the customer; they install it in Settings › Licence.",

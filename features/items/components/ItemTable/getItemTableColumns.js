@@ -2,6 +2,7 @@ import ItemPrimaryImageCell from "./ItemPrimaryImageCell";
 import { DeleteOutlined, EditOutlined, EyeOutlined, MoreOutlined } from "@ant-design/icons";
 import { Button, Dropdown, Tag, Typography } from "antd";
 import { getItemTypeLabel } from "../../api/itemTypes.api";
+import { PendingReviewTag } from "@/features/sync/components/PendingReviewTag";
 
 export function getItemStatusLabel(value, t) {
   return value ? t("statusActive") : t("statusInactive");
@@ -39,6 +40,7 @@ export function getItemTableColumns(t, actions = {}) {
         <span>
           {r?.is_variant_parent ? <Tag color="purple">{t("variantTemplate")}</Tag> : null}
           {r?.parent_item_id ? <Tag color="geekblue">{t("variantChild")}</Tag> : null}
+          <PendingReviewTag pending={r?.pending_review} />
           {v}
         </span>
       ),

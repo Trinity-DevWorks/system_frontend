@@ -3,6 +3,7 @@ import { renderActiveInactiveStatus } from "@/shared/components/tables/ActiveSta
 import { DeleteOutlined, EditOutlined, EyeOutlined, MoreOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { Button, Dropdown, Typography } from "antd";
+import { renderNameWithReview } from "@/features/sync/components/PendingReviewTag";
 
 const toTime = (value) => (value ? dayjs(value).valueOf() : 0);
 
@@ -72,6 +73,7 @@ export function getUnitGroupTableColumns(t, actions = {}) {
       key: "name",
       width: 240,
       ellipsis: true,
+      render: renderNameWithReview,
     },
     {
       title: t("colDimensionType"),

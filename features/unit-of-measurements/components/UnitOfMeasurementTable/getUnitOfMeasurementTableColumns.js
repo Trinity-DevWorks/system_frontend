@@ -11,6 +11,7 @@ import {
 import dayjs from "dayjs";
 import { Button, Dropdown, Empty, Input, Radio, Typography } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { renderNameWithReview } from "@/features/sync/components/PendingReviewTag";
 
 const toTime = (value) => (value ? dayjs(value).valueOf() : 0);
 const hasValue = (value) => value !== null && typeof value !== "undefined";
@@ -226,6 +227,7 @@ export function getUnitOfMeasurementTableColumns(t, options = {}) {
       key: "name",
       width: 220,
       ellipsis: true,
+      render: renderNameWithReview,
     },
     {
       title: t("colSymbol"),
