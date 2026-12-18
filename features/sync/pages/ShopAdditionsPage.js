@@ -8,12 +8,18 @@ import { useRouter } from "@/i18n/navigation";
 import { getLocalizedApiErrorMessage } from "@/lib/api-error-notify";
 import { formatTenantDate } from "@/lib/tenant-format";
 import AppDataTable from "@/shared/components/tables/AppDataTable";
-import { CheckOutlined, ExportOutlined, MoreOutlined, WarningOutlined } from "@ant-design/icons";
+import { CheckOutlined, ExportOutlined, MergeCellsOutlined, MoreOutlined, WarningOutlined } from "@ant-design/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, Dropdown, Form, Select, Spin, Tag, Tooltip, Typography } from "antd";
 import { useTranslations } from "next-intl";
 import { Suspense, useMemo, useState } from "react";
-import { SHOP_ADDITIONS_QUERY_KEY, SYNC_STATUS_QUERY_KEY, approveShopAddition, fetchShopAdditions } from "../api/sync.api";
+import {
+  SHOP_ADDITIONS_QUERY_KEY,
+  SYNC_STATUS_QUERY_KEY,
+  approveShopAddition,
+  fetchShopAdditions,
+  mergeShopAddition,
+} from "../api/sync.api";
 import { useSyncStatus } from "../hooks/useSyncStatus";
 
 /** Review type → the list page where the row can be fixed or removed. */
@@ -30,13 +36,13 @@ const TYPES = Object.keys(LIST_PATH);
 
 /**
  * Settings → Shop additions (cloud): items, brands, categories, groups and units that shop servers
- * added while offline. Approve makes the row a normal head-office row; a possible duplicate is flagged
- * so it can be fixed in its own list instead.
+ * added while offline. Approve makes the row a normal head-office row; a possible duplicate can be
+ * merged into the head-office row (not items: an extra item is switched off in its own list).
  */
 function ShopAdditionsTable() {
   const t = useTranslations("Sync");
   const tApiErrors = useTranslations("ApiErrors");
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [type, setType] = useState(/** @type {string | undefined} */ (undefined));
@@ -55,6 +61,16 @@ function ShopAdditionsTable() {
       queryClient.invalidateQueries({ queryKey: SYNC_STATUS_QUERY_KEY });
     },
     onError: (error) => message.error(getLocalizedApiErrorMessage(tApiErrors, error) || t("approveFailed")),
+  });
+
+  const merge = useMutation({
+    mutationFn: mergeShopAddition,
+    onSuccess: () => {
+      message.success(t("merged"));
+      queryClient.invalidateQueries({ queryKey: SHOP_ADDITIONS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: SYNC_STATUS_QUERY_KEY });
+    },
+    onError: (error) => message.error(getLocalizedApiErrorMessage(tApiErrors, error) || t("mergeFailed")),
   });
 
   const rows = useMemo(() => {
@@ -132,6 +148,28 @@ function ShopAdditionsTable() {
                   disabled: approve.isPending,
                   onClick: () => approve.mutate({ type: record.type, id: record.id }),
                 },
+                ...(record.can_merge && record.possible_duplicate
+                  ? [
+                      {
+                        key: "merge",
+                        label: t("actionMerge"),
+                        icon: <MergeCellsOutlined />,
+                        disabled: merge.isPending,
+                        onClick: () => {
+                          const into = record.possible_duplicate;
+                          modal.confirm({
+                            title: t("mergeTitle"),
+                            content: t("mergeConfirm", {
+                              double: [record.code, record.name].filter(Boolean).join(" · "),
+                              keep: [into.code, into.name].filter(Boolean).join(" · "),
+                            }),
+                            okText: t("actionMerge"),
+                            onOk: () => merge.mutateAsync({ type: record.type, id: record.id, into: into.id }),
+                          });
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   key: "open",
                   label: t("actionOpenList"),
@@ -146,7 +184,7 @@ function ShopAdditionsTable() {
         ),
       },
     ],
-    [t, approve, router],
+    [t, approve, merge, modal, router],
   );
 
   const summary = type ? [{ label: t("filterType"), value: t(`type_${type}`) }] : [];

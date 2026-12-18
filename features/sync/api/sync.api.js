@@ -33,3 +33,12 @@ export async function fetchShopAdditions() {
 export async function approveShopAddition({ type, id }) {
   return tenantRequest("POST", `sync-review/${encodeURIComponent(type)}/${encodeURIComponent(id)}/approve`);
 }
+
+/**
+ * Merge a shop's double into the head-office row: everything using it moves to `into`.
+ *
+ * @param {{ type: string, id: string, into: string }} row
+ */
+export async function mergeShopAddition({ type, id, into }) {
+  return tenantRequest("POST", `sync-review/${encodeURIComponent(type)}/${encodeURIComponent(id)}/merge`, { into });
+}

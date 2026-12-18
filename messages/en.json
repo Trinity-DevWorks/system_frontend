@@ -9433,7 +9433,7 @@
     "colAddedOn": "Added on",
     "colDuplicate": "Possible duplicate",
     "colActions": "Actions",
-    "duplicateHelp": "Head office already has a row with this name or code. If it is the same thing, change or delete the new one in its own list instead of approving it.",
+    "duplicateHelp": "Head office already has a row with this name or code. If it is the same thing, merge it into that row (for items: switch the new one off in its own list).",
     "actionApprove": "Approve",
     "actionOpenList": "Open the list",
     "actionMenu": "Actions",
@@ -9450,7 +9450,12 @@
     "type_unit_of_measurements": "Unit",
     "savedInCloud": "Saved in the cloud.",
     "pendingReviewTag": "Waiting for review",
-    "pendingReviewHint": "Added at a shop while it was offline. Head office checks it under Shop additions; until then it can be used but not edited."
+    "pendingReviewHint": "Added at a shop while it was offline. Head office checks it under Shop additions; until then it can be used but not edited.",
+    "actionMerge": "Merge into head-office row",
+    "mergeTitle": "Merge the double?",
+    "mergeConfirm": "Everything that uses \"{double}\" will use \"{keep}\" instead, and \"{double}\" is switched off. Shops get the change with the next sync.",
+    "merged": "Merged.",
+    "mergeFailed": "Could not merge."
   },
   "CentralLicences": {
     "hint": "Licence files for shop installs. The licence decides which modules the shop has. Send the downloaded file to the customer; they install it in Settings › Licence.",
