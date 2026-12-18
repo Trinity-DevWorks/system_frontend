@@ -253,7 +253,8 @@
     "navWaste": "الهدر",
     "navNegativeStock": "المخزون السالب",
     "navLicence": "الترخيص",
-    "navShopAdditions": "إضافات الفروع"
+    "navShopAdditions": "إضافات الفروع",
+    "navShopServers": "خوادم الفروع"
   },
   "Notifications": {
     "markAllRead": "تعليم الكل كمقروء",
@@ -9473,7 +9474,22 @@
     "mergeTitle": "دمج السجل المكرر؟",
     "mergeConfirm": "كل ما يستخدم «{double}» سيستخدم «{keep}» بدلًا منه، ويتم إيقاف «{double}». تصل التغييرات إلى المحلات مع المزامنة التالية.",
     "merged": "تم الدمج.",
-    "mergeFailed": "تعذّر الدمج."
+    "mergeFailed": "تعذّر الدمج.",
+    "colServer": "خادم الفرع",
+    "colStatus": "الحالة",
+    "colLastSync": "آخر مزامنة",
+    "colSyncedThrough": "المبيعات مُرسلة حتى",
+    "colVersion": "إصدار البرنامج",
+    "colConnectedOn": "تاريخ الربط",
+    "status_online": "متصل",
+    "status_offline": "غير متصل",
+    "status_retired": "متوقف",
+    "allStatuses": "كل الحالات",
+    "lastHeartbeat": "آخر اتصال: {time}",
+    "neverLinked": "لم يتصل اتصالاً مباشراً بعد",
+    "retiredHint": "لم يعد مستخدماً؛ حلّ مكانه جهاز جديد أو تمت إزالته.",
+    "serversEmpty": "لا توجد خوادم فروع بعد. تظهر هنا بعد ربط جهاز الفرع.",
+    "colShopBranch": "الفرع"
   },
   "CentralLicences": {
     "hint": "ملفات تراخيص لتثبيتات المحلات. الترخيص يحدد الوحدات المتاحة للمحل. أرسل الملف المحمَّل للعميل ليثبّته من الإعدادات › الترخيص.",

@@ -42,3 +42,18 @@ export async function approveShopAddition({ type, id }) {
 export async function mergeShopAddition({ type, id, into }) {
   return tenantRequest("POST", `sync-review/${encodeURIComponent(type)}/${encodeURIComponent(id)}/merge`, { into });
 }
+
+export const SHOP_SERVERS_QUERY_KEY = /** @type {const} */ (["tenant", "sync-nodes"]);
+
+/**
+ * The company's shop PCs and whether their live link to the cloud is up (cloud only).
+ * @typedef {{ id: string, name: string, branch_id: string, branch_name: string | null,
+ *   status: "online" | "offline" | "retired", link_seen_at: string | null, last_sync_at: string | null,
+ *   synced_through: string | null, app_version: string | null, connected_at: string | null,
+ *   retired_at: string | null }} ShopServer
+ * @returns {Promise<ShopServer[]>}
+ */
+export async function fetchShopServers() {
+  const data = await tenantRequest("GET", "sync-nodes");
+  return Array.isArray(data) ? data : [];
+}

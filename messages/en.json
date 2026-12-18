@@ -253,7 +253,8 @@
     "navWaste": "Waste",
     "navNegativeStock": "Negative stock",
     "navLicence": "Licence",
-    "navShopAdditions": "Shop additions"
+    "navShopAdditions": "Shop additions",
+    "navShopServers": "Shop servers"
   },
   "Notifications": {
     "markAllRead": "Mark all as read",
@@ -9473,7 +9474,22 @@
     "mergeTitle": "Merge the double?",
     "mergeConfirm": "Everything that uses \"{double}\" will use \"{keep}\" instead, and \"{double}\" is switched off. Shops get the change with the next sync.",
     "merged": "Merged.",
-    "mergeFailed": "Could not merge."
+    "mergeFailed": "Could not merge.",
+    "colServer": "Shop server",
+    "colStatus": "Status",
+    "colLastSync": "Last sync",
+    "colSyncedThrough": "Sales sent up to",
+    "colVersion": "App version",
+    "colConnectedOn": "Connected on",
+    "status_online": "Online",
+    "status_offline": "Offline",
+    "status_retired": "Retired",
+    "allStatuses": "All statuses",
+    "lastHeartbeat": "Last heard from: {time}",
+    "neverLinked": "Never connected live yet",
+    "retiredHint": "No longer in use; a new PC took its place or it was removed.",
+    "serversEmpty": "No shop servers yet. They appear here once a shop PC is connected.",
+    "colShopBranch": "Branch"
   },
   "CentralLicences": {
     "hint": "Licence files for shop installs. The licence decides which modules the shop has. Send the downloaded file to the customer; they install it in Settings › Licence.",
