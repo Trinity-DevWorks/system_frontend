@@ -33,7 +33,7 @@ export default function RecordLockGate({ featureId, recordId, mode, open, childr
   }, [queryClient, retry]);
 
   const value = useMemo(() => ({ ...lock, reload }), [lock, reload]);
-  const blocked = mode === "edit" && (lock.status === "locked" || lock.status === "changed");
+  const blocked = mode === "edit" && (lock.status === "locked" || lock.status === "changed" || lock.status === "offline");
 
   return (
     <RecordLockContext.Provider value={path ? value : null}>

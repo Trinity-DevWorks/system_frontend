@@ -76,7 +76,10 @@
     "tryAgain": "Try again",
     "changedTitle": "Someone else changed this while you were away",
     "changedHint": "Your screen lost its hold on this record for a while (sleep or no internet), and it was saved by someone else. Reload to see their changes before you edit.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "lockedPlace": "Working at: {place}.",
+    "shopOfflineTitle": "This branch's shop server is offline",
+    "shopOfflineHint": "This branch is edited on its own shop server. You can view it here; changes can be made when the shop is back online, or at the shop."
   },
   "Shell": {
     "navOverview": "Overview",

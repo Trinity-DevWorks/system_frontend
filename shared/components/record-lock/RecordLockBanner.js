@@ -2,13 +2,14 @@
 
 import { formatDateTime } from "@/lib/record-lock/formatLockTime";
 import { useRecordLockContext } from "@/lib/record-lock/RecordLockContext";
-import { LockOutlined } from "@ant-design/icons";
+import { CloudServerOutlined, LockOutlined } from "@ant-design/icons";
 import { Alert, Button, Space } from "antd";
 import { useTranslations } from "next-intl";
 
 /**
  * Top of an edit drawer: "Being edited by Sara since 10:42 — view only", or "changed by
- * someone else while you were away — reload". Nothing while this screen holds the lock.
+ * someone else while you were away — reload", or (cloud) "this branch's shop server is offline —
+ * view only". Nothing while this screen holds the lock.
  */
 export default function RecordLockBanner() {
   const t = useTranslations("RecordLock");
@@ -31,7 +32,13 @@ export default function RecordLockBanner() {
                 since: formatDateTime(lock.holder?.since),
               })
         }
-        description={sameUser ? t("lockedByYouHint") : t("lockedHint")}
+        description={
+          sameUser
+            ? t("lockedByYouHint")
+            : lock.holder?.place
+              ? `${t("lockedPlace", { place: lock.holder.place })} ${t("lockedHint")}`
+              : t("lockedHint")
+        }
         action={
           <Space orientation="vertical" size={4}>
             {sameUser ? (
@@ -43,6 +50,24 @@ export default function RecordLockBanner() {
               {t("tryAgain")}
             </Button>
           </Space>
+        }
+      />
+    );
+  }
+
+  if (lock.status === "offline") {
+    return (
+      <Alert
+        className="mb-3"
+        type="info"
+        showIcon
+        icon={<CloudServerOutlined />}
+        title={t("shopOfflineTitle")}
+        description={t("shopOfflineHint")}
+        action={
+          <Button size="small" onClick={lock.retry}>
+            {t("tryAgain")}
+          </Button>
         }
       />
     );
