@@ -5349,7 +5349,10 @@
       "HQ_OWNED": "Head office manages this and the cloud cannot be reached. You can add new brands, categories, groups, units and items now (head office reviews them); changing existing ones needs the internet.",
       "NOT_PENDING_REVIEW": "This is not waiting for review any more.",
       "SYNC_FORWARD_USER_UNKNOWN": "Your user is not in the cloud yet. Try again after the next sync.",
-      "SYNC_FORWARD_REFUSED": "This change cannot be sent to the cloud."
+      "SYNC_FORWARD_REFUSED": "This change cannot be sent to the cloud.",
+      "BRANCH_RUNS_OFFLINE": "This branch's shop server is offline, so you can only view its data here. Try again when the shop is back online, or make the change at the shop.",
+      "SHOP_NO_ANSWER": "The shop server did not answer in time. Check the document in a minute before you try again.",
+      "SHOP_RELAY_FILES": "Add files to a shop's documents at the shop."
     },
     "roles": {
       "receivable": "Customer receivables",
